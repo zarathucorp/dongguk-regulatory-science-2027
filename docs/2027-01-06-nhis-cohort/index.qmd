@@ -489,17 +489,17 @@ code.drug <- list(
 ## 과거 약 복용력 계산
 
 ::: accent-box
-CCI와 같은 rolling join입니다. 약은 Indexdate **당일을 포함**해 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.
+CCI와 같은 방식입니다. **index−365일 ~ index−1일**(당일 제외)에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.
 :::
 
 ```{r}
 info.prevmed <- mclapply(code.drug, function(x){
-  data.asd[, MDCARE_STRT_DT := Indexdate]
+  data.asd[, MDCARE_STRT_DT := Indexdate - 1]        # 기준일 전날
   dt <- m60[GNL_NM_CD %in% x] %>%
     .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")] %>%
     .[, .(RN_INDI, MDCARE_STRT_DT, inidate = MDCARE_STRT_DT)]
   dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%
-    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%
+    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 364] %>%       # index-365 ~ index-1
     .[, ev := as.integer(!is.na(inidate))] %>% .$ev
 }, mc.cores = 3) %>% do.call(cbind, .)
 

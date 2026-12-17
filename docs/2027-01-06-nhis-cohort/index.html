@@ -892,16 +892,16 @@
 <section id="과거-약-복용력-계산" class="slide level2">
 <h2>과거 약 복용력 계산</h2>
 <div class="accent-box">
-<p>CCI와 같은 rolling join입니다. 약은 Indexdate <strong>당일을 포함</strong>해 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.</p>
+<p>CCI와 같은 방식입니다. <strong>index−365일 ~ index−1일</strong>(당일 제외)에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.</p>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a>info.prevmed <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(code.drug, <span class="cf">function</span>(x){</span>
-<span id="cb23-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]</span>
+<span id="cb23-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate <span class="sc">-</span> <span class="dv">1</span>]        <span class="co"># 기준일 전날</span></span>
 <span id="cb23-3"><a href=""></a>  dt <span class="ot">&lt;-</span> m60[GNL_NM_CD <span class="sc">%in%</span> x] <span class="sc">%&gt;%</span></span>
 <span id="cb23-4"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT), <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
 <span id="cb23-5"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">inidate =</span> MDCARE_STRT_DT)]</span>
 <span id="cb23-6"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb23-7"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span></span>
+<span id="cb23-7"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">364</span>] <span class="sc">%&gt;%</span>       <span class="co"># index-365 ~ index-1</span></span>
 <span id="cb23-8"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(inidate))] <span class="sc">%&gt;%</span> .<span class="sc">$</span>ev</span>
 <span id="cb23-9"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span> <span class="fu">do.call</span>(cbind, .)</span>
 <span id="cb23-10"><a href=""></a></span>
@@ -923,7 +923,7 @@
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href=""></a><span class="fu">colSums</span>(info.prevmed)   <span class="co"># 약별 복용자 수</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Prev_Glucocorticoids         Prev_Aspirin     Prev_Clopidogrel 
-                  32                    6                    2 </code></pre>
+                  32                    2                    1 </code></pre>
 </div>
 </div>
 </div></div>

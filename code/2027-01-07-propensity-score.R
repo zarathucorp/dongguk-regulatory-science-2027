@@ -1,3 +1,6 @@
+## 2일차에 만든 코호트(data.final)를 불러와서 사용
+source("code/2027-01-06-nhis-cohort/datatable-5-outcome.R")
+library(magrittr)
 library(tableone)
 
 data.final

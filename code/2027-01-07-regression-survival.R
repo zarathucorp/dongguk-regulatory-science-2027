@@ -1,4 +1,4 @@
-library(survival)
+library(survival);library(magrittr)
 
 head(colon)
 
@@ -39,9 +39,8 @@ jskm(km, pval = T, marks = F, table = T, surv.scale = "percent", cumhaz = T, yla
 
 km %>% summary
 
-cox.zph(cmodel)
-
 
 cmodel <- coxph(Surv(time, status) ~ age + sex + rx, data = colon, model = T)
 cmodel
+cox.zph(cmodel)                                    ## 비례위험 가정 확인
 cox2.display(cmodel)$table

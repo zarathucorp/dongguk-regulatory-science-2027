@@ -130,8 +130,8 @@ y <- 7:12
 ## With data
 getwd()                                                     ## 현재 디렉토리 
 setwd("data")                                               ## 디렉토리 설정
-## 동일
-setwd("C:/Users/USER/Documents/dongguk-regulatory-science-2027/data")
+## 동일: 절대경로로 지정 (각자 PC 경로로 바꿔서 실행)
+# setwd("C:/Users/USER/Documents/dongguk-regulatory-science-2027/data")
 getwd()
 
 ex <- read.csv("example_g1e.csv")
@@ -313,7 +313,6 @@ long
 
 library(reshape2)
 long <- melt(ex1, id = c("EXMD_BZ_YYYY", "RN_INDI"), measure.vars = c("BP_SYS", "BP_DIA"), variable.name = "BP_type", value.name = "BP")
-long %>% paged_table(options = list(rownames.print = F))
 
 wide <- dcast(long, EXMD_BZ_YYYY + RN_INDI ~ BP_type, value.var = "BP")
 head(wide)

@@ -13,8 +13,10 @@
 3. 아래 패키지를 미리 설치합니다.
 
 ```r
-install.packages(c("data.table", "magrittr", "tidyverse", "haven", "readxl", "fst",
-                   "jstable", "jskm", "tableone", "survival", "mgcv", "MatchIt"))
+install.packages(c("data.table", "magrittr", "tidyverse", "lubridate", "haven", "readxl",
+                   "fst", "reshape2", "writexl", "ggpubr", "cowplot",
+                   "survival", "jstable", "jskm", "jsmodule", "tableone",
+                   "mgcv", "rcompanion", "MatchIt", "survey"))
 ```
 
 4. R 데이터분석 참고자료: [r-skku-biohrs](https://github.com/jinseob2kim/r-skku-biohrs)
@@ -23,7 +25,7 @@ install.packages(c("data.table", "magrittr", "tidyverse", "haven", "readxl", "fs
 
 | 교육주제 | 교육세부내용 | 강사 |
 |---|---|---|
-| 공단데이터 소개 | [공공의료빅데이터 소개](https://zarathucorp.github.io/dongguk-regulatory-science-2027/2027-01-05-nhis-intro/nhis-intro.pdf) | 김진섭 |
+| 공단데이터 소개 | [공단 데이터 소개: 표본코호트 DB 구조](https://zarathucorp.github.io/dongguk-regulatory-science-2027/2027-01-05-nhis-intro/index.html) | 김진섭 |
 | R 데이터 매니지먼트 | [R 기본(base) 스타일](https://zarathucorp.github.io/dongguk-regulatory-science-2027/2027-01-05-r-basic-style/index.html), [code](https://github.com/zarathucorp/dongguk-regulatory-science-2027/blob/main/code/2027-01-05-r-basic-style.R) | 김진섭 |
 | R 데이터 매니지먼트 | [tidyverse 스타일](https://zarathucorp.github.io/dongguk-regulatory-science-2027/2027-01-05-tidyverse-style/index.html), [code](https://github.com/zarathucorp/dongguk-regulatory-science-2027/blob/main/code/2027-01-05-tidyverse-style.R) | 김진섭 |
 | R 데이터 매니지먼트 | [data.table 스타일](https://zarathucorp.github.io/dongguk-regulatory-science-2027/2027-01-05-data-table-style/index.html), [code](https://github.com/zarathucorp/dongguk-regulatory-science-2027/blob/main/code/2027-01-05-data-table-style.R) | 김진섭 |

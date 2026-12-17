@@ -20,10 +20,10 @@ code.drug <- list(
 # }, mc.cores = 3) %>% do.call(cbind, .)
 # colnames(info.prevmed) <- paste0("Prev_", names(code.drug))
 
-# rolling merge: 기준일을 index-1로 두고 roll=364 -> index-365 ~ index-1 (당일 제외). 기간 제한 없이 보려면 roll=Inf
+# rolling merge: Indexdate 기준 이전 365일(당일 포함). 기간 제한 없이 보려면 roll=Inf
 info.prevmed <- mclapply(code.drug, function(x){
-  data.asd[, MDCARE_STRT_DT := Indexdate - 1]   ## 기준일 전날: index 당일 처방은 과거 복용력에서 제외
+  data.asd[, MDCARE_STRT_DT := Indexdate]   ## join 날짜 열 = Indexdate
   dt <- m60[GNL_NM_CD %in% x][, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")][, .(RN_INDI, MDCARE_STRT_DT, inidate = MDCARE_STRT_DT)] 
-  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 364][, ev := as.integer(!is.na(inidate))][]$ev   ## index-365 ~ index-1
+  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365][, ev := as.integer(!is.na(inidate))][]$ev   ## index-365 ~ index (당일 포함)
 }, mc.cores = 3) %>% do.call(cbind, .)
 colnames(info.prevmed) <- paste0("Prev_", names(code.drug))

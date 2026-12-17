@@ -16,3 +16,14 @@
 .reveal .slides section .cell-output-display img {
   max-height: 600px;
 }
+/* 긴 코드 한 장에 다 보여줄 때: ::: {.code-dense} */
+.reveal .code-dense div.sourceCode pre code,
+.reveal .code-dense pre code {
+  font-size: 19px;
+  line-height: 1.3;
+  max-height: none;
+}
+.reveal .code-dense div.sourceCode pre,
+.reveal .code-dense pre {
+  max-height: 780px;
+}

@@ -423,32 +423,30 @@ join 키의 **마지막 열**(날짜)에만 roll이 적용됩니다. 그래서 �
 
 ::: {.code-dense}
 ```{r}
-info.cci <- mclapply(names(code.cci), function(x){    # x: 질환 이름 (17개를 하나씩)
+info.cci <- mclapply(names(code.cci), function(x){                      # x: 질환 이름, 17개를 하나씩
+  data.asd[, MDCARE_STRT_DT := Indexdate]                               # ① 대상자: join 날짜 = Indexdate
 
-  # ① 대상자 쪽: join할 날짜 열에 Indexdate를 넣음
-  data.asd[, MDCARE_STRT_DT := Indexdate]
+  pat <- paste0("^", code.cci[[x]], collapse = "|")                     # ② 질환 x 코드로 시작하는 패턴
+  dt <- m40[like(MCEX_SICK_SYM, pat)] %>%                               #    그 상병만 고름
+    .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT),         #    진료 시작일을 Date로
+                                  format = "%Y%m%d")] %>%
+    .[, .(RN_INDI, MDCARE_STRT_DT, Incidate = MDCARE_STRT_DT)]          #    진단일을 Incidate에 복사
 
-  # ② 진단 기록 쪽: 질환 x 코드로 시작하는 상병만 고르고, 진단일을 Incidate에 복사
-  dt <- m40[like(MCEX_SICK_SYM, paste0("^", code.cci[[x]], collapse = "|"))] %>%
-    .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")] %>%
-    .[, .(RN_INDI, MDCARE_STRT_DT, Incidate = MDCARE_STRT_DT)]
-
-  # ③ 같은 날 중복을 지우고, Indexdate 이전 365일 안의 진단을 붙임
-  # ④ 붙었으면 1, 없으면 0 → 질환 점수를 곱함
-  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%
-    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%
-    .[, ev := as.integer(!is.na(Incidate))] %>% .$ev * cciscore[x]
+  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%              # ③ 같은 날 중복 제거
+    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%    #    Indexdate 이전 365일 진단 붙임
+    .[, ev := as.integer(!is.na(Incidate))] %>%                         # ④ 있으면 1, 없으면 0
+    .$ev * cciscore[x]                                                  #    × 질환 점수
 
 }, mc.cores = 4) %>%
-  do.call(cbind, .) %>%     # 질환 17개 결과를 열로 붙임
-  cbind(rowSums(.))         # 한 사람의 점수 합 = CCI
+  do.call(cbind, .) %>%                                                 # 질환 17개를 열로 붙임
+  cbind(rowSums(.))                                                     # 행 합 = CCI
 
 colnames(info.cci) <- c(paste0("Prev_", names(code.cci)), "CCI")
 ```
 :::
 
 ::: highlight-box-gray
-**왜 Incidate를 따로 만드나**: join이 끝나면 `MDCARE_STRT_DT`에는 대상자 쪽 값(Indexdate)이 남습니다. 실제 진단일은 Incidate에 복사해 두어야 확인할 수 있고, 365일 안에 진단이 없으면 Incidate가 NA입니다.
+**계산 순서**: 질환마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 그 질환 상병만 뽑아 진단일을 Incidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 가장 가까운 진단을 붙입니다. ④ 진단이 붙으면 질환 점수, 없으면 0. 17개 질환 열의 행 합이 CCI입니다.
 :::
 
 ## CCI 결과
@@ -541,31 +539,27 @@ rx[pt, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%
 
 ::: {.code-dense}
 ```{r}
-info.prevmed <- mclapply(code.drug, function(x){    # x: 약 하나의 코드 묶음 (3개를 하나씩)
+info.prevmed <- mclapply(code.drug, function(x){                        # x: 약 하나의 코드 묶음
+  data.asd[, MDCARE_STRT_DT := Indexdate]                               # ① 대상자: join 날짜 = Indexdate
 
-  # ① 대상자 쪽: join할 날짜 열에 Indexdate를 넣음
-  data.asd[, MDCARE_STRT_DT := Indexdate]
+  dt <- m60[GNL_NM_CD %in% x] %>%                                       # ② 코드가 정확히 같은 처방만
+    .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT),         #    처방일을 Date로
+                                  format = "%Y%m%d")] %>%
+    .[, .(RN_INDI, MDCARE_STRT_DT, inidate = MDCARE_STRT_DT)]           #    처방일을 inidate에 복사
 
-  # ② 처방 기록 쪽: 코드가 정확히 일치하는 처방만 고르고(%in%), 처방일을 inidate에 복사
-  dt <- m60[GNL_NM_CD %in% x] %>%
-    .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")] %>%
-    .[, .(RN_INDI, MDCARE_STRT_DT, inidate = MDCARE_STRT_DT)]
-
-  # ③ 같은 날 중복을 지우고, Indexdate 이전 365일 안의 처방을 붙임
-  # ④ 붙었으면 1, 없으면 0 (점수는 곱하지 않음)
-  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%
-    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%
-    .[, ev := as.integer(!is.na(inidate))] %>% .$ev
+  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%              # ③ 같은 날 중복 제거
+    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%    #    Indexdate 이전 365일 처방 붙임
+    .[, ev := as.integer(!is.na(inidate))] %>% .$ev                     # ④ 있으면 1, 없으면 0
 
 }, mc.cores = 3) %>%
-  do.call(cbind, .)         # 약 3개 결과를 열로 붙임
+  do.call(cbind, .)                                                     # 약 3개를 열로 붙임
 
 colnames(info.prevmed) <- paste0("Prev_", names(code.drug))
 ```
 :::
 
 ::: highlight-box-gray
-**CCI와 다른 점 두 가지**: 상병은 코드 앞자리로 찾았지만(`like`), 약은 일반명 코드 전체가 같아야 합니다(`%in%`). 결과는 점수 없이 0/1입니다.
+**계산 순서**: 약마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 코드가 정확히 같은 처방만 뽑아(`%in%`) 처방일을 inidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 처방을 붙입니다. ④ 붙으면 1, 없으면 0. CCI와 달리 점수는 곱하지 않습니다.
 :::
 
 ## 과거 약 복용력 결과
@@ -681,30 +675,27 @@ head(m60.drug[, .(RN_KEY, RN_INDI, MDCARE_STRT_DT, TOT_MCNT, GNL_NM_CD, MPRSC_DD
 ::: {.code-dense}
 ```{r}
 dur_conti <- function(indi, gap = 30){
+  d <- m60.drug[RN_INDI == indi,                                        # ① 이 사람의 처방
+                .(start = MDCARE_STRT_DT,                               #    복용 시작일
+                  end = MDCARE_STRT_DT + TOT_MCNT - 1)] %>%             #    마지막 복용일
+    .[order(start)]                                                     #    날짜순 정렬
 
-  # ① 이 사람의 처방: 복용 시작일(start) ~ 마지막 복용일(end = 시작일 + 투약일수 - 1)
-  d <- m60.drug[RN_INDI == indi, .(start = MDCARE_STRT_DT,
-                                   end = MDCARE_STRT_DT + TOT_MCNT - 1)][order(start)]
+  d[, cend := as.Date(cummax(as.numeric(end)))]                         # ② 지금까지 받은 약이 떨어지는 날
+  d[, prev := shift(cend)]                                              #    직전 처방까지의 약 소진일
 
-  # ② cend: 지금까지 받은 약이 떨어지는 날 (앞 처방이 더 늦게 끝나면 그 날짜 유지)
-  #    prev: 직전 처방까지의 약 소진일
-  d[, cend := as.Date(cummax(as.numeric(end)))]
-  d[, prev := shift(cend)]
+  d[, ep := cumsum(is.na(prev) | start > prev + gap + 1)]               # ③ 약 없는 날 > gap이면 새 에피소드
 
-  # ③ 약 없는 날(start - prev - 1)이 gap일을 넘으면 새 에피소드
-  d[, ep := cumsum(is.na(prev) | start > prev + gap + 1)]
+  d[, add := pmax(0, as.integer(end -                                   # ④ 이 처방이 새로 더한 복용일
+                     pmax(start, prev + 1, na.rm = TRUE) + 1))]         #    (겹친 날·공백 제외)
 
-  # ④ add: 이 처방으로 새로 생긴 복용일 수 (앞 처방과 겹친 날은 빼고, 공백도 세지 않음)
-  d[, add := pmax(0, as.integer(end - pmax(start, prev + 1, na.rm = TRUE) + 1))]
-
-  # ⑤ 첫 에피소드의 복용일 수를 합함
-  d[ep == 1, .(RN_INDI = indi, start = min(start), dur_conti = sum(add))]
+  d[ep == 1, .(RN_INDI = indi, start = min(start),                      # ⑤ 첫 에피소드의
+               dur_conti = sum(add))]                                   #    복용일 합 = 연속 복용기간
 }
 ```
 :::
 
 ::: highlight-box
-**연속 복용기간 = 첫 에피소드에서 약을 가진 날 수.** 약 없는 날이 `gap`(30일) 이하면 같은 에피소드로 묶되 그 날은 세지 않고, 처방이 겹친 날은 한 번만 셉니다.
+**계산 순서**: ① 처방마다 복용 시작일~마지막 복용일을 만들고 날짜순으로 정렬합니다. ② `cummax`로 지금까지 받은 약이 떨어지는 날(cend)을 구하고 한 줄 내려 prev로 둡니다. ③ 다음 처방 시작일까지 약 없는 날이 30일을 넘으면 에피소드 번호를 올립니다. ④ 각 처방이 prev 다음 날부터 새로 채운 날만 add로 셉니다(겹친 날·공백 제외). ⑤ 첫 에피소드의 add 합이 연속 복용기간입니다.
 :::
 
 ## 복용기간 계산 예시

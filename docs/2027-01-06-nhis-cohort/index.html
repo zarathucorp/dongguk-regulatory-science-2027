@@ -740,31 +740,29 @@
 <h2>CCI 계산 코드</h2>
 <div class="code-dense">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>info.cci <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(<span class="fu">names</span>(code.cci), <span class="cf">function</span>(x){    <span class="co"># x: 질환 이름 (17개를 하나씩)</span></span>
-<span id="cb19-2"><a href=""></a></span>
-<span id="cb19-3"><a href=""></a>  <span class="co"># ① 대상자 쪽: join할 날짜 열에 Indexdate를 넣음</span></span>
-<span id="cb19-4"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]</span>
-<span id="cb19-5"><a href=""></a></span>
-<span id="cb19-6"><a href=""></a>  <span class="co"># ② 진단 기록 쪽: 질환 x 코드로 시작하는 상병만 고르고, 진단일을 Incidate에 복사</span></span>
-<span id="cb19-7"><a href=""></a>  dt <span class="ot">&lt;-</span> m40[<span class="fu">like</span>(MCEX_SICK_SYM, <span class="fu">paste0</span>(<span class="st">"^"</span>, code.cci[[x]], <span class="at">collapse =</span> <span class="st">"|"</span>))] <span class="sc">%&gt;%</span></span>
-<span id="cb19-8"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT), <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb19-9"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">Incidate =</span> MDCARE_STRT_DT)]</span>
-<span id="cb19-10"><a href=""></a></span>
-<span id="cb19-11"><a href=""></a>  <span class="co"># ③ 같은 날 중복을 지우고, Indexdate 이전 365일 안의 진단을 붙임</span></span>
-<span id="cb19-12"><a href=""></a>  <span class="co"># ④ 붙었으면 1, 없으면 0 → 질환 점수를 곱함</span></span>
-<span id="cb19-13"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb19-14"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span></span>
-<span id="cb19-15"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(Incidate))] <span class="sc">%&gt;%</span> .<span class="sc">$</span>ev <span class="sc">*</span> cciscore[x]</span>
-<span id="cb19-16"><a href=""></a></span>
-<span id="cb19-17"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb19-18"><a href=""></a>  <span class="fu">do.call</span>(cbind, .) <span class="sc">%&gt;%</span>     <span class="co"># 질환 17개 결과를 열로 붙임</span></span>
-<span id="cb19-19"><a href=""></a>  <span class="fu">cbind</span>(<span class="fu">rowSums</span>(.))         <span class="co"># 한 사람의 점수 합 = CCI</span></span>
-<span id="cb19-20"><a href=""></a></span>
-<span id="cb19-21"><a href=""></a><span class="fu">colnames</span>(info.cci) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">"Prev_"</span>, <span class="fu">names</span>(code.cci)), <span class="st">"CCI"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>info.cci <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(<span class="fu">names</span>(code.cci), <span class="cf">function</span>(x){                      <span class="co"># x: 질환 이름, 17개를 하나씩</span></span>
+<span id="cb19-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]                               <span class="co"># ① 대상자: join 날짜 = Indexdate</span></span>
+<span id="cb19-3"><a href=""></a></span>
+<span id="cb19-4"><a href=""></a>  pat <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"^"</span>, code.cci[[x]], <span class="at">collapse =</span> <span class="st">"|"</span>)                     <span class="co"># ② 질환 x 코드로 시작하는 패턴</span></span>
+<span id="cb19-5"><a href=""></a>  dt <span class="ot">&lt;-</span> m40[<span class="fu">like</span>(MCEX_SICK_SYM, pat)] <span class="sc">%&gt;%</span>                               <span class="co">#    그 상병만 고름</span></span>
+<span id="cb19-6"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT),         <span class="co">#    진료 시작일을 Date로</span></span>
+<span id="cb19-7"><a href=""></a>                                  <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
+<span id="cb19-8"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">Incidate =</span> MDCARE_STRT_DT)]          <span class="co">#    진단일을 Incidate에 복사</span></span>
+<span id="cb19-9"><a href=""></a></span>
+<span id="cb19-10"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span>              <span class="co"># ③ 같은 날 중복 제거</span></span>
+<span id="cb19-11"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span>    <span class="co">#    Indexdate 이전 365일 진단 붙임</span></span>
+<span id="cb19-12"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(Incidate))] <span class="sc">%&gt;%</span>                         <span class="co"># ④ 있으면 1, 없으면 0</span></span>
+<span id="cb19-13"><a href=""></a>    .<span class="sc">$</span>ev <span class="sc">*</span> cciscore[x]                                                  <span class="co">#    × 질환 점수</span></span>
+<span id="cb19-14"><a href=""></a></span>
+<span id="cb19-15"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">4</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb19-16"><a href=""></a>  <span class="fu">do.call</span>(cbind, .) <span class="sc">%&gt;%</span>                                                 <span class="co"># 질환 17개를 열로 붙임</span></span>
+<span id="cb19-17"><a href=""></a>  <span class="fu">cbind</span>(<span class="fu">rowSums</span>(.))                                                     <span class="co"># 행 합 = CCI</span></span>
+<span id="cb19-18"><a href=""></a></span>
+<span id="cb19-19"><a href=""></a><span class="fu">colnames</span>(info.cci) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">"Prev_"</span>, <span class="fu">names</span>(code.cci)), <span class="st">"CCI"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="highlight-box-gray">
-<p><strong>왜 Incidate를 따로 만드나</strong>: join이 끝나면 <code>MDCARE_STRT_DT</code>에는 대상자 쪽 값(Indexdate)이 남습니다. 실제 진단일은 Incidate에 복사해 두어야 확인할 수 있고, 365일 안에 진단이 없으면 Incidate가 NA입니다.</p>
+<p><strong>계산 순서</strong>: 질환마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 그 질환 상병만 뽑아 진단일을 Incidate로 복사한 뒤, ③ <code>roll = 365</code> join으로 Indexdate 이전 365일(당일 포함) 안의 가장 가까운 진단을 붙입니다. ④ 진단이 붙으면 질환 점수, 없으면 0. 17개 질환 열의 행 합이 CCI입니다.</p>
 </div>
 </section>
 <section id="cci-결과" class="slide level2">
@@ -945,30 +943,26 @@
 <h2>과거 약 복용력 계산</h2>
 <div class="code-dense">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>info.prevmed <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(code.drug, <span class="cf">function</span>(x){    <span class="co"># x: 약 하나의 코드 묶음 (3개를 하나씩)</span></span>
-<span id="cb25-2"><a href=""></a></span>
-<span id="cb25-3"><a href=""></a>  <span class="co"># ① 대상자 쪽: join할 날짜 열에 Indexdate를 넣음</span></span>
-<span id="cb25-4"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]</span>
-<span id="cb25-5"><a href=""></a></span>
-<span id="cb25-6"><a href=""></a>  <span class="co"># ② 처방 기록 쪽: 코드가 정확히 일치하는 처방만 고르고(%in%), 처방일을 inidate에 복사</span></span>
-<span id="cb25-7"><a href=""></a>  dt <span class="ot">&lt;-</span> m60[GNL_NM_CD <span class="sc">%in%</span> x] <span class="sc">%&gt;%</span></span>
-<span id="cb25-8"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT), <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb25-9"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">inidate =</span> MDCARE_STRT_DT)]</span>
-<span id="cb25-10"><a href=""></a></span>
-<span id="cb25-11"><a href=""></a>  <span class="co"># ③ 같은 날 중복을 지우고, Indexdate 이전 365일 안의 처방을 붙임</span></span>
-<span id="cb25-12"><a href=""></a>  <span class="co"># ④ 붙었으면 1, 없으면 0 (점수는 곱하지 않음)</span></span>
-<span id="cb25-13"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb25-14"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span></span>
-<span id="cb25-15"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(inidate))] <span class="sc">%&gt;%</span> .<span class="sc">$</span>ev</span>
-<span id="cb25-16"><a href=""></a></span>
-<span id="cb25-17"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb25-18"><a href=""></a>  <span class="fu">do.call</span>(cbind, .)         <span class="co"># 약 3개 결과를 열로 붙임</span></span>
-<span id="cb25-19"><a href=""></a></span>
-<span id="cb25-20"><a href=""></a><span class="fu">colnames</span>(info.prevmed) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"Prev_"</span>, <span class="fu">names</span>(code.drug))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>info.prevmed <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(code.drug, <span class="cf">function</span>(x){                        <span class="co"># x: 약 하나의 코드 묶음</span></span>
+<span id="cb25-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]                               <span class="co"># ① 대상자: join 날짜 = Indexdate</span></span>
+<span id="cb25-3"><a href=""></a></span>
+<span id="cb25-4"><a href=""></a>  dt <span class="ot">&lt;-</span> m60[GNL_NM_CD <span class="sc">%in%</span> x] <span class="sc">%&gt;%</span>                                       <span class="co"># ② 코드가 정확히 같은 처방만</span></span>
+<span id="cb25-5"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT),         <span class="co">#    처방일을 Date로</span></span>
+<span id="cb25-6"><a href=""></a>                                  <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
+<span id="cb25-7"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">inidate =</span> MDCARE_STRT_DT)]           <span class="co">#    처방일을 inidate에 복사</span></span>
+<span id="cb25-8"><a href=""></a></span>
+<span id="cb25-9"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span>              <span class="co"># ③ 같은 날 중복 제거</span></span>
+<span id="cb25-10"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span>    <span class="co">#    Indexdate 이전 365일 처방 붙임</span></span>
+<span id="cb25-11"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(inidate))] <span class="sc">%&gt;%</span> .<span class="sc">$</span>ev                     <span class="co"># ④ 있으면 1, 없으면 0</span></span>
+<span id="cb25-12"><a href=""></a></span>
+<span id="cb25-13"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">3</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb25-14"><a href=""></a>  <span class="fu">do.call</span>(cbind, .)                                                     <span class="co"># 약 3개를 열로 붙임</span></span>
+<span id="cb25-15"><a href=""></a></span>
+<span id="cb25-16"><a href=""></a><span class="fu">colnames</span>(info.prevmed) <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">"Prev_"</span>, <span class="fu">names</span>(code.drug))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="highlight-box-gray">
-<p><strong>CCI와 다른 점 두 가지</strong>: 상병은 코드 앞자리로 찾았지만(<code>like</code>), 약은 일반명 코드 전체가 같아야 합니다(<code>%in%</code>). 결과는 점수 없이 0/1입니다.</p>
+<p><strong>계산 순서</strong>: 약마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 코드가 정확히 같은 처방만 뽑아(<code>%in%</code>) 처방일을 inidate로 복사한 뒤, ③ <code>roll = 365</code> join으로 Indexdate 이전 365일(당일 포함) 안의 처방을 붙입니다. ④ 붙으면 1, 없으면 0. CCI와 달리 점수는 곱하지 않습니다.</p>
 </div>
 </section>
 <section id="과거-약-복용력-결과" class="slide level2">
@@ -1167,29 +1161,26 @@
 <div class="code-dense">
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href=""></a>dur_conti <span class="ot">&lt;-</span> <span class="cf">function</span>(indi, <span class="at">gap =</span> <span class="dv">30</span>){</span>
-<span id="cb37-2"><a href=""></a></span>
-<span id="cb37-3"><a href=""></a>  <span class="co"># ① 이 사람의 처방: 복용 시작일(start) ~ 마지막 복용일(end = 시작일 + 투약일수 - 1)</span></span>
-<span id="cb37-4"><a href=""></a>  d <span class="ot">&lt;-</span> m60.drug[RN_INDI <span class="sc">==</span> indi, .(<span class="at">start =</span> MDCARE_STRT_DT,</span>
-<span id="cb37-5"><a href=""></a>                                   <span class="at">end =</span> MDCARE_STRT_DT <span class="sc">+</span> TOT_MCNT <span class="sc">-</span> <span class="dv">1</span>)][<span class="fu">order</span>(start)]</span>
+<span id="cb37-2"><a href=""></a>  d <span class="ot">&lt;-</span> m60.drug[RN_INDI <span class="sc">==</span> indi,                                        <span class="co"># ① 이 사람의 처방</span></span>
+<span id="cb37-3"><a href=""></a>                .(<span class="at">start =</span> MDCARE_STRT_DT,                               <span class="co">#    복용 시작일</span></span>
+<span id="cb37-4"><a href=""></a>                  <span class="at">end =</span> MDCARE_STRT_DT <span class="sc">+</span> TOT_MCNT <span class="sc">-</span> <span class="dv">1</span>)] <span class="sc">%&gt;%</span>             <span class="co">#    마지막 복용일</span></span>
+<span id="cb37-5"><a href=""></a>    .[<span class="fu">order</span>(start)]                                                     <span class="co">#    날짜순 정렬</span></span>
 <span id="cb37-6"><a href=""></a></span>
-<span id="cb37-7"><a href=""></a>  <span class="co"># ② cend: 지금까지 받은 약이 떨어지는 날 (앞 처방이 더 늦게 끝나면 그 날짜 유지)</span></span>
-<span id="cb37-8"><a href=""></a>  <span class="co">#    prev: 직전 처방까지의 약 소진일</span></span>
-<span id="cb37-9"><a href=""></a>  d[, cend <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">cummax</span>(<span class="fu">as.numeric</span>(end)))]</span>
-<span id="cb37-10"><a href=""></a>  d[, prev <span class="sc">:</span><span class="er">=</span> <span class="fu">shift</span>(cend)]</span>
+<span id="cb37-7"><a href=""></a>  d[, cend <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">cummax</span>(<span class="fu">as.numeric</span>(end)))]                         <span class="co"># ② 지금까지 받은 약이 떨어지는 날</span></span>
+<span id="cb37-8"><a href=""></a>  d[, prev <span class="sc">:</span><span class="er">=</span> <span class="fu">shift</span>(cend)]                                              <span class="co">#    직전 처방까지의 약 소진일</span></span>
+<span id="cb37-9"><a href=""></a></span>
+<span id="cb37-10"><a href=""></a>  d[, ep <span class="sc">:</span><span class="er">=</span> <span class="fu">cumsum</span>(<span class="fu">is.na</span>(prev) <span class="sc">|</span> start <span class="sc">&gt;</span> prev <span class="sc">+</span> gap <span class="sc">+</span> <span class="dv">1</span>)]               <span class="co"># ③ 약 없는 날 &gt; gap이면 새 에피소드</span></span>
 <span id="cb37-11"><a href=""></a></span>
-<span id="cb37-12"><a href=""></a>  <span class="co"># ③ 약 없는 날(start - prev - 1)이 gap일을 넘으면 새 에피소드</span></span>
-<span id="cb37-13"><a href=""></a>  d[, ep <span class="sc">:</span><span class="er">=</span> <span class="fu">cumsum</span>(<span class="fu">is.na</span>(prev) <span class="sc">|</span> start <span class="sc">&gt;</span> prev <span class="sc">+</span> gap <span class="sc">+</span> <span class="dv">1</span>)]</span>
+<span id="cb37-12"><a href=""></a>  d[, add <span class="sc">:</span><span class="er">=</span> <span class="fu">pmax</span>(<span class="dv">0</span>, <span class="fu">as.integer</span>(end <span class="sc">-</span>                                   <span class="co"># ④ 이 처방이 새로 더한 복용일</span></span>
+<span id="cb37-13"><a href=""></a>                     <span class="fu">pmax</span>(start, prev <span class="sc">+</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span> <span class="dv">1</span>))]         <span class="co">#    (겹친 날·공백 제외)</span></span>
 <span id="cb37-14"><a href=""></a></span>
-<span id="cb37-15"><a href=""></a>  <span class="co"># ④ add: 이 처방으로 새로 생긴 복용일 수 (앞 처방과 겹친 날은 빼고, 공백도 세지 않음)</span></span>
-<span id="cb37-16"><a href=""></a>  d[, add <span class="sc">:</span><span class="er">=</span> <span class="fu">pmax</span>(<span class="dv">0</span>, <span class="fu">as.integer</span>(end <span class="sc">-</span> <span class="fu">pmax</span>(start, prev <span class="sc">+</span> <span class="dv">1</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span> <span class="dv">1</span>))]</span>
-<span id="cb37-17"><a href=""></a></span>
-<span id="cb37-18"><a href=""></a>  <span class="co"># ⑤ 첫 에피소드의 복용일 수를 합함</span></span>
-<span id="cb37-19"><a href=""></a>  d[ep <span class="sc">==</span> <span class="dv">1</span>, .(<span class="at">RN_INDI =</span> indi, <span class="at">start =</span> <span class="fu">min</span>(start), <span class="at">dur_conti =</span> <span class="fu">sum</span>(add))]</span>
-<span id="cb37-20"><a href=""></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb37-15"><a href=""></a>  d[ep <span class="sc">==</span> <span class="dv">1</span>, .(<span class="at">RN_INDI =</span> indi, <span class="at">start =</span> <span class="fu">min</span>(start),                      <span class="co"># ⑤ 첫 에피소드의</span></span>
+<span id="cb37-16"><a href=""></a>               <span class="at">dur_conti =</span> <span class="fu">sum</span>(add))]                                   <span class="co">#    복용일 합 = 연속 복용기간</span></span>
+<span id="cb37-17"><a href=""></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="highlight-box">
-<p><strong>연속 복용기간 = 첫 에피소드에서 약을 가진 날 수.</strong> 약 없는 날이 <code>gap</code>(30일) 이하면 같은 에피소드로 묶되 그 날은 세지 않고, 처방이 겹친 날은 한 번만 셉니다.</p>
+<p><strong>계산 순서</strong>: ① 처방마다 복용 시작일~마지막 복용일을 만들고 날짜순으로 정렬합니다. ② <code>cummax</code>로 지금까지 받은 약이 떨어지는 날(cend)을 구하고 한 줄 내려 prev로 둡니다. ③ 다음 처방 시작일까지 약 없는 날이 30일을 넘으면 에피소드 번호를 올립니다. ④ 각 처방이 prev 다음 날부터 새로 채운 날만 add로 셉니다(겹친 날·공백 제외). ⑤ 첫 에피소드의 add 합이 연속 복용기간입니다.</p>
 </div>
 </section>
 <section id="복용기간-계산-예시" class="slide level2">

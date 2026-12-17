@@ -714,18 +714,22 @@
 <section id="rolling-join-진단-전-1년" class="slide level2">
 <h2>Rolling join: 진단 전 1년</h2>
 <div class="accent-box">
-<p>Indexdate 기준 <strong>365일 이내 과거</strong>에 해당 질환 진단일(Incidate)이 있으면 과거력 있음으로 봅니다. <code>roll = 365</code>가 이 “이전 365일 안의 가장 가까운 기록”을 찾아 줍니다.</p>
+<p><strong>index−365일 ~ index−1일</strong>(진단 당일 제외)에 해당 질환 진단일(Incidate)이 있으면 과거력 있음으로 봅니다. 대상자 쪽 기준일을 <strong>Indexdate − 1</strong>로 두고 <code>roll = 364</code>로 찾습니다.</p>
 </div>
 <div class="columns">
 <div class="column" style="width:50%;">
-<p><span class="section-title"><strong><code>X[Y, on = c(id, date), roll = 365]</code></strong></span></p>
+<p><span class="section-title"><strong><code>X[Y, on = c(id, date), roll = 364]</code></strong></span></p>
 <ul>
 <li>Y(대상자)의 각 행에 대해 X(진단 기록)에서</li>
 <li>같은 ID, <strong>날짜가 같거나 이전</strong>인 기록 중 가장 가까운 것을 붙입니다.</li>
-<li>그 차이가 365일을 넘으면 붙이지 않습니다(NA).</li>
+<li>그 차이가 364일을 넘으면 붙이지 않습니다(NA).</li>
+<li>기준일이 index−1이라 <strong>index−365 ~ index−1</strong>이 됩니다.</li>
 </ul>
 </div><div class="column" style="width:50%;">
 <div class="highlight-box-blue">
+<p><strong>왜 당일을 빼나</strong>: index 당일에 함께 청구된 상병은 과거력이 아니라 진단 시점의 상태일 수 있습니다.</p>
+</div>
+<div class="highlight-box-gray">
 <p><code>roll = Inf</code>: 기간 제한 없이 과거 전체</p>
 </div>
 <div class="highlight-box-teal">
@@ -740,12 +744,12 @@
 <h2>CCI 계산 코드</h2>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>info.cci <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(<span class="fu">names</span>(code.cci), <span class="cf">function</span>(x){</span>
-<span id="cb19-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate]</span>
+<span id="cb19-2"><a href=""></a>  data.asd[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> Indexdate <span class="sc">-</span> <span class="dv">1</span>]        <span class="co"># 기준일 전날</span></span>
 <span id="cb19-3"><a href=""></a>  dt <span class="ot">&lt;-</span> m40[<span class="fu">like</span>(MCEX_SICK_SYM, <span class="fu">paste0</span>(<span class="st">"^"</span>, code.cci[[x]], <span class="at">collapse =</span> <span class="st">"|"</span>))] <span class="sc">%&gt;%</span></span>
 <span id="cb19-4"><a href=""></a>    .[, MDCARE_STRT_DT <span class="sc">:</span><span class="er">=</span> <span class="fu">as.Date</span>(<span class="fu">as.character</span>(MDCARE_STRT_DT), <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)] <span class="sc">%&gt;%</span></span>
 <span id="cb19-5"><a href=""></a>    .[, .(RN_INDI, MDCARE_STRT_DT, <span class="at">Incidate =</span> MDCARE_STRT_DT)]</span>
 <span id="cb19-6"><a href=""></a>  dt[, .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>)] <span class="sc">%&gt;%</span></span>
-<span id="cb19-7"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">365</span>] <span class="sc">%&gt;%</span></span>
+<span id="cb19-7"><a href=""></a>    .[data.asd, on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"MDCARE_STRT_DT"</span>), roll <span class="ot">=</span> <span class="dv">364</span>] <span class="sc">%&gt;%</span>       <span class="co"># index-365 ~ index-1</span></span>
 <span id="cb19-8"><a href=""></a>    .[, ev <span class="sc">:</span><span class="er">=</span> <span class="fu">as.integer</span>(<span class="sc">!</span><span class="fu">is.na</span>(Incidate))] <span class="sc">%&gt;%</span> .<span class="sc">$</span>ev <span class="sc">*</span> cciscore[x]</span>
 <span id="cb19-9"><a href=""></a>}, <span class="at">mc.cores =</span> <span class="dv">4</span>) <span class="sc">%&gt;%</span> <span class="fu">do.call</span>(cbind, .) <span class="sc">%&gt;%</span> <span class="fu">cbind</span>(<span class="fu">rowSums</span>(.))</span>
 <span id="cb19-10"><a href=""></a></span>
@@ -779,7 +783,7 @@
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right; color: white !important; background-color: rgba(62, 90, 48, 255) !important;">2</td>
+<td style="text-align: right; color: white !important; background-color: rgba(62, 90, 48, 255) !important;">0</td>
 </tr>
 <tr class="even">
 <td style="text-align: right;">23682</td>
@@ -852,8 +856,8 @@
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href=""></a><span class="fu">table</span>(info.cci[, <span class="st">"CCI"</span>])   <span class="co"># CCI 분포</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
- 0  1  2  3  4  5  6 
-41 26 13  7  3  2  1 </code></pre>
+ 0  1  2  3  4  5 
+50 22 12  4  4  1 </code></pre>
 </div>
 </div>
 <div class="highlight-box-gray">
@@ -888,7 +892,7 @@
 <section id="과거-약-복용력-계산" class="slide level2">
 <h2>과거 약 복용력 계산</h2>
 <div class="accent-box">
-<p>CCI와 같은 방식입니다. Indexdate 기준 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.</p>
+<p>CCI와 같은 rolling join입니다. 약은 Indexdate <strong>당일을 포함</strong>해 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.</p>
 </div>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a>info.prevmed <span class="ot">&lt;-</span> <span class="fu">mclapply</span>(code.drug, <span class="cf">function</span>(x){</span>
@@ -972,7 +976,7 @@
 <div class="cell-output cell-output-stdout">
 <pre><code>Key: &lt;RN_INDI&gt;
     RN_INDI  Indexdate SEX Age Death Day_FU CCI MI MIday
- 1:   13546 2006-08-08   1  45     0   3432   2  0  3432
+ 1:   13546 2006-08-08   1  45     0   3432   0  0  3432
  2:   23682 2008-09-22   1  53     0   2656   1  0  2656
  3:   36714 2010-01-19   2  64     0   2172   4  0  2172
 ---                                                     
@@ -1191,7 +1195,7 @@ Inclusion → Exclusion → 과거력(CCI) → 약물 → Outcome
 </div>
 <div class="conclusion-card cc-purple">
 <p><strong>기간 조건</strong></p>
-<p><code>roll = 365</code>: 이전 1년, <code>roll = -Inf</code>: 이후 가장 가까운 기록</p>
+<p><code>roll = 364</code> + 기준일 index−1: 진단 전 1년(당일 제외), <code>roll = -Inf</code>: 이후 가장 가까운 기록</p>
 </div>
 <div class="conclusion-card cc-green">
 <p><strong>분석 데이터</strong></p>

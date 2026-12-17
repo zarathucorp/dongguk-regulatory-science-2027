@@ -40,10 +40,10 @@ cciscore <- c(MI = 1, CHF = 1, Peripheral_VD = 1, Cerebro_VD = 1, Dementia = 1,
 # }, mc.cores = 4) %>% do.call(cbind, .) %>% cbind(rowSums(.))
 # colnames(info.cci) <- c(paste0("Prev_", names(code.cci)), "CCI")
 
-# rolling merge in 365 days 위의 결과와 같게 하려면 roll=Inf, 365일 내로 보려면 roll=365
+# rolling merge: 기준일을 index-1로 두고 roll=364 -> index-365 ~ index-1 (당일 제외). 기간 제한 없이 보려면 roll=Inf
 info.cci <- mclapply(names(code.cci), function(x){
-  data.asd[, MDCARE_STRT_DT := Indexdate]
+  data.asd[, MDCARE_STRT_DT := Indexdate - 1]   ## 기준일 전날: index 당일 진단은 과거력에서 제외
   dt <- m40[like(MCEX_SICK_SYM, paste0("^", code.cci[[x]], collapse = "|"))][, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")][, .(RN_INDI, MDCARE_STRT_DT, Incidate = MDCARE_STRT_DT)]  
-  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365][, ev := as.integer(!is.na(Incidate))][]$ev * cciscore[x]
+  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 364][, ev := as.integer(!is.na(Incidate))][]$ev * cciscore[x]   ## index-365 ~ index-1
 }, mc.cores = 4) %>%  do.call(cbind, .) %>% cbind(rowSums(.))
 colnames(info.cci) <- c(paste0("Prev_", names(code.cci)), "CCI")

@@ -392,20 +392,25 @@ CCI = 과거력이 있는 질환들의 점수 합. 최근 연구는 Quan(2011) �
 ## Rolling join: 진단 전 1년
 
 ::: accent-box
-Indexdate 기준 **365일 이내 과거**에 해당 질환 진단일(Incidate)이 있으면 과거력 있음으로 봅니다. `roll = 365`가 이 "이전 365일 안의 가장 가까운 기록"을 찾아 줍니다.
+**index−365일 ~ index−1일**(진단 당일 제외)에 해당 질환 진단일(Incidate)이 있으면 과거력 있음으로 봅니다. 대상자 쪽 기준일을 **Indexdate − 1**로 두고 `roll = 364`로 찾습니다.
 :::
 
 ::: columns
 ::: {.column width="50%"}
-[**`X[Y, on = c(id, date), roll = 365]`**]{.section-title}
+[**`X[Y, on = c(id, date), roll = 364]`**]{.section-title}
 
 -   Y(대상자)의 각 행에 대해 X(진단 기록)에서
 -   같은 ID, **날짜가 같거나 이전**인 기록 중 가장 가까운 것을 붙입니다.
--   그 차이가 365일을 넘으면 붙이지 않습니다(NA).
+-   그 차이가 364일을 넘으면 붙이지 않습니다(NA).
+-   기준일이 index−1이라 **index−365 ~ index−1**이 됩니다.
 :::
 
 ::: {.column width="50%"}
 ::: highlight-box-blue
+**왜 당일을 빼나**: index 당일에 함께 청구된 상병은 과거력이 아니라 진단 시점의 상태일 수 있습니다.
+:::
+
+::: highlight-box-gray
 `roll = Inf`: 기간 제한 없이 과거 전체
 :::
 
@@ -423,12 +428,12 @@ join 키의 **마지막 열**(날짜)에만 roll이 적용됩니다. 그래서 �
 
 ```{r}
 info.cci <- mclapply(names(code.cci), function(x){
-  data.asd[, MDCARE_STRT_DT := Indexdate]
+  data.asd[, MDCARE_STRT_DT := Indexdate - 1]        # 기준일 전날
   dt <- m40[like(MCEX_SICK_SYM, paste0("^", code.cci[[x]], collapse = "|"))] %>%
     .[, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")] %>%
     .[, .(RN_INDI, MDCARE_STRT_DT, Incidate = MDCARE_STRT_DT)]
   dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%
-    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%
+    .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 364] %>%       # index-365 ~ index-1
     .[, ev := as.integer(!is.na(Incidate))] %>% .$ev * cciscore[x]
 }, mc.cores = 4) %>% do.call(cbind, .) %>% cbind(rowSums(.))
 
@@ -484,7 +489,7 @@ code.drug <- list(
 ## 과거 약 복용력 계산
 
 ::: accent-box
-CCI와 같은 방식입니다. Indexdate 기준 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.
+CCI와 같은 rolling join입니다. 약은 Indexdate **당일을 포함**해 365일 이내 과거에 처방일(inidate)이 있으면 복용력 있음(1)으로 봅니다.
 :::
 
 ```{r}
@@ -677,7 +682,7 @@ summary(res.ppi$dur_conti)
 ::: {.conclusion-card .cc-purple}
 **기간 조건**
 
-`roll = 365`: 이전 1년, `roll = -Inf`: 이후 가장 가까운 기록
+`roll = 364` + 기준일 index−1: 진단 전 1년(당일 제외), `roll = -Inf`: 이후 가장 가까운 기록
 :::
 
 ::: {.conclusion-card .cc-green}

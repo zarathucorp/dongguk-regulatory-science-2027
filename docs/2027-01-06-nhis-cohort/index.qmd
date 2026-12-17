@@ -366,25 +366,25 @@ code.cci <- list(
 ::: {.column width="60%"}
 ```{r}
 cciscore <- c(
-  MI = 1, CHF = 1, Peripheral_VD = 1, Cerebro_VD = 1,
-  Dementia = 1, Chronic_pulmonary_dz = 1,
-  Rheumatologic_dz = 1, Peptic_ulcer_dz = 1,
-  Mild_liver_dz = 1, DM_no_complication = 1,
-  DM_complication = 2, Hemi_paraplegia = 2,
-  Renal_dz = 2, Malig_with_Leuk_lymphoma = 2,
-  Moderate_severe_liver_dz = 3,
-  Metastatic_solid_tumor = 6, AIDS_HIV = 6
+  MI = 0, CHF = 2, Peripheral_VD = 0, Cerebro_VD = 0,
+  Dementia = 2, Chronic_pulmonary_dz = 1,
+  Rheumatologic_dz = 1, Peptic_ulcer_dz = 0,
+  Mild_liver_dz = 2, DM_no_complication = 0,
+  DM_complication = 1, Hemi_paraplegia = 2,
+  Renal_dz = 1, Malig_with_Leuk_lymphoma = 2,
+  Moderate_severe_liver_dz = 4,
+  Metastatic_solid_tumor = 6, AIDS_HIV = 4
 )
 ```
 :::
 
 ::: {.column width="40%"}
 ::: highlight-box
-Charlson(1987) 원래 가중치입니다. 이름을 붙여 두면 `cciscore[x]`로 질환 이름으로 점수를 꺼낼 수 있습니다.
+**Quan(2011) 가중치**입니다. 퇴원 후 1년 사망을 기준으로 다시 추정한 점수라, 요즘 치료로 예후가 좋아진 MI·뇌혈관질환 등 5개 질환은 0점입니다.
 :::
 
 ::: highlight-box-gray
-CCI = 과거력이 있는 질환들의 점수 합. 최근 연구는 Quan(2011) 갱신 가중치를 쓰기도 합니다.
+0점 질환도 과거력 열(`Prev_`)은 0/1로 남기고, CCI만 점수를 곱해 더합니다. Charlson(1987) 원래 가중치를 쓰려면 이 숫자만 바꾸면 됩니다.
 :::
 :::
 :::
@@ -434,19 +434,18 @@ info.cci <- mclapply(names(code.cci), function(x){                      # x: 질
 
   dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")] %>%              # ③ 같은 날 중복 제거
     .[data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365] %>%    #    Indexdate 이전 365일 진단 붙임
-    .[, ev := as.integer(!is.na(Incidate))] %>%                         # ④ 있으면 1, 없으면 0
-    .$ev * cciscore[x]                                                  #    × 질환 점수
+    .[, ev := as.integer(!is.na(Incidate))] %>% .$ev                    # ④ 과거력 있으면 1, 없으면 0
 
 }, mc.cores = 4) %>%
-  do.call(cbind, .) %>%                                                 # 질환 17개를 열로 붙임
-  cbind(rowSums(.))                                                     # 행 합 = CCI
+  do.call(cbind, .)                                                     # 질환 17개를 열로 붙임
 
-colnames(info.cci) <- c(paste0("Prev_", names(code.cci)), "CCI")
+colnames(info.cci) <- paste0("Prev_", names(code.cci))
+info.cci <- cbind(info.cci, CCI = as.vector(info.cci %*% cciscore))     # ⑤ 과거력 × 점수의 합 = CCI
 ```
 :::
 
 ::: highlight-box-gray
-**계산 순서**: 질환마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 그 질환 상병만 뽑아 진단일을 Incidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 가장 가까운 진단을 붙입니다. ④ 진단이 붙으면 질환 점수, 없으면 0. 17개 질환 열의 행 합이 CCI입니다.
+**계산 순서**: 질환마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 그 질환 상병만 뽑아 진단일을 Incidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 가장 가까운 진단을 붙입니다. ④ 진단이 붙으면 1, 없으면 0. 17개 과거력 열에 질환 점수를 곱해 더한 값이 CCI입니다.
 :::
 
 ## CCI 결과
@@ -559,7 +558,7 @@ colnames(info.prevmed) <- paste0("Prev_", names(code.drug))
 :::
 
 ::: highlight-box-gray
-**계산 순서**: 약마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 코드가 정확히 같은 처방만 뽑아(`%in%`) 처방일을 inidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 처방을 붙입니다. ④ 붙으면 1, 없으면 0. CCI와 달리 점수는 곱하지 않습니다.
+**계산 순서**: 약마다 ① 대상자 쪽 날짜 열에 Indexdate를 넣고, ② 코드가 정확히 같은 처방만 뽑아(`%in%`) 처방일을 inidate로 복사한 뒤, ③ `roll = 365` join으로 Indexdate 이전 365일(당일 포함) 안의 처방을 붙입니다. ④ 붙으면 1, 없으면 0. CCI와 달리 점수를 곱해 더하지 않습니다.
 :::
 
 ## 과거 약 복용력 결과

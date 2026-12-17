@@ -24,14 +24,14 @@ code.cci <- list(
   Metastatic_solid_tumor = paste0("C", 77:80),
   AIDS_HIV = paste0("B", c(20:22, 24))
 )
-## Charlson(1987) 원래 가중치. Quan(2011) 갱신 가중치를 쓰려면 아래 주석 참고
-cciscore <- c(MI = 1, CHF = 1, Peripheral_VD = 1, Cerebro_VD = 1, Dementia = 1,
-              Chronic_pulmonary_dz = 1, Rheumatologic_dz = 1, Peptic_ulcer_dz = 1,
-              Mild_liver_dz = 1, DM_no_complication = 1, DM_complication = 2,
-              Hemi_paraplegia = 2, Renal_dz = 2, Malig_with_Leuk_lymphoma = 2,
-              Moderate_severe_liver_dz = 3, Metastatic_solid_tumor = 6, AIDS_HIV = 6)
-# Quan 2011: MI 0, CHF 2, PVD 0, CVD 0, Dementia 2, CPD 1, Rheum 1, PUD 0, Mild liver 2, DM 0, DM comp 1,
-#            Hemiplegia 2, Renal 1, Malignancy 2, Mod/severe liver 4, Metastatic 6, AIDS 4
+## Quan(2011) 갱신 가중치 (Am J Epidemiol 2011;173:676-682)
+cciscore <- c(MI = 0, CHF = 2, Peripheral_VD = 0, Cerebro_VD = 0, Dementia = 2,
+              Chronic_pulmonary_dz = 1, Rheumatologic_dz = 1, Peptic_ulcer_dz = 0,
+              Mild_liver_dz = 2, DM_no_complication = 0, DM_complication = 1,
+              Hemi_paraplegia = 2, Renal_dz = 1, Malig_with_Leuk_lymphoma = 2,
+              Moderate_severe_liver_dz = 4, Metastatic_solid_tumor = 6, AIDS_HIV = 4)
+# Charlson(1987) 원래 가중치: MI 1, CHF 1, PVD 1, CVD 1, Dementia 1, CPD 1, Rheum 1, PUD 1, Mild liver 1, DM 1, DM comp 2,
+#                            Hemiplegia 2, Renal 2, Malignancy 2, Mod/severe liver 3, Metastatic 6, AIDS 6
 
 # info.cci <- mclapply(names(code.cci), function(x){
 #   merge(data.asd[, .(RN_INDI, Indexdate)], 
@@ -44,6 +44,8 @@ cciscore <- c(MI = 1, CHF = 1, Peripheral_VD = 1, Cerebro_VD = 1, Dementia = 1,
 info.cci <- mclapply(names(code.cci), function(x){
   data.asd[, MDCARE_STRT_DT := Indexdate]   ## join 날짜 열 = Indexdate
   dt <- m40[like(MCEX_SICK_SYM, paste0("^", code.cci[[x]], collapse = "|"))][, MDCARE_STRT_DT := as.Date(as.character(MDCARE_STRT_DT), format = "%Y%m%d")][, .(RN_INDI, MDCARE_STRT_DT, Incidate = MDCARE_STRT_DT)]  
-  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365][, ev := as.integer(!is.na(Incidate))][]$ev * cciscore[x]   ## index-365 ~ index (당일 포함)
-}, mc.cores = 4) %>%  do.call(cbind, .) %>% cbind(rowSums(.))
-colnames(info.cci) <- c(paste0("Prev_", names(code.cci)), "CCI")
+  dt[, .SD[1], keyby = c("RN_INDI", "MDCARE_STRT_DT")][data.asd, on = c("RN_INDI", "MDCARE_STRT_DT"), roll = 365][, ev := as.integer(!is.na(Incidate))][]$ev   ## index-365 ~ index (당일 포함), 과거력 있으면 1
+}, mc.cores = 4) %>%  do.call(cbind, .)
+colnames(info.cci) <- paste0("Prev_", names(code.cci))
+## 과거력(0/1)은 그대로 두고, 점수를 곱해 더한 값만 CCI로 (가중치 0인 질환도 과거력 열은 1로 남음)
+info.cci <- cbind(info.cci, CCI = as.vector(info.cci %*% cciscore[names(code.cci)]))

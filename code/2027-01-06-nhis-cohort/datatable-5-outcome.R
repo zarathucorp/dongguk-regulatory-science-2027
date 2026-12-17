@@ -1,6 +1,6 @@
 ## MI after indexdate
 
-source("code/inclusion.R")
+source("code/2027-01-06-nhis-cohort/datatable-4-prevdrug.R")   ## 1~4단계 결과 불러오기
 # info.MI <- merge(data.asd[, .(RN_INDI, Indexdate)], 
 #                  m40[like(MCEX_SICK_SYM, paste(code.cci[["MI"]], collapse = "|"))][, .(RN_INDI, MIdate = MDCARE_STRT_DT)], by = "RN_INDI", all.x = T) %>% 
 #   .[Indexdate <= as.Date(as.character(MIdate), format = "%Y%m%d")] %>% 

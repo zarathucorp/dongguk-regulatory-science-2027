@@ -1,8 +1,9 @@
 ---
-title: "회귀/생존분석"
+title: "회귀분석과 생존분석"
 subtitle: "3일차 | 회귀분석, 로지스틱회귀분석, 생존분석"
 author: "김진섭"
-date: "2027.01.07"
+date: "2027-01-07"
+date-format: "YYYY.MM.DD"
 lang: ko
 format:
   revealjs:
@@ -10,7 +11,7 @@ format:
     css:
       - ../slides_assets/custom-style.css
       - ../slides_assets/custom-style-fullbg.css
-      - ../slides_assets/custom-xaringan-compat.css
+      - ../slides_assets/lecture.css
     title-slide-attributes:
       data-background-image: ../slides_assets/bg.png
       data-background-size: cover
@@ -29,137 +30,250 @@ execute:
   echo: true
   warning: false
   message: false
-  eval: true
+knitr:
+  opts_knit:
+    root.dir: "../.."
 editor: visual
-editor_options:
-  chunk_output_type: console
 ---
 
 ```{r setup, include=FALSE}
-options(htmltools.dir.version = FALSE)
-knitr::opts_chunk$set(echo = T, fig.align = "center", message = F, warning = F)
+knitr::opts_chunk$set(fig.align = "center")
 library(knitr);library(DT);library(survival);library(jstable);library(jskm);library(survsim);library(magrittr)
 data(colon, package = "survival")
 data(veteran, package = "survival")
 colon <- na.omit(colon)
 ```
-## 회귀/생존분석 {.center .middle}
 
-### Regression & Survival analysis
+## 목차
 
-## Executive Summary
+::: {style="padding: 10px 40px;"}
 
-::: {.large}
-|                      | Dafault           | Repeated measure | Survey     |
-|----------------------|-------------------|------------------|------------|
-| **Continuous**           | linear regression | GEE              | Survey GLM |
-| **Event**                  | GLM (logistic)    | GEE              | Survey GLM |
-| **Time & Event**         | Cox               | marginal Cox     | Survey Cox |
-| **0,1,2,3 (rare event)** | GLM (poisson)     | GEE              | Survey GLM |
+::: {.highlight-box}
+**01. 선형회귀** — 연속형 결과변수, 상관분석·t-test와의 관계, 다중회귀
+:::
+
+::: {.highlight-box-blue}
+**02. 로지스틱 회귀** — 0/1 결과변수, Odds Ratio 해석
+:::
+
+::: {.highlight-box-teal}
+**03. 생존분석** — Kaplan-Meier, logrank test, Cox 모형
+:::
+
+::: {.highlight-box-purple}
+**04. Cox 모형 심화** — 비례위험가정, landmark analysis, time-dependent Cox
+:::
 
 :::
 
-## 실습데이터
+## 오늘의 목표 {.intro-slide}
 
-```{r, echo=T, eval = F}
+::: spacer-xs
+:::
+
+::: accent-box
+결과변수가 **연속형인지, 0/1인지, 시간과 사건인지**에 따라 쓰는 회귀모형이 정해집니다.
+:::
+
+::: columns
+::: {.column width="55%"}
+[**학습 목표**]{.section-title}
+
+-   선형회귀가 상관분석, t-test, ANOVA와 같은 결과를 주는 것을 확인합니다.
+-   로지스틱 회귀 계수를 Odds Ratio로 해석합니다.
+-   Kaplan-Meier 곡선, logrank test, Cox 모형으로 생존자료를 분석합니다.
+-   jstable로 논문용 회귀분석 테이블을 만듭니다.
+:::
+
+::: {.column width="45%"}
+::: highlight-box-gray
+**실습 데이터**
+
+`survival` 패키지의 `colon` 데이터(대장암 보조항암치료 임상시험)를 사용합니다.
+
+주요 변수: `time`(추적기간), `status`(사망/재발), `rx`(치료군), `sex`, `age`, `nodes`
+:::
+:::
+:::
+
+## 결과변수별 회귀모형
+
+::: accent-box
+결과변수 형태(행)와 데이터 구조(열)를 보면 어떤 모형을 쓸지 결정됩니다.
+:::
+
+::: spacer-sm
+:::
+
+::: {style="font-size: 1.45em;"}
+|                          | Default           | Repeated measure | Survey     |
+|--------------------------|-------------------|------------------|------------|
+| **Continuous**           | linear regression | GEE              | Survey GLM |
+| **Event**                | GLM (logistic)    | GEE              | Survey GLM |
+| **Time & Event**         | Cox               | marginal Cox     | Survey Cox |
+| **0,1,2,3 (rare event)** | GLM (poisson)     | GEE              | Survey GLM |
+:::
+
+## 실습 데이터
+
+::: columns
+::: {.column width="38%"}
+```{r, eval = F}
 library(survival); library(writexl)
 data(colon)
 colon
 write_xlsx(colon, path = "data/colon.xlsx")
 ```
 
+::: highlight-box-gray
+결측치를 제외한 `colon` 데이터를 사용합니다 (`na.omit(colon)`).
+:::
+:::
+
+::: {.column width="62%"}
 ```{r, echo=F}
-rmarkdown::paged_table(colon)
-
+knitr::kable(head(colon[, c("id", "rx", "sex", "age", "nodes", "status", "time", "etype")], 10), row.names = F, caption = paste0("처음 10행 (전체 ", nrow(colon), "행)"))
 ```
+:::
+:::
 
-## Linear regression {.center .middle}
+# 선형회귀
 
-### Continuous
+## 단순 선형회귀 (Simple)
 
-## Simple
-
-```{r, echo=F, fig.align='center'}
+::: columns
+::: {.column width="48%"}
+```{r, echo=F, out.width="100%"}
 include_graphics("https://nextjournal.com/data/QmfPuPp4V74FyvTTojMj6ix9T8Skj1ji4GhX5Pr6zK8w4N?filename=linear-regression.png&content-type=image/png")
 ```
+:::
 
-::: {.large}
+::: {.column width="52%"}
+::: accent-box
 $$Y = \beta_0 + \beta_1 X + \epsilon$$
 :::
 
-- 오차제곱합을 최소로하는 $\beta_0, \beta_1$ 구한다.
+-   오차제곱합을 최소로 하는 $\beta_0, \beta_1$을 구합니다.
+-   $Y$는 정규분포하는 연속변수, $X$는 연속·범주형 모두 가능합니다.
+    -   $X$가 연속변수일 때는 **상관분석**과 같습니다.
+    -   $X$가 2범주일 때는 **등분산 가정 `t.test`**와 같습니다.
+:::
+:::
 
-- $Y$ 정규분포하는 연속변수, $X$ 는 연속, 범주형 다 가능
-    + $X$ 연속변수일 땐 **상관분석** 과 동일
-    + $X$ 2범주일 땐 **`t.test` with 등분산** 과 동일
+## 선형회귀 = 상관분석
 
-## {.unnumbered}
+::: highlight-box
+`cor.test`의 p-value와 `lm`, `glm` 기울기의 p-value가 같습니다.
+:::
 
+::: columns
+::: {.column width="50%"}
 ```{r}
 cor.test(colon$age, colon$nodes)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
 summary(lm(nodes ~ age, data = colon))$coefficients
 summary(glm(age ~ nodes, data = colon))$coefficients
 ```
+:::
+:::
 
-## {.unnumbered}
+## 선형회귀 = 등분산 t-test
 
+::: highlight-box
+2범주 $X$의 회귀계수는 두 군 평균 차이이고, p-value는 등분산 t-test와 같습니다.
+:::
+
+::: columns
+::: {.column width="50%"}
 ```{r}
 t.test(time ~ sex, data = colon, var.equal = T)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
 summary(lm(time ~ sex, data = colon))$coefficients
 ```
+:::
+:::
 
-## 3범주 이상?
+## 3범주 이상의 독립변수
 
+::: columns
+::: {.column width="45%"}
 **rx**: 치료법 3개
 
 ```{r}
 levels(colon$rx)
 ```
 
-**더미변수로** 자동으로 바뀐 후 회귀식에 포함. 실제로는 변수 2개가 들어감
+::: highlight-box-blue
+**더미변수**로 자동으로 바뀐 후 회귀식에 들어갑니다. 실제로는 변수 2개가 들어갑니다.
 
+둘 다 0이면 **Obs** (reference)
+:::
+:::
+
+::: {.column width="55%"}
 ```{r}
 tail(model.matrix(time ~ rx, data = colon))
 ```
+:::
+:::
 
-둘다 0 이면 **Obs** (reference)
+## 회귀계수와 ANOVA
 
-## {.unnumbered}
-
+::: columns
+::: {.column width="50%"}
 ```{r}
 summary(lm(time ~ rx, data = colon))$coefficients
 ```
 
-**Obs와 Lev+5FU** 군이 유의한 차이가 있음. **ANOVA** 형태로도 볼 수 있다 (등분산 가정).
+::: highlight-box
+**Obs와 Lev+5FU** 군 사이에 유의한 차이가 있습니다.
+:::
+:::
 
+::: {.column width="50%"}
 ```{r}
 anova(lm(time ~ rx, data = colon))
 ```
 
-ANOVA p-value 는 **rx 중 튀는 것이 있는지?** 를 통합평가.
+::: highlight-box-blue
+**ANOVA** 형태로도 볼 수 있습니다 (등분산 가정). ANOVA p-value는 **rx 중 튀는 군이 있는지**를 통합 평가합니다.
+:::
+:::
+:::
 
-## Multiple
+## 다중 선형회귀 (Multiple)
 
-여러 변수들을 포함
+::: columns
+::: {.column width="45%"}
+여러 변수를 함께 포함합니다.
 
-::: {.large}
+::: accent-box
 $$Y = \beta_0 + \beta_1 X_{1} + \beta_2 X_{2} + \cdots + \epsilon$$
 :::
 
-- $\beta_1$ 해석: $X_2, X_3 \cdots$ 를 보정한다면, $X_1$ 이 1 증가할 때 $Y$ 가 $\beta_1$ 만큼 증가한다.
+-   $\beta_1$ 해석: $X_2, X_3 \cdots$를 보정했을 때, $X_1$이 1 증가하면 $Y$가 $\beta_1$만큼 증가합니다.
+:::
 
-
-
+::: {.column width="55%"}
 ```{r}
 summary(lm(time ~ sex + age + rx, data = colon))$coefficients
 ```
 
-::: {.large}
-
-논문용 테이블은 **보정 전후 결과를 같이** 보여주는 것이 대세
+::: highlight-box-gray
+논문용 테이블은 **보정 전후 결과를 같이** 보여주는 것이 일반적입니다.
+:::
+:::
 :::
 
-## {.unnumbered}
+## 논문용 테이블: 선형회귀
 
 ```{r, echo=F}
 tb.linear <- glmshow.display(glm(time ~ sex + age + rx, data = colon))
@@ -167,54 +281,83 @@ out.linear <- jstable::LabelepiDisplay(tb.linear)
 
 hide <- which(colnames(out.linear) == "sig")
 datatable(out.linear, rownames=T, caption = tb.linear$first.line,
-              options = c(list(columnDefs = list(list(visible=FALSE, targets =hide))
-                          ),
+              options = c(list(columnDefs = list(list(visible=FALSE, targets =hide)), dom = "t"),
                           list(scrollX = TRUE)
               )
     ) %>% formatStyle("sig", target = 'row',backgroundColor = styleEqual("**", 'yellow'))
 ```
 
-## Logistic regression {.center .middle}
+::: highlight-box
+`jstable::glmshow.display()`: 단변량(crude)과 다변량(adjusted) 결과를 한 테이블로 정리합니다.
+:::
 
-### 0/1
+# 로지스틱 회귀
 
-## {.unnumbered}
+## 로지스틱 함수
 
-```{r, echo=F, fig.align='center'}
-include_graphics("figures/logistic.png")
-```
+::: columns
+::: {.column width="55%"}
+![](figures/logistic.png){width="100%"}
+:::
 
-::: {.large}
+::: {.column width="45%"}
+::: spacer-md
+:::
+
+결과변수가 **0/1**일 때 사용합니다.
+
+::: accent-box
 $$ P(Y = 1) = \frac{\exp{(X)}}{1 + \exp{(X)}}$$
+:::
+
+-   어떤 $X$ 값이 들어와도 확률은 0과 1 사이로 나옵니다.
+:::
 :::
 
 ## Odds Ratio
 
-::: {.large}
-
-
+::: accent-box
 $$
 \begin{aligned}
- P(Y = 1) &= \frac{\exp{(\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots)}}{1 + \exp{(\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots)}} \\\\
+ P(Y = 1) &= \frac{\exp{(\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots)}}{1 + \exp{(\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots)}} \\
  \ln(\frac{p}{1-p}) &= \beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots
 \end{aligned}
 $$
 :::
 
-::: {.large}
-
-$\beta_1$ 해석: $X_2, X_3 \cdots$ 들 보정한다면, $X_1$이 1 증가할 때, $\ln(\frac{p}{1-p})$ 가 $\beta_1$ 만큼 증가한다.
-
-> $\frac{p}{1-p}$ 가 $\exp(\beta_1)$ 배 증가한다. 즉 Odd Ratio =  $\exp(\beta_1)$
+::: {style="font-size: 1.15em;"}
+$\beta_1$ 해석: $X_2, X_3 \cdots$를 보정했을 때, $X_1$이 1 증가하면 $\ln(\frac{p}{1-p})$가 $\beta_1$만큼 증가합니다.
 :::
 
-## {.unnumbered}
+::: highlight-box
+$\frac{p}{1-p}$가 $\exp(\beta_1)$배 증가합니다. 즉 **Odds Ratio = $\exp(\beta_1)$**
+:::
 
-```{r}
-summary(glm(status ~ sex + age + rx, data = colon, family = binomial))
+## 로지스틱 회귀 in R
+
+::: columns
+::: {.column width="38%"}
+```{r, eval=F}
+summary(glm(status ~ sex + age + rx,
+            data = colon,
+            family = binomial))
 ```
 
-## {.unnumbered}
+::: highlight-box-blue
+`family = binomial`을 지정합니다.
+
+`Estimate`는 log(OR)이므로 `exp()`를 취해야 OR이 됩니다.
+:::
+:::
+
+::: {.column width="62%"}
+```{r, echo=F}
+summary(glm(status ~ sex + age + rx, data = colon, family = binomial))
+```
+:::
+:::
+
+## 논문용 테이블: 로지스틱 회귀
 
 ```{r, echo=F}
 tb.linear <- glmshow.display(glm(status ~ sex + age + rx, data = colon, family = binomial))
@@ -222,204 +365,324 @@ out.linear <- jstable::LabelepiDisplay(tb.linear)
 
 hide <- which(colnames(out.linear) == "sig")
 datatable(out.linear, rownames=T, caption = tb.linear$first.line,
-              options = c(list(columnDefs = list(list(visible=FALSE, targets =hide))
-                          ),
+              options = c(list(columnDefs = list(list(visible=FALSE, targets =hide)), dom = "t"),
                           list(scrollX = TRUE)
               )
     ) %>% formatStyle("sig", target = 'row',backgroundColor = styleEqual("**", 'yellow'))
 ```
 
-## Cox proportional hazard {.center .middle}
+::: highlight-box
+로지스틱 회귀는 계수 대신 **OR (95% CI)**로 정리됩니다.
+:::
 
-### Time & Event
+# 생존분석
 
-## Time to event data
+## Time to event 데이터
 
-```{r, echo=F, fig.align='center'}
+::: columns
+::: {.column width="60%"}
+```{r, echo=F, out.width="100%"}
 include_graphics("https://miro.medium.com/max/1440/1*S3lbo8tbgtklE7V-m4EsvQ.jpeg")
-
 ```
-
-::: {.large}
-대부분 **Right censored**: XX 일에 사망 or XX 일 까지 생존
 :::
 
-## Time to event 를 하나의 변수로
+::: {.column width="40%"}
+::: spacer-md
+:::
 
+::: accent-box
+대부분 **Right censored**: XX일에 사망 또는 XX일까지 생존
+:::
+
+-   사건 발생 여부와 발생(또는 관찰 종료)까지의 시간을 함께 다룹니다.
+:::
+:::
+
+## Time to event를 하나의 변수로
+
+::: columns
+::: {.column width="40%"}
+```{r, eval=F}
+with(colon, Surv(time, status))
+```
+
+::: highlight-box
+`Surv(time, status)`로 시간과 사건을 하나의 변수로 묶습니다. `+`가 붙은 값은 중도절단(censored)입니다.
+:::
+:::
+
+::: {.column width="60%"}
 ```{r, echo=F}
-rmarkdown::paged_table(data.frame(time = colon$time, status = colon$status, surv = with(colon, Surv(time, status))))
-
+dsurv <- data.frame(time = colon$time, status = colon$status, surv = format(with(colon, Surv(time, status))))
+knitr::kable(head(dsurv, 10), caption = paste0("처음 10행 (전체 ", nrow(dsurv), "행)"))
 ```
-
-## Kaplan-meier plot
-
-::: {.large}
-생존분석에서 table 1의 의미
-
-- 보통 **logrank test p-value** 를 같이 보여줌.
+:::
 :::
 
-```{r, fig.align='center', fig.width=6.4, fig.height=4.5, dpi=300, out.width="50%"}
-jskm(survfit(Surv(time, status) ~ rx, data = colon), table = T, pval = T, marks = F)
+## Kaplan-Meier plot
+
+::: columns
+::: {.column width="35%"}
+::: accent-box
+생존분석에서 **Table 1**에 해당하는 그림
+:::
+
+-   보통 **logrank test p-value**를 같이 보여줍니다.
+-   중도절단 marks는 보통 생략합니다 (`marks = F`).
+:::
+
+::: {.column width="65%"}
+```{r, fig.width=9, fig.height=6.5, dpi=200, out.width="100%"}
+jskm(survfit(Surv(time, status) ~ rx, data = colon),
+     table = T, pval = T, marks = F)
 ```
+:::
+:::
 
 ## 계산: time 순서로 정렬
 
-
+::: columns
+::: {.column width="45%"}
+::: accent-box
 $$
 \begin{aligned}
-P(t) &= \frac{t \text{ 구간 생존수}}{t \text{ 시점 관찰대상 수}} : \text{구간 생존율}\\\\
+P(t) &= \frac{t \text{ 구간 생존수}}{t \text{ 시점 관찰대상 수}} : \text{구간 생존율}\\
 S(t) & = S(t-1) \times P(t)
 \end{aligned}
 $$
+:::
 
-```{r, echo=F, fig.align='center', out.width="70%"}
-include_graphics("figures/LOGRANK.png")
-```
+-   사건이 일어난 시점마다 구간 생존율을 계산해 누적해서 곱합니다.
+:::
 
-출처: https://dermabae.tistory.com/180
+::: {.column width="55%"}
+![](figures/LOGRANK.png){width="100%"}
 
-## {.unnumbered}
+출처: <https://dermabae.tistory.com/180>
+:::
+:::
 
-```{r, fig.align='center', fig.width=10, fig.height=7, dpi=600}
-jskm(survfit(Surv(time, status) ~ rx, data = colon), table = T, pval = T, marks = F)
-```
+## 시점별 생존율
 
-중도절단 marks 는 보통 생략.
-
-## {.unnumbered}
+::: highlight-box
+`summary(survfit)`은 모든 사건 시점을 출력합니다. `times`로 보고 싶은 시점만 골라볼 수 있습니다.
+:::
 
 ```{r}
-summary(survfit(Surv(time, status) ~ rx, data = colon))
+summary(survfit(Surv(time, status) ~ rx, data = colon), times = c(0, 1000, 2000, 3000))
 ```
 
 ## Logrank test
 
-구간별로 예상/기대 발생 수 계산 후 합쳐서 카이제곱검정
-
+::: columns
+::: {.column width="55%"}
 ```{r}
 survdiff(Surv(time, status) ~ rx, data = colon)
 ```
+:::
 
-각 구간들의 결과를 합친다?
+::: {.column width="45%"}
+::: highlight-box
+구간별로 관찰/기대 발생 수를 계산한 후 합쳐서 카이제곱검정을 합니다.
+:::
 
-- 구간별 **발생 양상이 비슷**하다는 가정 (**비례위험(proportional hazards) 가정**)
+::: highlight-box-purple
+**각 구간들의 결과를 합친다?**
+
+구간별 **발생 양상이 비슷**하다는 가정 = **비례위험(proportional hazards) 가정**
+:::
+:::
+:::
 
 ## Cox model
 
-::: {.large}
-Hazard function: $h(t)$
+::: columns
+::: {.column width="45%"}
+**Hazard function** $h(t)$
 
-- $t$ 까진 생존하고 $t$ 직후에 사망할 가능성
+-   $t$까지는 생존하고 $t$ 직후에 사망할 가능성
 
-Cox model: **Hazard Ratio(HR)** 을 평가
+**Cox model**: **Hazard Ratio(HR)**를 평가합니다.
 
+::: highlight-box
+$X_1$이 1 증가할 때 $h(t)$는 $\exp(\beta_1)$배 증가합니다. 즉 **HR = $\exp(\beta_1)$**
+:::
+:::
 
+::: {.column width="55%"}
+::: accent-box
 $$
 \begin{aligned}
-h(t) &= \exp({\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots}) \\\\
+h(t) &= \exp({\beta_0 + \beta_1 X_1 + \beta_2 X_2 + \cdots}) \\
      &= h_0(t) \exp({\beta_1 X_1 + \beta_2 X_2 + \cdots})
 \end{aligned}
 $$
-$X_1$ 1 증가할 때 $h(t)$ 는 $\exp(\beta_1)$ 배 증가. 즉
-
-$$\text{HR} = \exp{(\beta_1)}$$
-
+:::
+:::
 :::
 
-## 특징
+## Cox model의 특징
 
-::: {.large}
-Kaplan-meier 와 마찬가지로 구간별로 통계량을 계산.
-- 구간별 양상 비슷하다는 **비례위험가정**
+::: {.summary-grid}
+::: {.summary-item .si-green}
+**비례위험가정**
 
-
-**Time independent HR**: 시간은 $h_0(t)$ 에만.
-- 모형이 심플: HR 값이 시간에 상관없이 일정함
-- Time dependent cox 도 가능.
-
-
-$h_0(t)$ 는 구하지 않는다. 계산 간단해지는 장점
-- Cox 가 준모수(semi-parametric) 방법이라고 불리는 이유
-- 예측모형 만들땐 문제. $h_0(t)$ 를 따로 얻어야 함.
-
+Kaplan-Meier와 마찬가지로 구간별로 통계량을 계산합니다. 구간별 양상이 비슷하다는 가정이 필요합니다.
 :::
 
-## {.unnumbered}
+::: {.summary-item .si-blue}
+**Time independent HR**
 
-```{r}
-summary(coxph(Surv(time, status) ~ sex + age + rx, data = colon))
+시간은 $h_0(t)$에만 들어갑니다. HR 값이 시간에 상관없이 일정해 모형이 단순합니다. Time-dependent Cox도 가능합니다.
+:::
+
+::: {.summary-item .si-purple}
+**$h_0(t)$는 구하지 않음**
+
+계산이 간단해지는 장점이 있고, 준모수(semi-parametric) 방법이라 불리는 이유입니다. 예측모형을 만들 때는 $h_0(t)$를 따로 얻어야 합니다.
+:::
+:::
+
+## Cox model in R
+
+::: columns
+::: {.column width="35%"}
+```{r, eval=F}
+summary(coxph(Surv(time, status) ~
+              sex + age + rx,
+              data = colon))
 ```
 
-## {.unnumbered}
+::: highlight-box-blue
+`exp(coef)`가 HR, `lower .95`/`upper .95`가 95% CI입니다.
+:::
+:::
+
+::: {.column width="65%"}
+```{r, echo=F}
+summary(coxph(Surv(time, status) ~ sex + age + rx, data = colon))
+```
+:::
+:::
+
+## 논문용 테이블: Cox model
 
 ```{r, echo=F}
 res.cox <- coxph(Surv(time, status) ~ sex + age + rx, data = colon, model = T)
 tb.cox <- jstable::cox2.display(res.cox, dec = 2)
-#tb.cox <- jstable::LabeljsCox(tb.cox)
 out.cox <- rbind(tb.cox$table, tb.cox$metric)
 sig <- out.cox[, ncol(out.cox)]
 sig <- gsub("< ", "", sig)
 sig <- ifelse(as.numeric(as.vector(sig)) <= 0.05, "**", NA)
 out.cox <- cbind(out.cox, sig)
 hide <- which(colnames(out.cox) == c("sig"))
-    datatable(out.cox, rownames=T, caption = tb.cox$caption,
-              options = c(
-                          list(columnDefs = list(list(visible=FALSE, targets= hide))
-                          )
-              )
-    )  %>% formatStyle("sig", target = 'row',backgroundColor = styleEqual("**", 'yellow'))
-
-
+datatable(out.cox, rownames=T, caption = tb.cox$caption,
+          options = c(list(columnDefs = list(list(visible=FALSE, targets= hide)), dom = "t", pageLength = 20))
+)  %>% formatStyle("sig", target = 'row',backgroundColor = styleEqual("**", 'yellow'))
 ```
 
-## 생존분석: 비례위험가정
-
-::: {.large}
-트렌드 일정하다는 가정: **생존곡선 겹치면 안됨**
+::: highlight-box
+`jstable::cox2.display()`: crude HR과 adjusted HR을 한 테이블로 정리합니다.
 :::
-- 비례위험가정 test까진 필요없음: 그림으로 확인
 
-<center>
-<img src="https://i.stack.imgur.com/TzLk8.png" width=55%></a>
-</center>
+# Cox 모형 심화
 
-## Landmark-analysis
+## 비례위험가정
 
-::: {.large}
-시간 나눠 따로 분석
+::: columns
+::: {.column width="40%"}
+::: accent-box
+트렌드가 일정하다는 가정: **생존곡선이 겹치면 안 됩니다.**
 :::
-<center>
-<img src="https://blog.zarathu.com/posts/2020-10-29-survivalpractice/index_files/figure-html/unnamed-chunk-6-1.png" width=50%></a>
-</center>
 
-## Time-dependent cox
+-   비례위험가정 test까지는 필요 없고, 그림으로 확인합니다.
+:::
 
+::: {.column width="60%"}
+<img src="https://i.stack.imgur.com/TzLk8.png" style="width: 100%;"/>
+:::
+:::
+
+## Landmark analysis
+
+::: columns
+::: {.column width="35%"}
+::: accent-box
+곡선이 겹치면 **시간을 나눠 따로 분석**합니다.
+:::
+
+-   기준 시점(landmark) 전후로 각각 KM 곡선과 HR을 구합니다.
+:::
+
+::: {.column width="65%"}
+<img src="https://blog.zarathu.com/posts/2020-10-29-survivalpractice/index_files/figure-html/unnamed-chunk-6-1.png" style="width: 100%;"/>
+:::
+:::
+
+## Time-dependent Cox: 데이터 나누기
+
+::: columns
+::: {.column width="38%"}
+```{r, eval=F}
+vet2 <- survSplit(
+  Surv(time, status) ~ ., data = veteran,
+  cut = c(90, 180),
+  episode = "tgroup", id = "id")
+```
+
+::: highlight-box
+`survSplit`으로 추적기간을 90일, 180일에서 나눠 한 사람이 여러 행을 갖게 합니다.
+:::
+:::
+
+::: {.column width="62%"}
 ```{r, echo=F}
 vet2 <- survSplit(Surv(time, status) ~ ., data = veteran, cut=c(90, 180), episode = "tgroup", id = "id")
-rmarkdown::paged_table(vet2)
+knitr::kable(head(vet2[, c("id", "trt", "prior", "karno", "tstart", "time", "status", "tgroup")], 10), row.names = F, caption = paste0("처음 10행 (전체 ", nrow(vet2), "행)"))
+```
+:::
+:::
 
+## Time-dependent Cox: 구간별 HR
+
+::: columns
+::: {.column width="35%"}
+```{r, eval=F}
+coxph(Surv(tstart, time, status) ~
+        trt + prior +
+        karno:strata(tgroup),
+      data = vet2)
 ```
 
-## Time-dependet cox
+::: highlight-box-blue
+`karno:strata(tgroup)`: 구간(0–90, 90–180, 180일 이후)마다 다른 `karno` HR을 추정합니다.
+:::
+:::
 
+::: {.column width="65%"}
 ```{r, echo=F}
 vfit2 <- coxph(Surv(tstart, time, status) ~ trt + prior + karno:strata(tgroup), data=vet2)
 summary(vfit2)
-
 ```
+:::
+:::
 
 ## Time-dependent covariate
 
-::: {.large}
-생존분석 **모든 변수는 Index date 이전에 측정**해야
-:::
-- 예) F/U lab, medication
-
-::: {.large}
-Time-dependent covariate 다루려면 이를 고려한 cox 필요
+::: columns
+::: {.column width="38%"}
+::: accent-box
+생존분석의 **모든 변수는 index date 이전에 측정**해야 합니다.
 :::
 
+-   예) F/U lab, medication
+
+::: highlight-box-purple
+Time-dependent covariate를 다루려면 이를 고려한 Cox가 필요합니다 (`tmerge`의 `tdc()`).
+:::
+:::
+
+::: {.column width="62%"}
 ```{r, echo=F}
 N=100 #number of patients
 set.seed(123)
@@ -458,19 +721,44 @@ df.td <- cbind(data.frame(id,time)[-1,],crp)
 
 df <- tmerge(df.tf, df.tf, id = id, status1 = event(time, status))
 df2 <- tmerge(df, df.td, id = id, crp = tdc(time, crp))
-rmarkdown::paged_table(df2)
+knitr::kable(head(df2, 10), row.names = F, caption = paste0("처음 10행 (전체 ", nrow(df2), "행)"))
 ```
-
-## Executive Summary
-
-::: {.large}
-|                      | Dafault           | Repeated measure | Survey     |
-|----------------------|-------------------|------------------|------------|
-| **Continuous**           | linear regression | GEE              | Survey GLM |
-| **Event**                  | GLM (logistic)    | GEE              | Survey GLM |
-| **Time & Event**         | Cox               | marginal Cox     | Survey Cox |
-| **0,1,2,3 (rare event)** | GLM (poisson)     | GEE              | Survey GLM |
-
+:::
 :::
 
-## END {.center .middle}
+## 정리 {.conclusion-slide}
+
+::: spacer-xs
+:::
+
+::: {.conclusion-layout}
+::: {.conclusion-hero}
+<div class="conclusion-kicker">핵심</div>
+<div class="conclusion-big">결과변수 → 모형</div>
+<div class="conclusion-formula">연속: lm · 0/1: logistic · 시간+사건: Cox</div>
+
+선형회귀는 상관분석·t-test·ANOVA를 포괄하고, 로지스틱 회귀는 OR, Cox 모형은 HR로 효과를 표현합니다.
+:::
+
+::: {.conclusion-sidegrid}
+::: {.conclusion-card .cc-gray}
+**선형·로지스틱 회귀**
+
+범주형 독립변수는 더미변수로 들어가고, OR = $\exp(\beta)$
+:::
+
+::: {.conclusion-card .cc-purple}
+**생존분석**
+
+KM 곡선 + logrank p-value로 시작하고, Cox 모형으로 HR (95% CI)을 보고합니다.
+:::
+
+::: {.conclusion-card .cc-green}
+**비례위험가정**
+
+곡선이 겹치면 landmark analysis나 time-dependent Cox를 고려합니다.
+:::
+:::
+:::
+
+# 감사합니다 {background-color="#2A3D21"}

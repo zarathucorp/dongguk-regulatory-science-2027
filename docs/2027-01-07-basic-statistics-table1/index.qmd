@@ -2,7 +2,8 @@
 title: "의학연구 위한 기초통계(Table 1)"
 subtitle: "3일차 | Table 1 기초통계"
 author: "김진섭"
-date: "2027.01.07"
+date: "2027-01-07"
+date-format: "YYYY.MM.DD"
 lang: ko
 format:
   revealjs:
@@ -10,7 +11,7 @@ format:
     css:
       - ../slides_assets/custom-style.css
       - ../slides_assets/custom-style-fullbg.css
-      - ../slides_assets/custom-xaringan-compat.css
+      - ../slides_assets/lecture.css
     title-slide-attributes:
       data-background-image: ../slides_assets/bg.png
       data-background-size: cover
@@ -29,112 +30,201 @@ execute:
   echo: true
   warning: false
   message: false
-  eval: true
+knitr:
+  opts_knit:
+    root.dir: "../.."
 editor: visual
-editor_options:
-  chunk_output_type: console
 ---
 
 ```{r setup, include=FALSE}
-options(htmltools.dir.version = FALSE)
-knitr::opts_chunk$set(echo = T, fig.align = "center", message = F, warning = F)
-library(knitr);library(DT);library(survival);library(jstable);library(jskm);library(survsim);library(magrittr)
-data(colon, package = "survival")
-data(veteran, package = "survival")
-colon <- na.omit(colon)
+knitr::opts_chunk$set(echo = T, fig.align = "center", message = F, warning = F, fig.width = 7, fig.height = 5.4, dpi = 110, out.width = "100%")
+library(knitr);library(DT);library(magrittr);library(ggpubr)
+set.seed(42)
+dt_show <- function(d, caption) {
+  datatable(d, rownames = T, caption = caption, class = "compact",
+            options = list(pageLength = 8, dom = "tp", scrollX = FALSE))
+}
 ```
-## 기초통계(Table 1) {.center .middle}
 
-### Basic statistics
+## 목차
 
-## Executive Summary
+::: {style="padding: 10px 40px;"}
 
-::: {.large}
-- 연속변수의 2그룹 비교: 정규분포 인정하면 **t-test**, 아니면 **Wilcox-test**
+::: {.highlight-box}
+**01. 기술통계와 Table 1** — 연구의 흐름과 Table 1의 역할
+:::
 
-- 연속변수의 3그룹 이상 비교: 정규분포 인정하면 **one-way ANOVA**, 아니면 **Kruskal–Wallis one-way ANOVA**
+::: {.highlight-box-blue}
+**02. 연속 변수의 그룹 비교** — t-test, Wilcoxon test, ANOVA, Kruskal–Wallis test
+:::
 
-- 범주형 변수의 그룹 비교: 샘플수 충분하면 **Chisq-test**, 아니면 **Fisher-test**
+::: {.highlight-box-teal}
+**03. 범주형 변수의 그룹 비교** — Chi-square test, Fisher's exact test
+:::
+
+::: {.highlight-box-purple}
+**04. 짝지은 그룹 비교와 실습 도구** — paired t-test, McNemar test, 웹/RStudio Addins
+:::
 
 :::
+
+## 오늘의 목표 {.intro-slide}
+
+::: spacer-xs
+:::
+
+::: accent-box
+Table 1에 들어가는 그룹 비교 통계를 상황별로 고르고, R로 직접 실행해 결과를 읽습니다.
+:::
+
+::: columns
+::: {.column width="55%"}
+[**학습 목표**]{.section-title}
+
+-   연속 변수: 2그룹/3그룹 이상, 정규분포 여부에 따른 검정 선택
+-   범주형 변수: 샘플 수에 따른 Chi-square test와 Fisher's exact test 선택
+-   짝지은(paired) 데이터의 검정: paired t-test, McNemar test
+-   웹 앱과 **jsmodule**로 Table 1 바로 만들기
+:::
+
+::: {.column width="45%"}
+::: highlight-box-gray
+**한 장 요약**
+
+-   연속변수 2그룹: 정규분포면 **t-test**, 아니면 **Wilcoxon test**
+-   연속변수 3그룹 이상: 정규분포면 **one-way ANOVA**, 아니면 **Kruskal–Wallis ANOVA**
+-   범주형 변수: 샘플 수가 충분하면 **Chi-square test**, 아니면 **Fisher's exact test**
+:::
+:::
+:::
+
+# 기술통계와 Table 1
 
 ## 기술통계?
 
-- 평균(mean), 중위수(median), 분산(variance), 빈도표(frequency table)등의 **데이터를 설명하는 숫자**들, 히스토그램(histogram), 상자그림(box-plot)같은 **그래프** 를 의미한다.
+::: columns
+::: {.column width="45%"}
+-   평균(mean), 중위수(median), 분산(variance), 빈도표(frequency table) 등 **데이터를 설명하는 숫자**와 히스토그램(histogram), 상자그림(box plot) 같은 **그래프**
 
-- 그러나 대부분의 의학 연구는 **단순한 기술 통계가 아닌 그것들의 그룹 비교**(ex: 성별, 질환 유무)가 **Table 1**에 제시됨.
-
-
-```{r, echo = F}
-include_graphics("https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/table1.jpg")
-```
-
-## 연구의 흐름?
-
-::: {.large}
-1. **기술 통계**로 데이터를 보여주고
-
-2. **단변량(univariate)** 분석으로 가설검정
-
-3. **다변량(multivariate) or 소그룹(subgroup)** 분석 - 다른 변수들의 효과를 보정.
+::: highlight-box
+대부분의 의학 연구는 단순한 기술통계가 아니라 **그룹 비교**(예: 성별, 질환 유무)를 **Table 1**에 제시합니다.
+:::
 :::
 
-단변량 분석에서 끝나는 간단한 연구도 많고, 이는 본질적으로 기술 통계의 그룹 비교와 같음. 따라서 Table 1에 필요한 통계를 알면 그것만으로도 간단한 의학 연구를 할 수 있다.
+::: {.column width="55%"}
+```{r, echo = F, out.width = "100%"}
+include_graphics("https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/table1.jpg")
+```
+:::
+:::
 
-## 연속 변수의 그룹 비교 {.center .middle}
+## 연구의 흐름
+
+::: columns
+::: {.column width="55%"}
+1.  **기술통계**로 데이터를 보여주고
+2.  **단변량(univariate)** 분석으로 가설검정
+3.  **다변량(multivariate) 또는 소그룹(subgroup)** 분석으로 다른 변수들의 효과를 보정
+:::
+
+::: {.column width="45%"}
+::: accent-box
+단변량 분석에서 끝나는 간단한 연구도 많고, 이는 본질적으로 기술통계의 그룹 비교와 같습니다.
+:::
+
+::: highlight-box-blue
+Table 1에 필요한 통계만 알아도 간단한 의학 연구를 할 수 있습니다.
+:::
+:::
+:::
+
+# 연속 변수의 그룹 비교
 
 ## 2그룹: t-test
 
-::: {.large}
-2 그룹 **평균** 비교
-
-- 각 그룹의 평균과 표준편차 필요.
-
-https://www.evanmiller.org/ab-testing/t-test.html 에서 바로 가능.
+::: columns
+::: {.column width="55%"}
+-   2그룹의 **평균** 비교
+-   각 그룹의 평균과 표준편차만 있으면 계산 가능
+-   웹에서 바로 계산: <https://www.evanmiller.org/ab-testing/t-test.html>
 :::
 
-## {.unnumbered}
+::: {.column width="45%"}
+::: highlight-box
+**예제**: 30명의 성별(`sex`)과 총콜레스테롤(`tChol`) 데이터로 남녀의 평균 콜레스테롤을 비교합니다.
+:::
+:::
+:::
 
-```{r, echo = F}
-data.t <- data.frame(sex = sample(c("Male", "Female"), 30, replace = T), tChol = round(rnorm(30, mean = 150, sd = 30)))
+## 예제 데이터: data.t
+
+::: columns
+::: {.column width="40%"}
+```{r}
+data.t <- data.frame(
+  sex = sample(c("Male", "Female"),
+               30, replace = T),
+  tChol = round(rnorm(30, mean = 150,
+                      sd = 30))
+)
 rownames(data.t) <- paste("person", 1:30)
-datatable(data.t, rownames = T, caption = "data.t: sex and total cholesterol")
 ```
+:::
 
-## {.unnumbered}
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.t, "data.t: sex and total cholesterol")
+```
+:::
+:::
 
-```{r, echo = T}
-nev.ttest <- t.test(tChol ~ sex, data = data.t, var.equal = F)
+## Welch t-test: 등분산 가정 없음
+
+::: columns
+::: {.column width="55%"}
+```{r}
+nev.ttest <- t.test(tChol ~ sex, data = data.t,
+                    var.equal = F)
 nev.ttest
 ```
-
-::: {.large}
-여자의 평균 콜레스테롤 값은 `r round(nev.ttest$estimate[1], 1)`, 남자는 `r round(nev.ttest$estimate[2], 1)` 이고 $p$-value는 `r round(nev.ttest$p.value, 3)`
-
 :::
 
-- `var.equal = F`는 등분산 가정 없이 분석하겠다는 뜻. 등분산 가정이란 두 그룹의 분산이 같다고 가정하는 것인데, 계산이 좀 더 쉽다는 이점이 있으나 아무 근거 없이 분산이 같다고 가정하는 것은 위험한 가정이다.
+::: {.column width="45%"}
+::: highlight-box
+여자의 평균 콜레스테롤은 `r round(nev.ttest$estimate[1], 1)`, 남자는 `r round(nev.ttest$estimate[2], 1)`이고 $p$-value는 `r round(nev.ttest$p.value, 3)`
+:::
 
-## {.unnumbered}
+-   `var.equal = F`: 등분산 가정 없이 분석
+-   등분산 가정은 두 그룹의 분산이 같다고 가정하는 것으로, 계산이 쉽다는 이점이 있지만 근거 없이 분산이 같다고 가정하는 것은 위험한 가정
+:::
+:::
 
-```{r, echo = T}
-ev.ttest <- t.test(tChol ~ sex, data = data.t, var.equal = T)
+## Student t-test: 등분산 가정
+
+::: columns
+::: {.column width="55%"}
+```{r}
+ev.ttest <- t.test(tChol ~ sex, data = data.t,
+                   var.equal = T)
 ev.ttest
 ```
+:::
 
+::: {.column width="45%"}
+::: highlight-box
+앞은 **Welch t-test**였는데 이름이 바뀌었고, $p$-value도 `r round(ev.ttest$p.value, 3)`로 다릅니다.
+:::
 
-앞서는 **Welch t-test** 였는데 이름이 바뀐 것을 확인할 수 있고 $p$-value도 `r round(ev.ttest$p.value, 3)`로 다름.
-- 특별한 경우가 아니고서야 위험한 등분산가정을 할 필요가 없음.
+-   특별한 경우가 아니면 위험한 등분산 가정을 할 필요가 없음
+-   **R**의 디폴트도 `var.equal = F`
+-   2그룹에서 ANOVA를 하면 (등분산 가정한) t-test와 동일
+    -   등분산 가정 없는 ANOVA도 있음
+:::
+:::
 
-- **R** 에서 디폴트도 `F` 임.
+## 그림: 상자그림과 막대그림
 
-- 2그룹에서 ANOVA 하면 (등분산 가정한) t-test와 동일.
-
-  : 등분산 가정없는 ANOVA 도 있음.
-
-## {.unnumbered}
-
-```{r, fig.width=12}
+```{r, fig.width = 12, fig.height = 5}
 library(ggpubr)
 ggarrange(
   ggboxplot(data.t, "sex", "tChol", fill = "sex"),
@@ -142,418 +232,691 @@ ggarrange(
 )
 ```
 
-## {.unnumbered}
+## 그림: 점 그림과 Welch t-test $p$-value
 
-```{r}
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggboxplot(data.t, "sex", "tChol",
+          fill = "sex", add = "dotplot") +
+  stat_compare_means(
+    method = "t.test",
+    method.args = list(var.equal = F)
+  )
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F}
 ggboxplot(data.t, "sex", "tChol", fill = "sex", add = "dotplot") +
   stat_compare_means(method = "t.test", method.args = list(var.equal = F))
 ```
+:::
+:::
 
-## {.unnumbered}
+## 그림: 바이올린 그림과 Student t-test $p$-value
 
-```{r}
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggviolin(data.t, "sex", "tChol",
+         fill = "sex", add = "boxplot") +
+  stat_compare_means(
+    method = "t.test",
+    method.args = list(var.equal = T),
+    label.y = 250
+  )
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F}
 ggviolin(data.t, "sex", "tChol", fill = "sex", add = "boxplot") +
    stat_compare_means(method = "t.test", method.args = list(var.equal = T), label.y = 250)
 ```
-
-## 2그룹: wilcox-test
-
-::: {.large}
-
-정규분포 못믿을때: 2 그룹 **중위값** 비교
-
-- 값 자체가 아닌 순위정보만 이용 - **비모수검정**
-
-- **Median [IQR(25%-75% quantile)]** 로 표시
+:::
 :::
 
-::: {.large}
-- 정규분포 따르는지 아닌지 테스트하는 정규성검정은 불필요.
+## 2그룹: Wilcoxon test
 
-- 임상적으로 판단하는것이 좋다. 키나 몸무게는 정규분포, CRP나 자녀수는 정규분포 안함.
+::: columns
+::: {.column width="50%"}
+[**정규분포를 못 믿을 때: 2그룹 중위값 비교**]{.section-title}
+
+-   값 자체가 아닌 순위 정보만 이용: **비모수검정**
+-   **Median [IQR(25%–75% quantile)]**로 표시
 :::
 
-- [정규분포 참고자료](https://jinseob2kim.github.io/Normal_distribution.html)
+::: {.column width="50%"}
+::: highlight-box-blue
+-   정규분포를 따르는지 테스트하는 정규성검정은 불필요
+-   임상적으로 판단하는 게 좋습니다. 키나 몸무게는 정규분포, CRP나 자녀 수는 정규분포를 따르지 않음
+:::
 
-## {.unnumbered}
+-   [정규분포 참고자료](https://jinseob2kim.github.io/Normal_distribution.html)
+:::
+:::
 
-```{r, echo = T, warning = F}
+## Wilcoxon test 실행
+
+::: columns
+::: {.column width="50%"}
+```{r}
 res.wilcox <- wilcox.test(tChol ~ sex, data = data.t)
 res.wilcox
 ```
 
-## {.unnumbered}
-
-```{r}
+```{r, eval = F}
 ggboxplot(data.t, "sex", "tChol", fill = "sex") +
   stat_compare_means(method = "wilcox.test")
 ```
+:::
+
+::: {.column width="50%"}
+```{r, echo = F}
+ggboxplot(data.t, "sex", "tChol", fill = "sex") +
+  stat_compare_means(method = "wilcox.test")
+```
+:::
+:::
 
 ## 3그룹 이상: One-way ANOVA
 
-::: {.large}
-3 그룹 이상의 평균 비교
+::: columns
+::: {.column width="50%"}
+[**3그룹 이상의 평균 비교**]{.section-title}
 
-- 2그룹씩 짝을 지어서 **t-test**를 반복할 수도 있으나, Table 1은 보통 하나의 $P$-value만 제시함.
-
-- 전체적으로 **튀는 것이 하나라도 있는가?**를 테스트하는 **ANOVA**.
-
-- 어떤 그룹이 차이나는지는 관심없음.
-
+-   2그룹씩 짝지어 **t-test**를 반복할 수도 있지만, Table 1은 보통 하나의 $p$-value만 제시
+-   전체적으로 **튀는 것이 하나라도 있는가?**를 테스트하는 **ANOVA**
+-   어떤 그룹이 차이 나는지는 관심 없음
 :::
 
-- 사후(post-hoc) 분석을 이용, 어떤 것이 튀는지를 알아볼 수도 있다.
+::: {.column width="50%"}
+::: highlight-box-gray
+-   사후(post-hoc) 분석으로 어떤 그룹이 튀는지 알아볼 수도 있음
+-   보통 쓰는 **ANOVA**는 모든 그룹의 분산이 같다는 등분산 가정 하에 분석하며, 2그룹일 때는 등분산 가정 **t-test**와 같은 결과
+-   등분산 가정 없는 generalized ANOVA도 있고, 차라투는 이것을 디폴트로 사용
+:::
+:::
+:::
 
-- 보통 우리가 쓰는 **ANOVA**는 비교할 모든 그룹에서 분산이 같다는 등분산 가정 하에 분석을 수행하며, 실제로 2 그룹일 때 **ANOVA**를 수행하면 등분산 가정 하에 수행한 **t-test**와 동일한 결과를 얻는다. 물론 등분산 가정없는 generalized ANOVA 도 있고 본사는 이것을 디폴트로 사용한다.
+## 예제 데이터: data.aov
 
-## {.unnumbered}
-
-```{r, echo=F}
-data.aov <- data.frame(group = sample(c("A", "B", "C"), 30, replace = T), tChol = round(rnorm(30, mean = 150, sd = 30)))
+::: columns
+::: {.column width="40%"}
+```{r}
+data.aov <- data.frame(
+  group = sample(c("A", "B", "C"),
+                 30, replace = T),
+  tChol = round(rnorm(30, mean = 150,
+                      sd = 30))
+)
 rownames(data.aov) <- paste("person", 1:30)
-datatable(data.aov, rownames = T, caption = "data.t: group and total cholesterol")
 ```
+:::
 
-## {.unnumbered}
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.aov, "data.aov: group and total cholesterol")
+```
+:::
+:::
 
-```{r, echo = T}
-res.aov1 <- oneway.test(tChol ~ group, data = data.aov, var.equal = F)
+## One-way ANOVA 실행
+
+::: columns
+::: {.column width="50%"}
+```{r}
+res.aov1 <- oneway.test(tChol ~ group, data = data.aov,
+                        var.equal = F)
 res.aov1
-res.aov2 <- oneway.test(tChol ~ group, data = data.aov, var.equal = T)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+res.aov2 <- oneway.test(tChol ~ group, data = data.aov,
+                        var.equal = T)
 res.aov2
 ```
-
-::: {.large}
-> 등분산 가정없는 $p$-value인 `r round(res.aov1$p.value, 3)`를 이용하며, 의미는 "**3 그룹에서 총콜레스테롤 값이 비슷하다**(다른 것이 있다고 할 수 없다)" 이다.
+:::
 :::
 
-## {.unnumbered}
+::: highlight-box
+등분산 가정 없는 $p$-value인 `r round(res.aov1$p.value, 3)`를 이용하며, 의미는 "**3그룹에서 총콜레스테롤 값이 비슷하다**(다른 것이 있다고 할 수 없다)"입니다.
+:::
 
-```{r}
+## 그림: ANOVA $p$-value
+
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggboxplot(data.aov, "group", "tChol",
+          fill = "group",
+          order = c("A", "B", "C")) +
+  stat_compare_means(method = "anova")
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F}
 ggboxplot(data.aov, "group", "tChol", fill = "group", order = c("A", "B", "C")) +
   stat_compare_means(method = "anova")
 ```
+:::
+:::
 
-## {.unnumbered}
+## 그림: 사후 비교(pairwise t-test)
 
-```{r}
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggboxplot(data.aov, "group", "tChol",
+          fill = "group",
+          order = c("A", "B", "C")) +
+  stat_compare_means(method = "anova",
+                     label.y = 250) +
+  stat_compare_means(
+    method = "t.test",
+    comparisons = list(c("A", "B"),
+                       c("B", "C"),
+                       c("C", "A"))
+  )
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F}
 ggboxplot(data.aov, "group", "tChol", fill = "group", order = c("A", "B", "C")) +
   stat_compare_means(method = "anova", label.y = 250) +
   stat_compare_means(method = "t.test", comparisons = list(c("A", "B"), c("B", "C"), c("C", "A")))
 ```
-
-## 3그룹이상: Kruskal–Wallis ANOVA
-
-::: {.large}
-
-정규분포 못믿을때: 3 그룹 **중위값** 비교
-
-- 값 자체가 아닌 순위정보만 이용 - **비모수검정**
-
-- **Median [IQR(25%-75% quantile)]** 로 표시
+:::
 :::
 
-## {.unnumbered}
+## 3그룹 이상: Kruskal–Wallis ANOVA
 
-```{r, echo = T}
-res.kruskal <- kruskal.test(tChol ~ group, data = data.aov)
+::: columns
+::: {.column width="45%"}
+[**정규분포를 못 믿을 때: 3그룹 이상 중위값 비교**]{.section-title}
+
+-   값 자체가 아닌 순위 정보만 이용: **비모수검정**
+-   **Median [IQR(25%–75% quantile)]**로 표시
+:::
+
+::: {.column width="55%"}
+```{r}
+res.kruskal <- kruskal.test(tChol ~ group,
+                            data = data.aov)
 res.kruskal
 ```
 
-::: {.large}
-> $p$-value는 `r round(res.kruskal$p.value, 3)`.
+::: highlight-box
+$p$-value는 `r round(res.kruskal$p.value, 3)`
+:::
+:::
 :::
 
-## {.unnumbered}
+## 그림: Kruskal–Wallis $p$-value
 
-```{r}
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggboxplot(data.aov, "group", "tChol",
+          fill = "group",
+          order = c("A", "B", "C")) +
+  stat_compare_means(
+    method = "kruskal.test"
+  )
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F}
 ggboxplot(data.aov, "group", "tChol", fill = "group", order = c("A", "B", "C")) +
   stat_compare_means(method = "kruskal.test")
 ```
+:::
+:::
 
-## 범주형 변수의 그룹 비교 {.center .middle}
-
-### 그룹 수나 정규분포를 고려할 필요가 없어 연속 변수일 때보다 훨씬 간단하며 딱 하나, **샘플 수**가 충분한지만 확인하면 된다.
+# 범주형 변수의 그룹 비교
 
 ## 샘플 수 충분: Chi-square test
 
-::: {.large}
-**Chi-square test**는 두 범주형 변수가 관계가 있는지 없는지를 파악하는 테스트.
-
+::: accent-box
+범주형 변수는 그룹 수나 정규분포를 고려할 필요가 없어 연속 변수보다 간단합니다. 딱 하나, **샘플 수**가 충분한지만 확인하면 됩니다.
 :::
 
-- 세 범주형 변수일 때도 이용할 수 있으나 본 강의에서는 생략한다.
+-   **Chi-square test**는 두 범주형 변수가 관계가 있는지 없는지를 파악하는 테스트
+-   세 범주형 변수일 때도 이용할 수 있으나 본 강의에서는 생략
 
-## {.unnumbered}
+::: highlight-box-gray
+**예제**: 50명의 고혈압약(`HTN_medi`), 당뇨약(`DM_medi`) 복용 여부
+:::
 
-```{r, echo=F}
+## 예제 데이터: data.chi
+
+::: columns
+::: {.column width="40%"}
+```{r}
 set.seed(222)
-data.chi <- data.frame(HTN_medi = round(rbinom(50, 1, 0.4)), DM_medi = round(rbinom(50, 1, 0.4)))
-rownames(data.chi) <- paste("person", 1:50)
-datatable(data.chi, rownames = T, caption = "data.chi: HTN & DM medication")
+data.chi <- data.frame(
+  HTN_medi = round(rbinom(50, 1, 0.4)),
+  DM_medi = round(rbinom(50, 1, 0.4))
+)
+rownames(data.chi) <-
+  paste("person", 1:50)
 ```
+:::
 
-## {.unnumbered}
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.chi, "data.chi: HTN & DM medication")
+```
+:::
+:::
 
-```{r, echo = T}
+## Chi-square test 실행
+
+::: columns
+::: {.column width="40%"}
+```{r}
 tb.chi <- table(data.chi)
 tb.chi
 ```
 
-언뜻 봐서는 관계가 있는지 아닌지 잘 모르겠다. **Chi-square test**를 해보자.
+언뜻 봐서는 관계가 있는지 잘 모르겠습니다. **Chi-square test**를 해 봅시다.
+:::
 
-
-```{r, echo = T}
+::: {.column width="60%"}
+```{r}
 res.chi <- chisq.test(tb.chi)
 res.chi
 ```
 
- > $p$-value는 `r round(res.chi$p.value, 3)`, **혈압약 복용과 당뇨약 복용은 유의한 관계가 없다**고 말할 수 있다.
+::: highlight-box
+$p$-value는 `r round(res.chi$p.value, 3)`, **혈압약 복용과 당뇨약 복용은 유의한 관계가 없다**고 말할 수 있습니다.
+:::
+:::
+:::
 
 ## 샘플 수 부족: Fisher's exact test
 
-::: {.large}
-분석할 테이블에서 **샘플 수가 너무 작은 항이 있으면** **chi-square test** 가 부정확해진다. 이 때는 **fisher's exact test**를 쓴다.
-
-- 현 상황보다 더 극한 상황이 나올 확률을 [직접 계산](https://techntalk.tistory.com/entry/%ED%94%BC%EC%85%94%EC%9D%98-%EC%A0%95%ED%99%95%EB%8F%84-%EA%B2%80%EC%A0%95Fishers-Exact-Probability-Test)함.
+::: columns
+::: {.column width="55%"}
+-   분석할 테이블에 **샘플 수가 너무 작은 칸이 있으면** **Chi-square test**가 부정확해짐
+-   이때는 **Fisher's exact test**를 사용
+-   현 상황보다 더 극단적인 상황이 나올 확률을 [직접 계산](https://techntalk.tistory.com/entry/%ED%94%BC%EC%85%94%EC%9D%98-%EC%A0%95%ED%99%95%EB%8F%84-%EA%B2%80%EC%A0%95Fishers-Exact-Probability-Test)
 :::
 
-## {.unnumbered}
+::: {.column width="45%"}
+::: highlight-box-gray
+**예제**: 복용률을 0.2로 낮춘 고혈압약, 당뇨약 복용 데이터
+:::
+:::
+:::
 
-```{r, echo = F}
+## 예제 데이터: data.fisher
+
+::: columns
+::: {.column width="40%"}
+```{r}
 set.seed(222)
-data.fisher <- data.frame(HTN_medi = round(rbinom(50, 1, 0.2)), DM_medi = round(rbinom(50, 1, 0.2)))
-rownames(data.fisher) <- paste("person", 1:50)
-datatable(data.fisher, rownames = T, caption = "data.fisher: HTN & DM medication")
+data.fisher <- data.frame(
+  HTN_medi = round(rbinom(50, 1, 0.2)),
+  DM_medi = round(rbinom(50, 1, 0.2))
+)
+rownames(data.fisher) <-
+  paste("person", 1:50)
 ```
+:::
 
-## {.unnumbered}
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.fisher, "data.fisher: HTN & DM medication")
+```
+:::
+:::
 
-아까와 마찬가지로 테이블로 두 약물 복용상태를 비교하면 아래와 같다.
+## 작은 칸이 있을 때 Chi-square test
 
-```{r, echo = T}
+::: columns
+::: {.column width="40%"}
+```{r}
 tb.fisher <- table(data.fisher)
 tb.fisher
 ```
 
-혈압약과 당뇨약을 모두 복용한 사람이 `r tb.fisher[2, 2]`명으로 좀 작아보이지만 무시하고 **chi-square test**를 수행하면 결과는 나오나 `Warning` 메시지가 뜬다.
+두 약을 모두 복용한 사람이 `r tb.fisher[2, 2]`명으로 작아 보이지만, 무시하고 **Chi-square test**를 하면 결과는 나오나 `Warning`이 뜹니다.
+:::
 
-
-```{r, echo = T, warning = T}
+::: {.column width="60%"}
+```{r, warning = T}
 chisq.test(tb.fisher)
 ```
 
-**두 약을 모두 복용한 사람이 2명뿐**, 분석할 테이블에서 샘플 수가 너무 작은 항이 있으면 **chi-square test**의 계산이 부정확해진다.
+::: highlight-box-purple
+**두 약을 모두 복용한 사람이 `r tb.fisher[2, 2]`명뿐**. 샘플 수가 너무 작은 칸이 있으면 **Chi-square test**의 계산이 부정확해집니다.
+:::
+:::
+:::
 
-## {.unnumbered}
+## Fisher's exact test 실행
 
-**fisher's exact test** 를 해 보자.
-
-```{r, echo = T}
+::: columns
+::: {.column width="55%"}
+```{r}
 res.fisher <- fisher.test(tb.fisher)
 res.fisher
 ```
-
-::: {.large}
-> $p$-value는 `r round(res.fisher$p.value, 3)`, 마찬가지로 혈압약 복용과 당뇨약 복용은 유의한 관계가 없다고 할 수 있다.
 :::
 
-
-의문: **무조건 fisher's test만 하면 간단한데** **chi-square test**는 왜 하나?
-
-- 샘플 수가 작을 때는 **fisher's test**만 하는 것이 실제로 더 간단하고 방법론적으로도 아무 문제가 없다. 그러나 샘플 수나 그룹 수가 늘어날수록 **fisher's test**는 계산량이 급격하게 증가한다. **chi-square test**를 먼저 수행하는 것을 권유한다.
-
-## 연속변수의 짝지은 그룹비교 {.center .middle}
-
-### Paired t-test
-
-## 2그룹 : Paired t-test
-
-각 사람의 혈압을 한 번은 사람이 직접, 한 번은 자동혈압계로 측정했다고 하자. 이 때 직접 잰 혈압과 자동혈압계의 측정값을 비교한다면 **t-test**로 충분할까?
-
-- t-test는 혈압 재는 방법마다 **평균을 먼저 구한 후** 그것이 같은지를 테스트하므로  **짝지은 정보를 활용하지 못한다.**
-
-- 각 사람마다 두 혈압값의 **차이를 먼저 구한 후** 평균이 0인지를 테스트하면, **짝지은 정보를 활용**하면서 계산도 더 간단한 방법이 된다.
-
-
-::: {.large}
-- **차이값을 먼저 구한 후** 그 평균이 0인지를 테스트하는 방법이 **paired t-test**
+::: {.column width="45%"}
+::: highlight-box
+$p$-value는 `r round(res.fisher$p.value, 3)`, 마찬가지로 혈압약 복용과 당뇨약 복용은 유의한 관계가 없다고 할 수 있습니다.
 :::
 
-## {.unnumbered}
+::: highlight-box-gray
+**의문: 무조건 Fisher's test만 하면 간단한데 Chi-square test는 왜 하나?**
 
-```{r, echo = F}
-data.pt <- data.frame(SBP_hand = round(rnorm(30, mean = 125, sd = 5)), SBP_machine = round(rnorm(30, mean = 125, sd = 5)))
+샘플 수가 작을 때는 **Fisher's test**만 하는 것이 더 간단하고 방법론적으로도 문제가 없습니다. 그러나 샘플 수나 그룹 수가 늘어날수록 **Fisher's test**는 계산량이 급격히 늘어나므로, **Chi-square test**를 먼저 하는 게 좋겠습니다.
+:::
+:::
+:::
+
+# 연속 변수의 짝지은 그룹 비교
+
+## 2그룹: Paired t-test
+
+::: columns
+::: {.column width="55%"}
+각 사람의 혈압을 한 번은 사람이 직접, 한 번은 자동혈압계로 측정했다고 합시다. 두 측정값을 비교할 때 **t-test**로 충분할까요?
+
+-   t-test는 측정 방법마다 **평균을 먼저 구한 후** 같은지를 테스트하므로 **짝지은 정보를 활용하지 못함**
+-   사람마다 두 혈압값의 **차이를 먼저 구한 후** 평균이 0인지 테스트하면, **짝지은 정보를 활용**하면서 계산도 간단
+:::
+
+::: {.column width="45%"}
+::: accent-box
+**차이값을 먼저 구한 후** 그 평균이 0인지 테스트하는 방법이 **paired t-test**입니다.
+:::
+:::
+:::
+
+## 예제 데이터: data.pt
+
+::: columns
+::: {.column width="40%"}
+```{r}
+data.pt <- data.frame(
+  SBP_hand = round(rnorm(30, mean = 125,
+                         sd = 5)),
+  SBP_machine = round(rnorm(30, mean = 125,
+                            sd = 5))
+)
 rownames(data.pt) <- paste("person", 1:30)
-datatable(data.pt, rownames = T, caption = "data.pt: systolic blood pressure measured by hand & machine")
 ```
+:::
 
-## {.unnumbered}
-
-그냥 t-test 로 비교해보자.
-
-```{r, echo = T}
-pt.ttest <- t.test(data.pt$SBP_hand, data.pt$SBP_machine)
-pt.ttest
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.pt, "data.pt: systolic blood pressure measured by hand & machine")
 ```
+:::
+:::
 
-각 방법의 **평균을 먼저 구한 후 차이를 비교** 했고, $p$-value는 `r round(pt.ttest$p.value, 3)`이다. 이제 **paired t-test**를 수행하자.
+## t-test vs paired t-test
 
-## {.unnumbered}
-
-```{r, echo = T}
-pt.ttest.pair <- t.test(data.pt$SBP_hand, data.pt$SBP_machine, paired = TRUE)
-pt.ttest.pair
-```
-
-이번에는 **사람마다 차이값을 먼저 구한 후 그것이 0인지 테스트** 했고, $p$-value는 `r round(pt.ttest.pair$p.value, 3)`이다.
-
-## {.unnumbered}
+::: columns
+::: {.column width="50%"}
+[**그냥 t-test**]{.section-title}
 
 ```{r}
+pt.ttest <- t.test(data.pt$SBP_hand,
+                   data.pt$SBP_machine)
+pt.ttest
+```
+:::
+
+::: {.column width="50%"}
+[**Paired t-test**]{.section-title}
+
+```{r}
+pt.ttest.pair <- t.test(data.pt$SBP_hand,
+                        data.pt$SBP_machine,
+                        paired = TRUE)
+pt.ttest.pair
+```
+:::
+:::
+
+## t-test vs paired t-test: 해석
+
+::: columns
+::: {.column width="50%"}
+::: highlight-box
+**t-test**: 각 방법의 **평균을 먼저 구한 후 차이를 비교**했고, $p$-value는 `r round(pt.ttest$p.value, 3)`
+:::
+:::
+
+::: {.column width="50%"}
+::: highlight-box-blue
+**Paired t-test**: **사람마다 차이값을 먼저 구한 후 그것이 0인지 테스트**했고, $p$-value는 `r round(pt.ttest.pair$p.value, 3)`
+:::
+:::
+:::
+
+::: columns
+::: {.column width="45%"}
+```{r, eval = F}
+ggpaired(data.pt, cond1 = "SBP_hand",
+         cond2 = "SBP_machine",
+         fill = "condition", palette = "jco") +
+  stat_compare_means(method = "t.test",
+                     paired = T)
+```
+:::
+
+::: {.column width="55%"}
+```{r, echo = F, fig.height = 4.2}
 ggpaired(data.pt, cond1 = "SBP_hand", cond2 = "SBP_machine", fill = "condition", palette = "jco") +
   stat_compare_means(method = "t.test", paired = T)
 ```
+:::
+:::
 
-## {.unnumbered}
+## 비모수 버전: Wilcoxon signed rank test
 
-**Paired t-test**의 비모수버전은 **wilcoxon-signed rank test** 이며 아래와 같이 실행한다.
+::: columns
+::: {.column width="50%"}
+**Paired t-test**의 비모수 버전은 **Wilcoxon signed rank test**입니다.
 
-```{r, echo = T}
-pt.wilcox.pair <- wilcox.test(data.pt$SBP_hand, data.pt$SBP_machine, paired = T)
+```{r}
+pt.wilcox.pair <- wilcox.test(data.pt$SBP_hand,
+                              data.pt$SBP_machine,
+                              paired = T)
 pt.wilcox.pair
 ```
 
-- 본 강의에서는 다루지 않겠지만 짝지은 3개 이상의 그룹은 [**repeated measure ANOVA**](https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php) 를 이용한다.
-
-## {.unnumbered}
-
-```{r}
-ggpaired(data.pt, cond1 = "SBP_hand", cond2 = "SBP_machine", fill = "condition", palette = "jco") +
-  stat_compare_means(method = "wilcox.test", paired = T)
-```
-
-## 범주형 변수의 짝지은 그룹비교 {.center .middle}
-
-### Mcnemar test, Symmetry test for a paired contingency table
-
-## 2그룹: Mcnemar test
-
-::: {.large}
-약 복용 전후로 복통증상 발생에 차이가 있는지 알아본다고 하자.
+-   짝지은 3개 이상의 그룹은 [**repeated measure ANOVA**](https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php)를 이용 (본 강의에서는 생략)
 :::
 
-## {.unnumbered}
-
-```{r, echo = F}
-data.mc <- data.frame(Pain_before = round(rbinom(30, 1, 0.5)), Pain_after = round(rbinom(30, 1, 0.5)))
-rownames(data.mc) <- paste("person", 1:30)
-datatable(data.mc, rownames = T, caption = "data.mc: Abdominal pain - before & after")
+::: {.column width="50%"}
+```{r, fig.height = 5}
+ggpaired(data.pt, cond1 = "SBP_hand",
+         cond2 = "SBP_machine",
+         fill = "condition", palette = "jco") +
+  stat_compare_means(method = "wilcox.test",
+                     paired = T)
 ```
+:::
+:::
 
-## {.unnumbered}
+# 범주형 변수의 짝지은 그룹 비교
 
-이 데이터를 2 by 2 테이블로 정리하면 아래와 같다.
+## 2그룹: McNemar test
 
-```{r, echo = T}
+::: columns
+::: {.column width="40%"}
+::: highlight-box
+**예제**: 약 복용 전후로 복통 증상 발생에 차이가 있는지 알아봅니다.
+:::
+
+```{r}
+data.mc <- data.frame(
+  Pain_before = round(rbinom(30, 1, 0.5)),
+  Pain_after = round(rbinom(30, 1, 0.5))
+)
+rownames(data.mc) <- paste("person", 1:30)
+```
+:::
+
+::: {.column width="60%"}
+```{r, echo = F}
+dt_show(data.mc, "data.mc: Abdominal pain - before & after")
+```
+:::
+:::
+
+## 2×2 표와 Chi-square test
+
+::: columns
+::: {.column width="40%"}
+2×2 테이블로 정리하면 아래와 같습니다.
+
+```{r}
 table.mc <- table(data.mc)
 table.mc
 ```
+:::
 
-먼저 앞서 배운 **Chi-sqaure test** 를 이용한 결과를 보자.
+::: {.column width="60%"}
+앞서 배운 **Chi-square test** 결과를 봅시다.
 
-```{r, echo = T}
+```{r}
 mc.chi <- chisq.test(table.mc)
 mc.chi
 ```
 
-이것은 약 복용 전 복통 증상과 복용 후의 복통 증상이 얼마나 관계가 있는지 알아보는 테스트로 **짝지은 정보를 활용하지 않는다**.
+::: highlight-box-purple
+약 복용 전 복통 증상과 복용 후 복통 증상이 얼마나 관계가 있는지 보는 테스트로, **짝지은 정보를 활용하지 않습니다**.
+:::
+:::
+:::
 
-## {.unnumbered}
+## McNemar test 실행
 
-짝지은 정보를 활용하는 **mcnemar test**를 수행하자.
+::: columns
+::: {.column width="50%"}
+짝지은 정보를 활용하는 **McNemar test**를 수행합니다.
 
-```{r, echo = T}
+```{r}
 mc.mcnemar <- mcnemar.test(table.mc)
 mc.mcnemar
 ```
-
-::: {.large}
-> **Mcnemar test**는 약 복용후 증상발생이 달라진 사람 즉, **discordant pair**만 분석에 이용한다. 따라서 **condordant pair** 가 어떻든지 통계결과는 동일하게 나온다.
 :::
 
-## 3그룹: symmetry test
-
-::: {.large}
-Symmetry test for a paired contingency table*
-
-- Mcnemar test의 일반화, 3그룹 이상에서도 가능.
+::: {.column width="50%"}
+::: accent-box
+**McNemar test**는 약 복용 후 증상 발생이 달라진 사람, 즉 **discordant pair**만 분석에 이용합니다. 따라서 **concordant pair**가 어떻든 통계 결과는 같습니다.
+:::
+:::
 :::
 
-http://rcompanion.org/handbook/H_05.html
+## 3그룹 이상: Symmetry test
 
+::: columns
+::: {.column width="45%"}
+**Symmetry test for a paired contingency table**
 
-```{r, echo = F}
+-   McNemar test의 일반화, 3그룹 이상에서도 가능
+-   참고: <http://rcompanion.org/handbook/H_05.html>
+:::
+
+::: {.column width="55%"}
+```{r}
 library(rcompanion)
-## Example data
 data(AndersonRainGarden)
 AndersonRainGarden
 ```
+:::
+:::
 
-## {.unnumbered}
+## Symmetry test 실행
 
-`nominalSymmetryTest` 함수를 쓴다.
+`nominalSymmetryTest` 함수를 씁니다.
 
-```{r, echo = T}
-## Symmetry test
+```{r}
 nominalSymmetryTest(AndersonRainGarden)
 ```
 
-## 실습 {.center .middle}
+# 실습 도구
 
-## [웹 애플리케이션](https://openstat.ai/freeapp/basic/)
+## 웹 애플리케이션
 
-::: {.large}
-직접 만든 기초통계 웹: https://openstat.ai/freeapp/basic/.
-
-- 5메가 이하의 **excel**, **csv** 형태 혹은 **sas**, **spss** 프로그램으로 만든 데이터를 업로드하면 Table 1과 회귀분석, 로지스틱 회귀분석을 간단하게 수행하고 결과를 **excel**로 바로 다운받을 수 있다.
+::: highlight-box
+직접 만든 기초통계 웹: <https://openstat.ai/freeapp/basic/>. 5MB 이하의 **excel**, **csv** 또는 **sas**, **spss** 데이터를 업로드하면 Table 1, 회귀분석, 로지스틱 회귀분석을 수행하고 결과를 **excel**로 바로 받을 수 있습니다.
 :::
 
-## {.unnumbered}
-
-```{r, echo=F}
+```{r, echo = F, out.width = "95%"}
 include_graphics("https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/app.gif")
 ```
 
-## [Rstudio Addins](https://rstudio.github.io/rstudioaddins/)
+## RStudio Addins
 
-5메가보다 큰 데이터는 [**jsmodule** R package](https://github.com/jinseob2kim/jsmodule) 를 개인컴퓨터에 설치하여 이용한다.
+::: columns
+::: {.column width="40%"}
+5MB보다 큰 데이터는 [**jsmodule**](https://github.com/jinseob2kim/jsmodule) R 패키지를 설치해서 이용합니다.
 
-```{r, echo = T, eval = F}
+```{r, eval = F}
 install.packages("jsmodule")
 ```
 
-패키지를 설치한 후 **[Rstudio](https://www.rstudio.com/)** 프로그램의 **Addins** 탭을 누르면 **Basic statistics** 항목이 보일 것이다. 데이터를 읽고 그것의 이름을 드래그 한 상태로 **Basic statistics** 를 누르면 된다.
-
-## {.unnumbered}
-
-```{r, echo=F}
-include_graphics("https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/addin.gif")
-```
-
-## Executive Summary
-
-::: {.large}
-- 연속변수의 2그룹 비교: 정규분포 인정하면 **t-test**, 아니면 **Wilcox-test**
-
-- 연속변수의 3그룹 이상 비교: 정규분포 인정하면 **one-way ANOVA**, 아니면 **Kruskal–Wallis one-way ANOVA**
-
-- 범주형 변수의 그룹 비교: 샘플수 충분하면 **Chisq-test**, 아니면 **Fisher-test**
-
-본사가 개발한 [웹](https://openstat.ai/freeapp/basic/) 과 [R 패키지](https://CRAN.R-project.org/package=jsmodule) 에서 바로 Table 1 을 얻을 수 있다.
+::: highlight-box-blue
+[**RStudio**](https://posit.co/)의 [**Addins**](https://rstudio.github.io/rstudioaddins/) 탭에서 **Basic statistics**를 누르면 됩니다. 데이터를 읽고 그 이름을 드래그한 상태로 누르면 바로 시작합니다.
+:::
 :::
 
+::: {.column width="60%"}
+```{r, echo = F, out.width = "100%"}
+include_graphics("https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/addin.gif")
+```
+:::
+:::
 
-- 강의록은 https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics 참고
+## 정리 {.conclusion-slide}
 
-## END {.center .middle}
+::: spacer-xs
+:::
+
+::: {.conclusion-layout}
+::: {.conclusion-hero}
+<div class="conclusion-kicker">Table 1</div>
+<div class="conclusion-big">상황별 검정 선택</div>
+<div class="conclusion-formula">변수 종류 → 그룹 수 → 정규분포/샘플 수</div>
+
+차라투가 개발한 [웹](https://openstat.ai/freeapp/basic/)과 [R 패키지 jsmodule](https://CRAN.R-project.org/package=jsmodule)에서 바로 Table 1을 얻을 수 있습니다. 강의록: <https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics>
+:::
+
+::: {.conclusion-sidegrid}
+::: {.conclusion-card .cc-gray}
+**연속변수 2그룹**
+
+정규분포면 **t-test**(Welch), 아니면 **Wilcoxon test**. 짝지은 데이터는 **paired t-test**
+:::
+
+::: {.conclusion-card .cc-purple}
+**연속변수 3그룹 이상**
+
+정규분포면 **one-way ANOVA**, 아니면 **Kruskal–Wallis ANOVA**
+:::
+
+::: {.conclusion-card .cc-green}
+**범주형 변수**
+
+샘플 수가 충분하면 **Chi-square test**, 아니면 **Fisher's exact test**. 짝지은 데이터는 **McNemar test**
+:::
+:::
+:::
+
+# 감사합니다 {background-color="#2A3D21"}

@@ -1,7 +1,7 @@
 ## Previous drug history
 library(parallel)
 
-#source("code/inclusion.R")
+source("code/2027-01-06-nhis-cohort/datatable-3-CCI.R")   ## 1~3단계 결과 불러오기
 data.asd  ## Inclusion data
 
 

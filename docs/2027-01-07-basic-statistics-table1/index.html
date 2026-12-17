@@ -10,7 +10,6 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="김진섭">
-  <meta name="dcterms.date" content="2027-01-07">
   <title>의학연구 위한 기초통계(Table 1)</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -102,7 +101,7 @@
   <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-fa2d3e21028720e1b17fb35980df85e0.css">
   <link rel="stylesheet" href="../slides_assets/custom-style.css">
   <link rel="stylesheet" href="../slides_assets/custom-style-fullbg.css">
-  <link rel="stylesheet" href="../slides_assets/custom-xaringan-compat.css">
+  <link rel="stylesheet" href="../slides_assets/lecture.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -196,16 +195,16 @@
       margin-right: 0; 
     }
   </style>
-  <link href="index_files/libs/htmltools-fill/fill.css" rel="stylesheet">
-  <script src="index_files/libs/htmlwidgets/htmlwidgets.js"></script>
-  <link href="index_files/libs/datatables-css/datatables-crosstalk.css" rel="stylesheet">
-  <script src="index_files/libs/datatables-binding/datatables.js"></script>
-  <script src="index_files/libs/jquery/jquery-3.6.0.min.js"></script>
-  <link href="index_files/libs/dt-core/css/jquery.dataTables.min.css" rel="stylesheet">
-  <link href="index_files/libs/dt-core/css/jquery.dataTables.extra.css" rel="stylesheet">
-  <script src="index_files/libs/dt-core/js/jquery.dataTables.min.js"></script>
-  <link href="index_files/libs/crosstalk/css/crosstalk.min.css" rel="stylesheet">
-  <script src="index_files/libs/crosstalk/js/crosstalk.min.js"></script>
+  <link href="index_files/libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+  <script src="index_files/libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+  <link href="index_files/libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+  <script src="index_files/libs/datatables-binding-0.34.0/datatables.js"></script>
+  <script src="index_files/libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+  <link href="index_files/libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+  <link href="index_files/libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+  <script src="index_files/libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+  <link href="index_files/libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+  <script src="index_files/libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -223,321 +222,546 @@
 </div>
 </div>
 
-  <p class="date">2027-01-07</p>
+  <p class="date">2027.01.07</p>
 </section>
-<section id="기초통계table-1" class="slide level2 center middle">
-<h2>기초통계(Table 1)</h2>
-<h3 id="basic-statistics">Basic statistics</h3>
+<section id="목차" class="slide level2">
+<h2>목차</h2>
+<div style="padding: 10px 40px;">
+<div class="highlight-box">
+<p><strong>01. 기술통계와 Table 1</strong> — 연구의 흐름과 Table 1의 역할</p>
+</div>
+<div class="highlight-box-blue">
+<p><strong>02. 연속 변수의 그룹 비교</strong> — t-test, Wilcoxon test, ANOVA, Kruskal–Wallis test</p>
+</div>
+<div class="highlight-box-teal">
+<p><strong>03. 범주형 변수의 그룹 비교</strong> — Chi-square test, Fisher’s exact test</p>
+</div>
+<div class="highlight-box-purple">
+<p><strong>04. 짝지은 그룹 비교와 실습 도구</strong> — paired t-test, McNemar test, 웹/RStudio Addins</p>
+</div>
+</div>
 </section>
-<section id="executive-summary" class="slide level2">
-<h2>Executive Summary</h2>
-<div class="large">
+<section id="오늘의-목표" class="slide level2 intro-slide">
+<h2>오늘의 목표</h2>
+<div class="spacer-xs">
+
+</div>
+<div class="accent-box">
+<p>Table 1에 들어가는 그룹 비교 통계를 상황별로 고르고, R로 직접 실행해 결과를 읽습니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><span class="section-title"><strong>학습 목표</strong></span></p>
 <ul>
-<li><p>연속변수의 2그룹 비교: 정규분포 인정하면 <strong>t-test</strong>, 아니면 <strong>Wilcox-test</strong></p></li>
-<li><p>연속변수의 3그룹 이상 비교: 정규분포 인정하면 <strong>one-way ANOVA</strong>, 아니면 <strong>Kruskal–Wallis one-way ANOVA</strong></p></li>
-<li><p>범주형 변수의 그룹 비교: 샘플수 충분하면 <strong>Chisq-test</strong>, 아니면 <strong>Fisher-test</strong></p></li>
+<li>연속 변수: 2그룹/3그룹 이상, 정규분포 여부에 따른 검정 선택</li>
+<li>범주형 변수: 샘플 수에 따른 Chi-square test와 Fisher’s exact test 선택</li>
+<li>짝지은(paired) 데이터의 검정: paired t-test, McNemar test</li>
+<li>웹 앱과 <strong>jsmodule</strong>로 Table 1 바로 만들기</li>
+</ul>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box-gray">
+<p><strong>한 장 요약</strong></p>
+<ul>
+<li>연속변수 2그룹: 정규분포면 <strong>t-test</strong>, 아니면 <strong>Wilcoxon test</strong></li>
+<li>연속변수 3그룹 이상: 정규분포면 <strong>one-way ANOVA</strong>, 아니면 <strong>Kruskal–Wallis ANOVA</strong></li>
+<li>범주형 변수: 샘플 수가 충분하면 <strong>Chi-square test</strong>, 아니면 <strong>Fisher’s exact test</strong></li>
 </ul>
 </div>
+</div></div>
+</section>
+<section>
+<section id="기술통계와-table-1" class="title-slide slide level1 center">
+<h1>기술통계와 Table 1</h1>
+
 </section>
 <section id="기술통계" class="slide level2">
 <h2>기술통계?</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
 <ul>
-<li><p>평균(mean), 중위수(median), 분산(variance), 빈도표(frequency table)등의 <strong>데이터를 설명하는 숫자</strong>들, 히스토그램(histogram), 상자그림(box-plot)같은 <strong>그래프</strong> 를 의미한다.</p></li>
-<li><p>그러나 대부분의 의학 연구는 <strong>단순한 기술 통계가 아닌 그것들의 그룹 비교</strong>(ex: 성별, 질환 유무)가 <strong>Table 1</strong>에 제시됨.</p></li>
+<li>평균(mean), 중위수(median), 분산(variance), 빈도표(frequency table) 등 <strong>데이터를 설명하는 숫자</strong>와 히스토그램(histogram), 상자그림(box plot) 같은 <strong>그래프</strong></li>
 </ul>
-
-<img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/table1.jpg" class="quarto-figure quarto-figure-center r-stretch"></section>
-<section id="연구의-흐름" class="slide level2">
-<h2>연구의 흐름?</h2>
-<div class="large">
-<ol type="1">
-<li><p><strong>기술 통계</strong>로 데이터를 보여주고</p></li>
-<li><p><strong>단변량(univariate)</strong> 분석으로 가설검정</p></li>
-<li><p><strong>다변량(multivariate) or 소그룹(subgroup)</strong> 분석 - 다른 변수들의 효과를 보정.</p></li>
-</ol>
+<div class="highlight-box">
+<p>대부분의 의학 연구는 단순한 기술통계가 아니라 <strong>그룹 비교</strong>(예: 성별, 질환 유무)를 <strong>Table 1</strong>에 제시합니다.</p>
 </div>
-<p>단변량 분석에서 끝나는 간단한 연구도 많고, 이는 본질적으로 기술 통계의 그룹 비교와 같음. 따라서 Table 1에 필요한 통계를 알면 그것만으로도 간단한 의학 연구를 할 수 있다.</p>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/table1.jpg" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="연속-변수의-그룹-비교" class="slide level2 center middle">
-<h2>연속 변수의 그룹 비교</h2>
+<section id="연구의-흐름" class="slide level2">
+<h2>연구의 흐름</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<ol type="1">
+<li><strong>기술통계</strong>로 데이터를 보여주고</li>
+<li><strong>단변량(univariate)</strong> 분석으로 가설검정</li>
+<li><strong>다변량(multivariate) 또는 소그룹(subgroup)</strong> 분석으로 다른 변수들의 효과를 보정</li>
+</ol>
+</div><div class="column" style="width:45%;">
+<div class="accent-box">
+<p>단변량 분석에서 끝나는 간단한 연구도 많고, 이는 본질적으로 기술통계의 그룹 비교와 같습니다.</p>
+</div>
+<div class="highlight-box-blue">
+<p>Table 1에 필요한 통계만 알아도 간단한 의학 연구를 할 수 있습니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="연속-변수의-그룹-비교" class="title-slide slide level1 center">
+<h1>연속 변수의 그룹 비교</h1>
+
 </section>
 <section id="그룹-t-test" class="slide level2">
 <h2>2그룹: t-test</h2>
-<div class="large">
-<p>2 그룹 <strong>평균</strong> 비교</p>
+<div class="columns">
+<div class="column" style="width:55%;">
 <ul>
-<li>각 그룹의 평균과 표준편차 필요.</li>
+<li>2그룹의 <strong>평균</strong> 비교</li>
+<li>각 그룹의 평균과 표준편차만 있으면 계산 가능</li>
+<li>웹에서 바로 계산: <a href="https://www.evanmiller.org/ab-testing/t-test.html" class="uri">https://www.evanmiller.org/ab-testing/t-test.html</a></li>
 </ul>
-<p>https://www.evanmiller.org/ab-testing/t-test.html 에서 바로 가능.</p>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box">
+<p><strong>예제</strong>: 30명의 성별(<code>sex</code>)과 총콜레스테롤(<code>tChol</code>) 데이터로 남녀의 평균 콜레스테롤을 비교합니다.</p>
 </div>
+</div></div>
 </section>
-<section id="section" class="slide level2 unnumbered">
-<h2></h2>
+<section id="예제-데이터-data.t" class="slide level2">
+<h2>예제 데이터: data.t</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a>data.t <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb1-2"><a href=""></a>  <span class="at">sex =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"Male"</span>, <span class="st">"Female"</span>),</span>
+<span id="cb1-3"><a href=""></a>               <span class="dv">30</span>, <span class="at">replace =</span> T),</span>
+<span id="cb1-4"><a href=""></a>  <span class="at">tChol =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">150</span>,</span>
+<span id="cb1-5"><a href=""></a>                      <span class="at">sd =</span> <span class="dv">30</span>))</span>
+<span id="cb1-6"><a href=""></a>)</span>
+<span id="cb1-7"><a href=""></a><span class="fu">rownames</span>(data.t) <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-94a3bf19b2e3c0a0cc89" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-94a3bf19b2e3c0a0cc89">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.t: sex and total cholesterol<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],["Male","Female","Male","Male","Female","Male","Male","Male","Male","Male","Male","Female","Female","Male","Male","Male","Male","Female","Male","Male","Female","Male","Male","Male","Male","Male","Male","Male","Male","Female"],[70,133,129,132,109,149,185,94,183,133,117,185,219,128,172,137,183,126,164,157,74,169,128,159,139,181,129,158,102,212]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>sex<\/th>\n      <th>tChol<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":2},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"sex","targets":1},{"name":"tChol","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-dc0f64dbf7ed44db7581" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-dc0f64dbf7ed44db7581">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.t: sex and total cholesterol<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],["Male","Male","Male","Male","Female","Female","Female","Female","Male","Female","Male","Female","Male","Female","Male","Male","Female","Female","Female","Female","Male","Male","Male","Male","Male","Female","Male","Male","Male","Male"],[169,141,70,77,190,141,97,145,186,207,137,142,97,164,131,164,171,181,132,165,98,126,124,78,151,156,139,173,128,109]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>sex<\/th>\n      <th>tChol<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":2},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"sex","targets":1},{"name":"tChol","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-1" class="slide level2 unnumbered">
-<h2></h2>
+<section id="welch-t-test-등분산-가정-없음" class="slide level2">
+<h2>Welch t-test: 등분산 가정 없음</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a>nev.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t, <span class="at">var.equal =</span> F)</span>
-<span id="cb1-2"><a href=""></a>nev.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a>nev.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t,</span>
+<span id="cb2-2"><a href=""></a>                    <span class="at">var.equal =</span> F)</span>
+<span id="cb2-3"><a href=""></a>nev.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Welch Two Sample t-test
 
 data:  tChol by sex
-t = 0.35678, df = 7.1481, p-value = 0.7316
+t = 2.5662, df = 26.234, p-value = 0.01633
 alternative hypothesis: true difference in means between group Female and group Male is not equal to 0
 95 percent confidence interval:
- -43.40879  58.91190
+  5.963869 53.869464
 sample estimates:
 mean in group Female   mean in group Male 
-            151.1429             143.3913 </code></pre>
+            157.5833             127.6667 </code></pre>
 </div>
 </div>
-<div class="large">
-<p>여자의 평균 콜레스테롤 값은 151.1, 남자는 143.4 이고 <span class="math inline">\(p\)</span>-value는 0.732</p>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box">
+<p>여자의 평균 콜레스테롤은 157.6, 남자는 127.7이고 <span class="math inline">\(p\)</span>-value는 0.016</p>
 </div>
 <ul>
-<li><code>var.equal = F</code>는 등분산 가정 없이 분석하겠다는 뜻. 등분산 가정이란 두 그룹의 분산이 같다고 가정하는 것인데, 계산이 좀 더 쉽다는 이점이 있으나 아무 근거 없이 분산이 같다고 가정하는 것은 위험한 가정이다.</li>
+<li><code>var.equal = F</code>: 등분산 가정 없이 분석</li>
+<li>등분산 가정은 두 그룹의 분산이 같다고 가정하는 것으로, 계산이 쉽다는 이점이 있지만 근거 없이 분산이 같다고 가정하는 것은 위험한 가정</li>
 </ul>
+</div></div>
 </section>
-<section id="section-2" class="slide level2 unnumbered">
-<h2></h2>
+<section id="student-t-test-등분산-가정" class="slide level2">
+<h2>Student t-test: 등분산 가정</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a>ev.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t, <span class="at">var.equal =</span> T)</span>
-<span id="cb3-2"><a href=""></a>ev.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a>ev.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t,</span>
+<span id="cb4-2"><a href=""></a>                   <span class="at">var.equal =</span> T)</span>
+<span id="cb4-3"><a href=""></a>ev.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Two Sample t-test
 
 data:  tChol by sex
-t = 0.48477, df = 28, p-value = 0.6316
+t = 2.4815, df = 28, p-value = 0.01935
 alternative hypothesis: true difference in means between group Female and group Male is not equal to 0
 95 percent confidence interval:
- -25.00254  40.50564
+  5.221519 54.611814
 sample estimates:
 mean in group Female   mean in group Male 
-            151.1429             143.3913 </code></pre>
+            157.5833             127.6667 </code></pre>
 </div>
 </div>
-<p>앞서는 <strong>Welch t-test</strong> 였는데 이름이 바뀐 것을 확인할 수 있고 <span class="math inline">\(p\)</span>-value도 0.632로 다름. - 특별한 경우가 아니고서야 위험한 등분산가정을 할 필요가 없음.</p>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box">
+<p>앞은 <strong>Welch t-test</strong>였는데 이름이 바뀌었고, <span class="math inline">\(p\)</span>-value도 0.019로 다릅니다.</p>
+</div>
 <ul>
-<li><p><strong>R</strong> 에서 디폴트도 <code>F</code> 임.</p></li>
-<li><dl>
-<dt>2그룹에서 ANOVA 하면 (등분산 가정한) t-test와 동일.</dt>
-<dd>
-<p>등분산 가정없는 ANOVA 도 있음.</p>
-</dd>
-</dl></li>
+<li>특별한 경우가 아니면 위험한 등분산 가정을 할 필요가 없음</li>
+<li><strong>R</strong>의 디폴트도 <code>var.equal = F</code></li>
+<li>2그룹에서 ANOVA를 하면 (등분산 가정한) t-test와 동일
+<ul>
+<li>등분산 가정 없는 ANOVA도 있음</li>
+</ul></li>
 </ul>
+</div></div>
 </section>
-<section id="section-3" class="slide level2 unnumbered">
-<h2></h2>
+<section id="그림-상자그림과-막대그림" class="slide level2">
+<h2>그림: 상자그림과 막대그림</h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">library</span>(ggpubr)</span>
-<span id="cb5-2"><a href=""></a><span class="fu">ggarrange</span>(</span>
-<span id="cb5-3"><a href=""></a>  <span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>),</span>
-<span id="cb5-4"><a href=""></a>  <span class="fu">ggbarplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"mean_sd"</span>)</span>
-<span id="cb5-5"><a href=""></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="fu">library</span>(ggpubr)</span>
+<span id="cb6-2"><a href=""></a><span class="fu">ggarrange</span>(</span>
+<span id="cb6-3"><a href=""></a>  <span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>),</span>
+<span id="cb6-4"><a href=""></a>  <span class="fu">ggbarplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"mean_sd"</span>)</span>
+<span id="cb6-5"><a href=""></a>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-5-1.png" class="quarto-figure quarto-figure-center r-stretch" width="1152"></section>
-<section id="section-4" class="slide level2 unnumbered">
-<h2></h2>
+<img data-src="index_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<section id="그림-점-그림과-welch-t-test-p-value" class="slide level2">
+<h2>그림: 점 그림과 Welch t-test <span class="math inline">\(p\)</span>-value</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"dotplot"</span>) <span class="sc">+</span></span>
-<span id="cb6-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"t.test"</span>, <span class="at">method.args =</span> <span class="fu">list</span>(<span class="at">var.equal =</span> F))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>,</span>
+<span id="cb7-2"><a href=""></a>          <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"dotplot"</span>) <span class="sc">+</span></span>
+<span id="cb7-3"><a href=""></a>  <span class="fu">stat_compare_means</span>(</span>
+<span id="cb7-4"><a href=""></a>    <span class="at">method =</span> <span class="st">"t.test"</span>,</span>
+<span id="cb7-5"><a href=""></a>    <span class="at">method.args =</span> <span class="fu">list</span>(<span class="at">var.equal =</span> F)</span>
+<span id="cb7-6"><a href=""></a>  )</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-6-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="section-5" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="fu">ggviolin</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"boxplot"</span>) <span class="sc">+</span></span>
-<span id="cb7-2"><a href=""></a>   <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"t.test"</span>, <span class="at">method.args =</span> <span class="fu">list</span>(<span class="at">var.equal =</span> T), <span class="at">label.y =</span> <span class="dv">250</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-8-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-7-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="그룹-wilcox-test" class="slide level2">
-<h2>2그룹: wilcox-test</h2>
-<div class="large">
-<p>정규분포 못믿을때: 2 그룹 <strong>중위값</strong> 비교</p>
+</div>
+</div>
+</div></div>
+</section>
+<section id="그림-바이올린-그림과-student-t-test-p-value" class="slide level2">
+<h2>그림: 바이올린 그림과 Student t-test <span class="math inline">\(p\)</span>-value</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a><span class="fu">ggviolin</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>,</span>
+<span id="cb8-2"><a href=""></a>         <span class="at">fill =</span> <span class="st">"sex"</span>, <span class="at">add =</span> <span class="st">"boxplot"</span>) <span class="sc">+</span></span>
+<span id="cb8-3"><a href=""></a>  <span class="fu">stat_compare_means</span>(</span>
+<span id="cb8-4"><a href=""></a>    <span class="at">method =</span> <span class="st">"t.test"</span>,</span>
+<span id="cb8-5"><a href=""></a>    <span class="at">method.args =</span> <span class="fu">list</span>(<span class="at">var.equal =</span> T),</span>
+<span id="cb8-6"><a href=""></a>    <span class="at">label.y =</span> <span class="dv">250</span></span>
+<span id="cb8-7"><a href=""></a>  )</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-10-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="그룹-wilcoxon-test" class="slide level2">
+<h2>2그룹: Wilcoxon test</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>정규분포를 못 믿을 때: 2그룹 중위값 비교</strong></span></p>
 <ul>
-<li><p>값 자체가 아닌 순위정보만 이용 - <strong>비모수검정</strong></p></li>
-<li><p><strong>Median [IQR(25%-75% quantile)]</strong> 로 표시</p></li>
+<li>값 자체가 아닌 순위 정보만 이용: <strong>비모수검정</strong></li>
+<li><strong>Median [IQR(25%–75% quantile)]</strong>로 표시</li>
 </ul>
-</div>
-<div class="large">
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-blue">
 <ul>
-<li><p>정규분포 따르는지 아닌지 테스트하는 정규성검정은 불필요.</p></li>
-<li><p>임상적으로 판단하는것이 좋다. 키나 몸무게는 정규분포, CRP나 자녀수는 정규분포 안함.</p></li>
+<li>정규분포를 따르는지 테스트하는 정규성검정은 불필요</li>
+<li>임상적으로 판단하는 게 좋습니다. 키나 몸무게는 정규분포, CRP나 자녀 수는 정규분포를 따르지 않음</li>
 </ul>
 </div>
 <ul>
 <li><a href="https://jinseob2kim.github.io/Normal_distribution.html">정규분포 참고자료</a></li>
 </ul>
+</div></div>
 </section>
-<section id="section-6" class="slide level2 unnumbered">
-<h2></h2>
+<section id="wilcoxon-test-실행" class="slide level2">
+<h2>Wilcoxon test 실행</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a>res.wilcox <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t)</span>
-<span id="cb8-2"><a href=""></a>res.wilcox</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a>res.wilcox <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(tChol <span class="sc">~</span> sex, <span class="at">data =</span> data.t)</span>
+<span id="cb9-2"><a href=""></a>res.wilcox</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Wilcoxon rank sum exact test
 
 data:  tChol by sex
-W = 86, p-value = 0.8014
+W = 164.5, p-value = 0.01549
 alternative hypothesis: true location shift is not equal to 0</code></pre>
 </div>
 </div>
-</section>
-<section id="section-7" class="slide level2 unnumbered">
-<h2></h2>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href=""></a><span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>) <span class="sc">+</span></span>
-<span id="cb10-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"wilcox.test"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a><span class="fu">ggboxplot</span>(data.t, <span class="st">"sex"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"sex"</span>) <span class="sc">+</span></span>
+<span id="cb11-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"wilcox.test"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="그룹-이상-one-way-anova" class="slide level2">
-<h2>3그룹 이상: One-way ANOVA</h2>
-<div class="large">
-<p>3 그룹 이상의 평균 비교</p>
-<ul>
-<li><p>2그룹씩 짝을 지어서 <strong>t-test</strong>를 반복할 수도 있으나, Table 1은 보통 하나의 <span class="math inline">\(P\)</span>-value만 제시함.</p></li>
-<li><p>전체적으로 <strong>튀는 것이 하나라도 있는가?</strong>를 테스트하는 <strong>ANOVA</strong>.</p></li>
-<li><p>어떤 그룹이 차이나는지는 관심없음.</p></li>
-</ul>
-</div>
-<ul>
-<li><p>사후(post-hoc) 분석을 이용, 어떤 것이 튀는지를 알아볼 수도 있다.</p></li>
-<li><p>보통 우리가 쓰는 <strong>ANOVA</strong>는 비교할 모든 그룹에서 분산이 같다는 등분산 가정 하에 분석을 수행하며, 실제로 2 그룹일 때 <strong>ANOVA</strong>를 수행하면 등분산 가정 하에 수행한 <strong>t-test</strong>와 동일한 결과를 얻는다. 물론 등분산 가정없는 generalized ANOVA 도 있고 본사는 이것을 디폴트로 사용한다.</p></li>
-</ul>
-</section>
-<section id="section-8" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:50%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-794fe0b31af8e9f11ad7" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-794fe0b31af8e9f11ad7">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.t: group and total cholesterol<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],["A","B","C","A","A","A","B","B","A","C","A","B","B","C","A","B","C","B","A","A","B","B","A","A","B","A","A","C","A","C"],[155,124,124,140,186,166,115,130,143,173,145,169,129,134,151,126,78,154,158,106,134,157,95,160,177,200,131,133,169,173]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>group<\/th>\n      <th>tChol<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":2},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"group","targets":1},{"name":"tChol","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
 </div>
+</div>
+</div></div>
 </section>
-<section id="section-9" class="slide level2 unnumbered">
-<h2></h2>
+<section id="그룹-이상-one-way-anova" class="slide level2">
+<h2>3그룹 이상: One-way ANOVA</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>3그룹 이상의 평균 비교</strong></span></p>
+<ul>
+<li>2그룹씩 짝지어 <strong>t-test</strong>를 반복할 수도 있지만, Table 1은 보통 하나의 <span class="math inline">\(p\)</span>-value만 제시</li>
+<li>전체적으로 <strong>튀는 것이 하나라도 있는가?</strong>를 테스트하는 <strong>ANOVA</strong></li>
+<li>어떤 그룹이 차이 나는지는 관심 없음</li>
+</ul>
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-gray">
+<ul>
+<li>사후(post-hoc) 분석으로 어떤 그룹이 튀는지 알아볼 수도 있음</li>
+<li>보통 쓰는 <strong>ANOVA</strong>는 모든 그룹의 분산이 같다는 등분산 가정 하에 분석하며, 2그룹일 때는 등분산 가정 <strong>t-test</strong>와 같은 결과</li>
+<li>등분산 가정 없는 generalized ANOVA도 있고, 차라투는 이것을 디폴트로 사용</li>
+</ul>
+</div>
+</div></div>
+</section>
+<section id="예제-데이터-data.aov" class="slide level2">
+<h2>예제 데이터: data.aov</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a>res.aov1 <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(tChol <span class="sc">~</span> group, <span class="at">data =</span> data.aov, <span class="at">var.equal =</span> F)</span>
-<span id="cb11-2"><a href=""></a>res.aov1</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href=""></a>data.aov <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb12-2"><a href=""></a>  <span class="at">group =</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>),</span>
+<span id="cb12-3"><a href=""></a>                 <span class="dv">30</span>, <span class="at">replace =</span> T),</span>
+<span id="cb12-4"><a href=""></a>  <span class="at">tChol =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">150</span>,</span>
+<span id="cb12-5"><a href=""></a>                      <span class="at">sd =</span> <span class="dv">30</span>))</span>
+<span id="cb12-6"><a href=""></a>)</span>
+<span id="cb12-7"><a href=""></a><span class="fu">rownames</span>(data.aov) <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="datatables html-widget html-fill-item" id="htmlwidget-51977091446d67b62794" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-51977091446d67b62794">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.aov: group and total cholesterol<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],["A","A","B","A","B","B","B","A","B","A","B","C","A","A","C","B","B","C","A","A","B","C","B","A","A","A","A","A","B","C"],[196,156,114,159,108,173,177,198,119,136,142,173,93,164,154,124,122,136,123,143,149,117,157,172,183,131,170,175,133,174]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>group<\/th>\n      <th>tChol<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":2},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"group","targets":1},{"name":"tChol","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+</div>
+</div>
+</div></div>
+</section>
+<section id="one-way-anova-실행" class="slide level2">
+<h2>One-way ANOVA 실행</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a>res.aov1 <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(tChol <span class="sc">~</span> group, <span class="at">data =</span> data.aov,</span>
+<span id="cb13-2"><a href=""></a>                        <span class="at">var.equal =</span> F)</span>
+<span id="cb13-3"><a href=""></a>res.aov1</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     One-way analysis of means (not assuming equal variances)
 
 data:  tChol and group
-F = 0.55992, num df = 2.000, denom df = 12.347, p-value = 0.5851</code></pre>
+F = 1.5913, num df = 2.000, denom df = 11.772, p-value = 0.2445</code></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a>res.aov2 <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(tChol <span class="sc">~</span> group, <span class="at">data =</span> data.aov, <span class="at">var.equal =</span> T)</span>
-<span id="cb13-2"><a href=""></a>res.aov2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a>res.aov2 <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(tChol <span class="sc">~</span> group, <span class="at">data =</span> data.aov,</span>
+<span id="cb15-2"><a href=""></a>                        <span class="at">var.equal =</span> T)</span>
+<span id="cb15-3"><a href=""></a>res.aov2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     One-way analysis of means
 
 data:  tChol and group
-F = 0.67687, num df = 2, denom df = 27, p-value = 0.5166</code></pre>
+F = 1.5905, num df = 2, denom df = 27, p-value = 0.2223</code></pre>
 </div>
 </div>
-<div class="large">
-<blockquote>
-<p>등분산 가정없는 <span class="math inline">\(p\)</span>-value인 0.585를 이용하며, 의미는 “<strong>3 그룹에서 총콜레스테롤 값이 비슷하다</strong>(다른 것이 있다고 할 수 없다)” 이다.</p>
-</blockquote>
+</div></div>
+<div class="highlight-box">
+<p>등분산 가정 없는 <span class="math inline">\(p\)</span>-value인 0.245를 이용하며, 의미는 “<strong>3그룹에서 총콜레스테롤 값이 비슷하다</strong>(다른 것이 있다고 할 수 없다)”입니다.</p>
 </div>
 </section>
-<section id="section-10" class="slide level2 unnumbered">
-<h2></h2>
+<section id="그림-anova-p-value" class="slide level2">
+<h2>그림: ANOVA <span class="math inline">\(p\)</span>-value</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"group"</span>, <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
-<span id="cb15-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"anova"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>,</span>
+<span id="cb17-2"><a href=""></a>          <span class="at">fill =</span> <span class="st">"group"</span>,</span>
+<span id="cb17-3"><a href=""></a>          <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
+<span id="cb17-4"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"anova"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-12-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="section-11" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"group"</span>, <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
-<span id="cb16-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"anova"</span>, <span class="at">label.y =</span> <span class="dv">250</span>) <span class="sc">+</span></span>
-<span id="cb16-3"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"t.test"</span>, <span class="at">comparisons =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>), <span class="fu">c</span>(<span class="st">"B"</span>, <span class="st">"C"</span>), <span class="fu">c</span>(<span class="st">"C"</span>, <span class="st">"A"</span>)))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-19-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-13-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="그룹이상-kruskalwallis-anova" class="slide level2">
-<h2>3그룹이상: Kruskal–Wallis ANOVA</h2>
-<div class="large">
-<p>정규분포 못믿을때: 3 그룹 <strong>중위값</strong> 비교</p>
+</div>
+</div>
+</div></div>
+</section>
+<section id="그림-사후-비교pairwise-t-test" class="slide level2">
+<h2>그림: 사후 비교(pairwise t-test)</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>,</span>
+<span id="cb18-2"><a href=""></a>          <span class="at">fill =</span> <span class="st">"group"</span>,</span>
+<span id="cb18-3"><a href=""></a>          <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
+<span id="cb18-4"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"anova"</span>,</span>
+<span id="cb18-5"><a href=""></a>                     <span class="at">label.y =</span> <span class="dv">250</span>) <span class="sc">+</span></span>
+<span id="cb18-6"><a href=""></a>  <span class="fu">stat_compare_means</span>(</span>
+<span id="cb18-7"><a href=""></a>    <span class="at">method =</span> <span class="st">"t.test"</span>,</span>
+<span id="cb18-8"><a href=""></a>    <span class="at">comparisons =</span> <span class="fu">list</span>(<span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>),</span>
+<span id="cb18-9"><a href=""></a>                       <span class="fu">c</span>(<span class="st">"B"</span>, <span class="st">"C"</span>),</span>
+<span id="cb18-10"><a href=""></a>                       <span class="fu">c</span>(<span class="st">"C"</span>, <span class="st">"A"</span>))</span>
+<span id="cb18-11"><a href=""></a>  )</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="그룹-이상-kruskalwallis-anova" class="slide level2">
+<h2>3그룹 이상: Kruskal–Wallis ANOVA</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p><span class="section-title"><strong>정규분포를 못 믿을 때: 3그룹 이상 중위값 비교</strong></span></p>
 <ul>
-<li><p>값 자체가 아닌 순위정보만 이용 - <strong>비모수검정</strong></p></li>
-<li><p><strong>Median [IQR(25%-75% quantile)]</strong> 로 표시</p></li>
+<li>값 자체가 아닌 순위 정보만 이용: <strong>비모수검정</strong></li>
+<li><strong>Median [IQR(25%–75% quantile)]</strong>로 표시</li>
 </ul>
-</div>
-</section>
-<section id="section-12" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a>res.kruskal <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(tChol <span class="sc">~</span> group, <span class="at">data =</span> data.aov)</span>
-<span id="cb17-2"><a href=""></a>res.kruskal</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>res.kruskal <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(tChol <span class="sc">~</span> group,</span>
+<span id="cb19-2"><a href=""></a>                            <span class="at">data =</span> data.aov)</span>
+<span id="cb19-3"><a href=""></a>res.kruskal</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Kruskal-Wallis rank sum test
 
 data:  tChol by group
-Kruskal-Wallis chi-squared = 1.4065, df = 2, p-value = 0.495</code></pre>
+Kruskal-Wallis chi-squared = 3.1905, df = 2, p-value = 0.2029</code></pre>
 </div>
 </div>
-<div class="large">
-<blockquote>
-<p><span class="math inline">\(p\)</span>-value는 0.495.</p>
-</blockquote>
+<div class="highlight-box">
+<p><span class="math inline">\(p\)</span>-value는 0.203</p>
 </div>
+</div></div>
 </section>
-<section id="section-13" class="slide level2 unnumbered">
-<h2></h2>
+<section id="그림-kruskalwallis-p-value" class="slide level2">
+<h2>그림: Kruskal–Wallis <span class="math inline">\(p\)</span>-value</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>, <span class="at">fill =</span> <span class="st">"group"</span>, <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
-<span id="cb19-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"kruskal.test"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href=""></a><span class="fu">ggboxplot</span>(data.aov, <span class="st">"group"</span>, <span class="st">"tChol"</span>,</span>
+<span id="cb21-2"><a href=""></a>          <span class="at">fill =</span> <span class="st">"group"</span>,</span>
+<span id="cb21-3"><a href=""></a>          <span class="at">order =</span> <span class="fu">c</span>(<span class="st">"A"</span>, <span class="st">"B"</span>, <span class="st">"C"</span>)) <span class="sc">+</span></span>
+<span id="cb21-4"><a href=""></a>  <span class="fu">stat_compare_means</span>(</span>
+<span id="cb21-5"><a href=""></a>    <span class="at">method =</span> <span class="st">"kruskal.test"</span></span>
+<span id="cb21-6"><a href=""></a>  )</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="범주형-변수의-그룹-비교" class="slide level2 center middle">
-<h2>범주형 변수의 그룹 비교</h2>
-<h3 id="그룹-수나-정규분포를-고려할-필요가-없어-연속-변수일-때보다-훨씬-간단하며-딱-하나-샘플-수가-충분한지만-확인하면-된다.">그룹 수나 정규분포를 고려할 필요가 없어 연속 변수일 때보다 훨씬 간단하며 딱 하나, <strong>샘플 수</strong>가 충분한지만 확인하면 된다.</h3>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-24-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="범주형-변수의-그룹-비교" class="title-slide slide level1 center">
+<h1>범주형 변수의 그룹 비교</h1>
+
 </section>
 <section id="샘플-수-충분-chi-square-test" class="slide level2">
 <h2>샘플 수 충분: Chi-square test</h2>
-<div class="large">
-<p><strong>Chi-square test</strong>는 두 범주형 변수가 관계가 있는지 없는지를 파악하는 테스트.</p>
+<div class="accent-box">
+<p>범주형 변수는 그룹 수나 정규분포를 고려할 필요가 없어 연속 변수보다 간단합니다. 딱 하나, <strong>샘플 수</strong>가 충분한지만 확인하면 됩니다.</p>
 </div>
 <ul>
-<li>세 범주형 변수일 때도 이용할 수 있으나 본 강의에서는 생략한다.</li>
+<li><strong>Chi-square test</strong>는 두 범주형 변수가 관계가 있는지 없는지를 파악하는 테스트</li>
+<li>세 범주형 변수일 때도 이용할 수 있으나 본 강의에서는 생략</li>
 </ul>
+<div class="highlight-box-gray">
+<p><strong>예제</strong>: 50명의 고혈압약(<code>HTN_medi</code>), 당뇨약(<code>DM_medi</code>) 복용 여부</p>
+</div>
 </section>
-<section id="section-14" class="slide level2 unnumbered">
-<h2></h2>
+<section id="예제-데이터-data.chi" class="slide level2">
+<h2>예제 데이터: data.chi</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">222</span>)</span>
+<span id="cb22-2"><a href=""></a>data.chi <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb22-3"><a href=""></a>  <span class="at">HTN_medi =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">50</span>, <span class="dv">1</span>, <span class="fl">0.4</span>)),</span>
+<span id="cb22-4"><a href=""></a>  <span class="at">DM_medi =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">50</span>, <span class="dv">1</span>, <span class="fl">0.4</span>))</span>
+<span id="cb22-5"><a href=""></a>)</span>
+<span id="cb22-6"><a href=""></a><span class="fu">rownames</span>(data.chi) <span class="ot">&lt;-</span></span>
+<span id="cb22-7"><a href=""></a>  <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-af00714f6b9e21275fac" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-af00714f6b9e21275fac">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.chi: HTN &amp; DM medication<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30","person 31","person 32","person 33","person 34","person 35","person 36","person 37","person 38","person 39","person 40","person 41","person 42","person 43","person 44","person 45","person 46","person 47","person 48","person 49","person 50"],[1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,1,0,0,0,1,0,0,0,0,1,1,0,0,1,0,1,0,0,0,1,1,0,0,1,1,1,1,1,0,1,1,1,0,1],[0,0,1,1,0,0,0,0,1,1,0,0,1,1,0,1,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,1,1,0,0,1,1,1,1,0,1,1,0,0,1,0,0,1,1,0]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>HTN_medi<\/th>\n      <th>DM_medi<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"HTN_medi","targets":1},{"name":"DM_medi","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e33863e629915a0cb435" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e33863e629915a0cb435">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.chi: HTN &amp; DM medication<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30","person 31","person 32","person 33","person 34","person 35","person 36","person 37","person 38","person 39","person 40","person 41","person 42","person 43","person 44","person 45","person 46","person 47","person 48","person 49","person 50"],[1,0,0,0,1,1,0,0,0,0,0,0,0,1,1,0,1,0,0,0,1,0,0,0,0,1,1,0,0,1,0,1,0,0,0,1,1,0,0,1,1,1,1,1,0,1,1,1,0,1],[0,0,1,1,0,0,0,0,1,1,0,0,1,1,0,1,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,1,1,0,0,1,1,1,1,0,1,1,0,0,1,0,0,1,1,0]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>HTN_medi<\/th>\n      <th>DM_medi<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"HTN_medi","targets":1},{"name":"DM_medi","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-15" class="slide level2 unnumbered">
-<h2></h2>
+<section id="chi-square-test-실행" class="slide level2">
+<h2>Chi-square test 실행</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href=""></a>tb.chi <span class="ot">&lt;-</span> <span class="fu">table</span>(data.chi)</span>
-<span id="cb20-2"><a href=""></a>tb.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a>tb.chi <span class="ot">&lt;-</span> <span class="fu">table</span>(data.chi)</span>
+<span id="cb23-2"><a href=""></a>tb.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        DM_medi
 HTN_medi  0  1
@@ -545,10 +769,11 @@ HTN_medi  0  1
        1 14  8</code></pre>
 </div>
 </div>
-<p>언뜻 봐서는 관계가 있는지 아닌지 잘 모르겠다. <strong>Chi-square test</strong>를 해보자.</p>
+<p>언뜻 봐서는 관계가 있는지 잘 모르겠습니다. <strong>Chi-square test</strong>를 해 봅시다.</p>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href=""></a>res.chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tb.chi)</span>
-<span id="cb22-2"><a href=""></a>res.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>res.chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(tb.chi)</span>
+<span id="cb25-2"><a href=""></a>res.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Pearson's Chi-squared test with Yates' continuity correction
@@ -557,34 +782,55 @@ data:  tb.chi
 X-squared = 0.18246, df = 1, p-value = 0.6693</code></pre>
 </div>
 </div>
-<blockquote>
-<p><span class="math inline">\(p\)</span>-value는 0.669, <strong>혈압약 복용과 당뇨약 복용은 유의한 관계가 없다</strong>고 말할 수 있다.</p>
-</blockquote>
+<div class="highlight-box">
+<p><span class="math inline">\(p\)</span>-value는 0.669, <strong>혈압약 복용과 당뇨약 복용은 유의한 관계가 없다</strong>고 말할 수 있습니다.</p>
+</div>
+</div></div>
 </section>
 <section id="샘플-수-부족-fishers-exact-test" class="slide level2">
 <h2>샘플 수 부족: Fisher’s exact test</h2>
-<div class="large">
-<p>분석할 테이블에서 <strong>샘플 수가 너무 작은 항이 있으면</strong> <strong>chi-square test</strong> 가 부정확해진다. 이 때는 <strong>fisher’s exact test</strong>를 쓴다.</p>
+<div class="columns">
+<div class="column" style="width:55%;">
 <ul>
-<li>현 상황보다 더 극한 상황이 나올 확률을 <a href="https://techntalk.tistory.com/entry/%ED%94%BC%EC%85%94%EC%9D%98-%EC%A0%95%ED%99%95%EB%8F%84-%EA%B2%80%EC%A0%95Fishers-Exact-Probability-Test">직접 계산</a>함.</li>
+<li>분석할 테이블에 <strong>샘플 수가 너무 작은 칸이 있으면</strong> <strong>Chi-square test</strong>가 부정확해짐</li>
+<li>이때는 <strong>Fisher’s exact test</strong>를 사용</li>
+<li>현 상황보다 더 극단적인 상황이 나올 확률을 <a href="https://techntalk.tistory.com/entry/%ED%94%BC%EC%85%94%EC%9D%98-%EC%A0%95%ED%99%95%EB%8F%84-%EA%B2%80%EC%A0%95Fishers-Exact-Probability-Test">직접 계산</a></li>
 </ul>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box-gray">
+<p><strong>예제</strong>: 복용률을 0.2로 낮춘 고혈압약, 당뇨약 복용 데이터</p>
 </div>
+</div></div>
 </section>
-<section id="section-16" class="slide level2 unnumbered">
-<h2></h2>
+<section id="예제-데이터-data.fisher" class="slide level2">
+<h2>예제 데이터: data.fisher</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">222</span>)</span>
+<span id="cb27-2"><a href=""></a>data.fisher <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb27-3"><a href=""></a>  <span class="at">HTN_medi =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">50</span>, <span class="dv">1</span>, <span class="fl">0.2</span>)),</span>
+<span id="cb27-4"><a href=""></a>  <span class="at">DM_medi =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">50</span>, <span class="dv">1</span>, <span class="fl">0.2</span>))</span>
+<span id="cb27-5"><a href=""></a>)</span>
+<span id="cb27-6"><a href=""></a><span class="fu">rownames</span>(data.fisher) <span class="ot">&lt;-</span></span>
+<span id="cb27-7"><a href=""></a>  <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-605bd935009c817bb033" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-605bd935009c817bb033">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.fisher: HTN &amp; DM medication<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30","person 31","person 32","person 33","person 34","person 35","person 36","person 37","person 38","person 39","person 40","person 41","person 42","person 43","person 44","person 45","person 46","person 47","person 48","person 49","person 50"],[1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,1],[0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>HTN_medi<\/th>\n      <th>DM_medi<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"HTN_medi","targets":1},{"name":"DM_medi","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-521fcff53b1c506bc878" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-521fcff53b1c506bc878">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.fisher: HTN &amp; DM medication<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30","person 31","person 32","person 33","person 34","person 35","person 36","person 37","person 38","person 39","person 40","person 41","person 42","person 43","person 44","person 45","person 46","person 47","person 48","person 49","person 50"],[1,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,1],[0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,1,1,1,0,0,1,0,0,0,0,0,0,0,0]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>HTN_medi<\/th>\n      <th>DM_medi<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"HTN_medi","targets":1},{"name":"DM_medi","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-17" class="slide level2 unnumbered">
-<h2></h2>
-<p>아까와 마찬가지로 테이블로 두 약물 복용상태를 비교하면 아래와 같다.</p>
+<section id="작은-칸이-있을-때-chi-square-test" class="slide level2">
+<h2>작은 칸이 있을 때 Chi-square test</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href=""></a>tb.fisher <span class="ot">&lt;-</span> <span class="fu">table</span>(data.fisher)</span>
-<span id="cb24-2"><a href=""></a>tb.fisher</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href=""></a>tb.fisher <span class="ot">&lt;-</span> <span class="fu">table</span>(data.fisher)</span>
+<span id="cb28-2"><a href=""></a>tb.fisher</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>        DM_medi
 HTN_medi  0  1
@@ -592,9 +838,10 @@ HTN_medi  0  1
        1  9  2</code></pre>
 </div>
 </div>
-<p>혈압약과 당뇨약을 모두 복용한 사람이 2명으로 좀 작아보이지만 무시하고 <strong>chi-square test</strong>를 수행하면 결과는 나오나 <code>Warning</code> 메시지가 뜬다.</p>
+<p>두 약을 모두 복용한 사람이 2명으로 작아 보이지만, 무시하고 <strong>Chi-square test</strong>를 하면 결과는 나오나 <code>Warning</code>이 뜹니다.</p>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href=""></a><span class="fu">chisq.test</span>(tb.fisher)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href=""></a><span class="fu">chisq.test</span>(tb.fisher)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stderr">
 <pre><code>Warning in chisq.test(tb.fisher): Chi-squared approximation may be incorrect</code></pre>
 </div>
@@ -606,14 +853,18 @@ data:  tb.fisher
 X-squared = 4.5971e-31, df = 1, p-value = 1</code></pre>
 </div>
 </div>
-<p><strong>두 약을 모두 복용한 사람이 2명뿐</strong>, 분석할 테이블에서 샘플 수가 너무 작은 항이 있으면 <strong>chi-square test</strong>의 계산이 부정확해진다.</p>
+<div class="highlight-box-purple">
+<p><strong>두 약을 모두 복용한 사람이 2명뿐</strong>. 샘플 수가 너무 작은 칸이 있으면 <strong>Chi-square test</strong>의 계산이 부정확해집니다.</p>
+</div>
+</div></div>
 </section>
-<section id="section-18" class="slide level2 unnumbered">
-<h2></h2>
-<p><strong>fisher’s exact test</strong> 를 해 보자.</p>
+<section id="fishers-exact-test-실행" class="slide level2">
+<h2>Fisher’s exact test 실행</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href=""></a>res.fisher <span class="ot">&lt;-</span> <span class="fu">fisher.test</span>(tb.fisher)</span>
-<span id="cb29-2"><a href=""></a>res.fisher</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href=""></a>res.fisher <span class="ot">&lt;-</span> <span class="fu">fisher.test</span>(tb.fisher)</span>
+<span id="cb33-2"><a href=""></a>res.fisher</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Fisher's Exact Test for Count Data
@@ -628,48 +879,67 @@ odds ratio
  0.8636115 </code></pre>
 </div>
 </div>
-<div class="large">
-<blockquote>
-<p><span class="math inline">\(p\)</span>-value는 1, 마찬가지로 혈압약 복용과 당뇨약 복용은 유의한 관계가 없다고 할 수 있다.</p>
-</blockquote>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box">
+<p><span class="math inline">\(p\)</span>-value는 1, 마찬가지로 혈압약 복용과 당뇨약 복용은 유의한 관계가 없다고 할 수 있습니다.</p>
 </div>
-<p>의문: <strong>무조건 fisher’s test만 하면 간단한데</strong> <strong>chi-square test</strong>는 왜 하나?</p>
-<ul>
-<li>샘플 수가 작을 때는 <strong>fisher’s test</strong>만 하는 것이 실제로 더 간단하고 방법론적으로도 아무 문제가 없다. 그러나 샘플 수나 그룹 수가 늘어날수록 <strong>fisher’s test</strong>는 계산량이 급격하게 증가한다. <strong>chi-square test</strong>를 먼저 수행하는 것을 권유한다.</li>
-</ul>
-</section>
-<section id="연속변수의-짝지은-그룹비교" class="slide level2 center middle">
-<h2>연속변수의 짝지은 그룹비교</h2>
-<h3 id="paired-t-test">Paired t-test</h3>
+<div class="highlight-box-gray">
+<p><strong>의문: 무조건 Fisher’s test만 하면 간단한데 Chi-square test는 왜 하나?</strong></p>
+<p>샘플 수가 작을 때는 <strong>Fisher’s test</strong>만 하는 것이 더 간단하고 방법론적으로도 문제가 없습니다. 그러나 샘플 수나 그룹 수가 늘어날수록 <strong>Fisher’s test</strong>는 계산량이 급격히 늘어나므로, <strong>Chi-square test</strong>를 먼저 하는 게 좋겠습니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="연속-변수의-짝지은-그룹-비교" class="title-slide slide level1 center">
+<h1>연속 변수의 짝지은 그룹 비교</h1>
+
 </section>
 <section id="그룹-paired-t-test" class="slide level2">
-<h2>2그룹 : Paired t-test</h2>
-<p>각 사람의 혈압을 한 번은 사람이 직접, 한 번은 자동혈압계로 측정했다고 하자. 이 때 직접 잰 혈압과 자동혈압계의 측정값을 비교한다면 <strong>t-test</strong>로 충분할까?</p>
+<h2>2그룹: Paired t-test</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p>각 사람의 혈압을 한 번은 사람이 직접, 한 번은 자동혈압계로 측정했다고 합시다. 두 측정값을 비교할 때 <strong>t-test</strong>로 충분할까요?</p>
 <ul>
-<li><p>t-test는 혈압 재는 방법마다 <strong>평균을 먼저 구한 후</strong> 그것이 같은지를 테스트하므로 <strong>짝지은 정보를 활용하지 못한다.</strong></p></li>
-<li><p>각 사람마다 두 혈압값의 <strong>차이를 먼저 구한 후</strong> 평균이 0인지를 테스트하면, <strong>짝지은 정보를 활용</strong>하면서 계산도 더 간단한 방법이 된다.</p></li>
+<li>t-test는 측정 방법마다 <strong>평균을 먼저 구한 후</strong> 같은지를 테스트하므로 <strong>짝지은 정보를 활용하지 못함</strong></li>
+<li>사람마다 두 혈압값의 <strong>차이를 먼저 구한 후</strong> 평균이 0인지 테스트하면, <strong>짝지은 정보를 활용</strong>하면서 계산도 간단</li>
 </ul>
-<div class="large">
-<ul>
-<li><strong>차이값을 먼저 구한 후</strong> 그 평균이 0인지를 테스트하는 방법이 <strong>paired t-test</strong></li>
-</ul>
+</div><div class="column" style="width:45%;">
+<div class="accent-box">
+<p><strong>차이값을 먼저 구한 후</strong> 그 평균이 0인지 테스트하는 방법이 <strong>paired t-test</strong>입니다.</p>
 </div>
+</div></div>
 </section>
-<section id="section-19" class="slide level2 unnumbered">
-<h2></h2>
+<section id="예제-데이터-data.pt" class="slide level2">
+<h2>예제 데이터: data.pt</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a>data.pt <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb35-2"><a href=""></a>  <span class="at">SBP_hand =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">125</span>,</span>
+<span id="cb35-3"><a href=""></a>                         <span class="at">sd =</span> <span class="dv">5</span>)),</span>
+<span id="cb35-4"><a href=""></a>  <span class="at">SBP_machine =</span> <span class="fu">round</span>(<span class="fu">rnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">125</span>,</span>
+<span id="cb35-5"><a href=""></a>                            <span class="at">sd =</span> <span class="dv">5</span>))</span>
+<span id="cb35-6"><a href=""></a>)</span>
+<span id="cb35-7"><a href=""></a><span class="fu">rownames</span>(data.pt) <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-c7b45ad89e92d3b2014b" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-c7b45ad89e92d3b2014b">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.pt: systolic blood pressure measured by hand &amp; machine<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],[128,128,120,119,124,130,127,131,127,120,119,131,129,129,125,129,126,132,123,111,125,125,119,112,129,126,125,128,125,128],[128,119,119,126,118,124,128,129,117,130,123,128,128,133,127,126,127,119,122,125,124,127,128,126,127,123,129,123,142,123]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>SBP_hand<\/th>\n      <th>SBP_machine<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"SBP_hand","targets":1},{"name":"SBP_machine","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-547daaf8b96f471cb6a5" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-547daaf8b96f471cb6a5">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.pt: systolic blood pressure measured by hand &amp; machine<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],[128,128,120,119,124,130,127,131,127,120,119,131,129,129,125,129,126,132,123,111,125,125,119,112,129,126,125,128,125,128],[128,119,119,126,118,124,128,129,117,130,123,128,128,133,127,126,127,119,122,125,124,127,128,126,127,123,129,123,142,123]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>SBP_hand<\/th>\n      <th>SBP_machine<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"SBP_hand","targets":1},{"name":"SBP_machine","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-20" class="slide level2 unnumbered">
-<h2></h2>
-<p>그냥 t-test 로 비교해보자.</p>
+<section id="t-test-vs-paired-t-test" class="slide level2">
+<h2>t-test vs paired t-test</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>그냥 t-test</strong></span></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href=""></a>pt.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(data.pt<span class="sc">$</span>SBP_hand, data.pt<span class="sc">$</span>SBP_machine)</span>
-<span id="cb31-2"><a href=""></a>pt.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href=""></a>pt.ttest <span class="ot">&lt;-</span> <span class="fu">t.test</span>(data.pt<span class="sc">$</span>SBP_hand,</span>
+<span id="cb36-2"><a href=""></a>                   data.pt<span class="sc">$</span>SBP_machine)</span>
+<span id="cb36-3"><a href=""></a>pt.ttest</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Welch Two Sample t-test
@@ -684,13 +954,13 @@ mean of x mean of y
     125.0     125.6 </code></pre>
 </div>
 </div>
-<p>각 방법의 <strong>평균을 먼저 구한 후 차이를 비교</strong> 했고, <span class="math inline">\(p\)</span>-value는 0.649이다. 이제 <strong>paired t-test</strong>를 수행하자.</p>
-</section>
-<section id="section-21" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>Paired t-test</strong></span></p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href=""></a>pt.ttest.pair <span class="ot">&lt;-</span> <span class="fu">t.test</span>(data.pt<span class="sc">$</span>SBP_hand, data.pt<span class="sc">$</span>SBP_machine, <span class="at">paired =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb33-2"><a href=""></a>pt.ttest.pair</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href=""></a>pt.ttest.pair <span class="ot">&lt;-</span> <span class="fu">t.test</span>(data.pt<span class="sc">$</span>SBP_hand,</span>
+<span id="cb38-2"><a href=""></a>                        data.pt<span class="sc">$</span>SBP_machine,</span>
+<span id="cb38-3"><a href=""></a>                        <span class="at">paired =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb38-4"><a href=""></a>pt.ttest.pair</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Paired t-test
@@ -705,22 +975,51 @@ mean difference
            -0.6 </code></pre>
 </div>
 </div>
-<p>이번에는 <strong>사람마다 차이값을 먼저 구한 후 그것이 0인지 테스트</strong> 했고, <span class="math inline">\(p\)</span>-value는 0.648이다.</p>
+</div></div>
 </section>
-<section id="section-22" class="slide level2 unnumbered">
-<h2></h2>
-<div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a><span class="fu">ggpaired</span>(data.pt, <span class="at">cond1 =</span> <span class="st">"SBP_hand"</span>, <span class="at">cond2 =</span> <span class="st">"SBP_machine"</span>, <span class="at">fill =</span> <span class="st">"condition"</span>, <span class="at">palette =</span> <span class="st">"jco"</span>) <span class="sc">+</span></span>
-<span id="cb35-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"t.test"</span>, <span class="at">paired =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<section id="t-test-vs-paired-t-test-해석" class="slide level2">
+<h2>t-test vs paired t-test: 해석</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="highlight-box">
+<p><strong>t-test</strong>: 각 방법의 <strong>평균을 먼저 구한 후 차이를 비교</strong>했고, <span class="math inline">\(p\)</span>-value는 0.649</p>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-26-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="section-23" class="slide level2 unnumbered">
-<h2></h2>
-<p><strong>Paired t-test</strong>의 비모수버전은 <strong>wilcoxon-signed rank test</strong> 이며 아래와 같이 실행한다.</p>
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-blue">
+<p><strong>Paired t-test</strong>: <strong>사람마다 차이값을 먼저 구한 후 그것이 0인지 테스트</strong>했고, <span class="math inline">\(p\)</span>-value는 0.648</p>
+</div>
+</div></div>
+<div class="columns">
+<div class="column" style="width:45%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href=""></a>pt.wilcox.pair <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(data.pt<span class="sc">$</span>SBP_hand, data.pt<span class="sc">$</span>SBP_machine, <span class="at">paired =</span> T)</span>
-<span id="cb36-2"><a href=""></a>pt.wilcox.pair</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href=""></a><span class="fu">ggpaired</span>(data.pt, <span class="at">cond1 =</span> <span class="st">"SBP_hand"</span>,</span>
+<span id="cb40-2"><a href=""></a>         <span class="at">cond2 =</span> <span class="st">"SBP_machine"</span>,</span>
+<span id="cb40-3"><a href=""></a>         <span class="at">fill =</span> <span class="st">"condition"</span>, <span class="at">palette =</span> <span class="st">"jco"</span>) <span class="sc">+</span></span>
+<span id="cb40-4"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"t.test"</span>,</span>
+<span id="cb40-5"><a href=""></a>                     <span class="at">paired =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-39-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="비모수-버전-wilcoxon-signed-rank-test" class="slide level2">
+<h2>비모수 버전: Wilcoxon signed rank test</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><strong>Paired t-test</strong>의 비모수 버전은 <strong>Wilcoxon signed rank test</strong>입니다.</p>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href=""></a>pt.wilcox.pair <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(data.pt<span class="sc">$</span>SBP_hand,</span>
+<span id="cb41-2"><a href=""></a>                              data.pt<span class="sc">$</span>SBP_machine,</span>
+<span id="cb41-3"><a href=""></a>                              <span class="at">paired =</span> T)</span>
+<span id="cb41-4"><a href=""></a>pt.wilcox.pair</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Wilcoxon signed rank exact test
@@ -731,42 +1030,61 @@ alternative hypothesis: true location shift is not equal to 0</code></pre>
 </div>
 </div>
 <ul>
-<li>본 강의에서는 다루지 않겠지만 짝지은 3개 이상의 그룹은 <a href="https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php"><strong>repeated measure ANOVA</strong></a> 를 이용한다.</li>
+<li>짝지은 3개 이상의 그룹은 <a href="https://statistics.laerd.com/statistical-guides/repeated-measures-anova-statistical-guide.php"><strong>repeated measure ANOVA</strong></a>를 이용 (본 강의에서는 생략)</li>
 </ul>
-</section>
-<section id="section-24" class="slide level2 unnumbered">
-<h2></h2>
+</div><div class="column" style="width:50%;">
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href=""></a><span class="fu">ggpaired</span>(data.pt, <span class="at">cond1 =</span> <span class="st">"SBP_hand"</span>, <span class="at">cond2 =</span> <span class="st">"SBP_machine"</span>, <span class="at">fill =</span> <span class="st">"condition"</span>, <span class="at">palette =</span> <span class="st">"jco"</span>) <span class="sc">+</span></span>
-<span id="cb38-2"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"wilcox.test"</span>, <span class="at">paired =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
-
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href=""></a><span class="fu">ggpaired</span>(data.pt, <span class="at">cond1 =</span> <span class="st">"SBP_hand"</span>,</span>
+<span id="cb43-2"><a href=""></a>         <span class="at">cond2 =</span> <span class="st">"SBP_machine"</span>,</span>
+<span id="cb43-3"><a href=""></a>         <span class="at">fill =</span> <span class="st">"condition"</span>, <span class="at">palette =</span> <span class="st">"jco"</span>) <span class="sc">+</span></span>
+<span id="cb43-4"><a href=""></a>  <span class="fu">stat_compare_means</span>(<span class="at">method =</span> <span class="st">"wilcox.test"</span>,</span>
+<span id="cb43-5"><a href=""></a>                     <span class="at">paired =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="index_files/figure-revealjs/unnamed-chunk-41-1.png" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
 </div>
-<img data-src="index_files/figure-revealjs/unnamed-chunk-28-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
-<section id="범주형-변수의-짝지은-그룹비교" class="slide level2 center middle">
-<h2>범주형 변수의 짝지은 그룹비교</h2>
-<h3 id="mcnemar-test-symmetry-test-for-a-paired-contingency-table">Mcnemar test, Symmetry test for a paired contingency table</h3>
+</div>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="범주형-변수의-짝지은-그룹-비교" class="title-slide slide level1 center">
+<h1>범주형 변수의 짝지은 그룹 비교</h1>
+
 </section>
 <section id="그룹-mcnemar-test" class="slide level2">
-<h2>2그룹: Mcnemar test</h2>
-<div class="large">
-<p>약 복용 전후로 복통증상 발생에 차이가 있는지 알아본다고 하자.</p>
+<h2>2그룹: McNemar test</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="highlight-box">
+<p><strong>예제</strong>: 약 복용 전후로 복통 증상 발생에 차이가 있는지 알아봅니다.</p>
 </div>
-</section>
-<section id="section-25" class="slide level2 unnumbered">
-<h2></h2>
+<div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href=""></a>data.mc <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb44-2"><a href=""></a>  <span class="at">Pain_before =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">30</span>, <span class="dv">1</span>, <span class="fl">0.5</span>)),</span>
+<span id="cb44-3"><a href=""></a>  <span class="at">Pain_after =</span> <span class="fu">round</span>(<span class="fu">rbinom</span>(<span class="dv">30</span>, <span class="dv">1</span>, <span class="fl">0.5</span>))</span>
+<span id="cb44-4"><a href=""></a>)</span>
+<span id="cb44-5"><a href=""></a><span class="fu">rownames</span>(data.mc) <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="st">"person"</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">30</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-dc8ad217d88aa27bc594" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-dc8ad217d88aa27bc594">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.mc: Abdominal pain - before &amp; after<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],[0,1,0,0,0,1,0,0,0,0,1,1,0,1,0,1,1,0,0,0,1,1,1,0,1,1,0,1,0,1],[0,1,1,0,1,0,0,0,0,1,0,0,0,1,1,0,1,0,1,1,1,0,0,1,0,0,0,1,1,0]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Pain_before<\/th>\n      <th>Pain_after<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"Pain_before","targets":1},{"name":"Pain_after","targets":2}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-008ccd84c8368fd92a29" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-008ccd84c8368fd92a29">{"x":{"filter":"none","vertical":false,"caption":"<caption>data.mc: Abdominal pain - before &amp; after<\/caption>","data":[["person 1","person 2","person 3","person 4","person 5","person 6","person 7","person 8","person 9","person 10","person 11","person 12","person 13","person 14","person 15","person 16","person 17","person 18","person 19","person 20","person 21","person 22","person 23","person 24","person 25","person 26","person 27","person 28","person 29","person 30"],[0,1,0,0,0,1,0,0,0,0,1,1,0,1,0,1,1,0,0,0,1,1,1,0,1,1,0,1,0,1],[0,1,1,0,1,0,0,0,0,1,0,0,0,1,1,0,1,0,1,1,1,0,0,1,0,0,0,1,1,0]],"container":"<table class=\"compact\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>Pain_before<\/th>\n      <th>Pain_after<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":8,"dom":"tp","scrollX":false,"columnDefs":[{"className":"dt-right","targets":[1,2]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"Pain_before","targets":1},{"name":"Pain_after","targets":2}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[8,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-26" class="slide level2 unnumbered">
-<h2></h2>
-<p>이 데이터를 2 by 2 테이블로 정리하면 아래와 같다.</p>
+<section id="표와-chi-square-test" class="slide level2">
+<h2>2×2 표와 Chi-square test</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p>2×2 테이블로 정리하면 아래와 같습니다.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href=""></a>table.mc <span class="ot">&lt;-</span> <span class="fu">table</span>(data.mc)</span>
-<span id="cb39-2"><a href=""></a>table.mc</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href=""></a>table.mc <span class="ot">&lt;-</span> <span class="fu">table</span>(data.mc)</span>
+<span id="cb45-2"><a href=""></a>table.mc</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>           Pain_after
 Pain_before 0 1
@@ -774,10 +1092,11 @@ Pain_before 0 1
           1 9 5</code></pre>
 </div>
 </div>
-<p>먼저 앞서 배운 <strong>Chi-sqaure test</strong> 를 이용한 결과를 보자.</p>
+</div><div class="column" style="width:60%;">
+<p>앞서 배운 <strong>Chi-square test</strong> 결과를 봅시다.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href=""></a>mc.chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(table.mc)</span>
-<span id="cb41-2"><a href=""></a>mc.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href=""></a>mc.chi <span class="ot">&lt;-</span> <span class="fu">chisq.test</span>(table.mc)</span>
+<span id="cb47-2"><a href=""></a>mc.chi</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     Pearson's Chi-squared test with Yates' continuity correction
@@ -786,14 +1105,19 @@ data:  table.mc
 X-squared = 0.17514, df = 1, p-value = 0.6756</code></pre>
 </div>
 </div>
-<p>이것은 약 복용 전 복통 증상과 복용 후의 복통 증상이 얼마나 관계가 있는지 알아보는 테스트로 <strong>짝지은 정보를 활용하지 않는다</strong>.</p>
+<div class="highlight-box-purple">
+<p>약 복용 전 복통 증상과 복용 후 복통 증상이 얼마나 관계가 있는지 보는 테스트로, <strong>짝지은 정보를 활용하지 않습니다</strong>.</p>
+</div>
+</div></div>
 </section>
-<section id="section-27" class="slide level2 unnumbered">
-<h2></h2>
-<p>짝지은 정보를 활용하는 <strong>mcnemar test</strong>를 수행하자.</p>
+<section id="mcnemar-test-실행" class="slide level2">
+<h2>McNemar test 실행</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p>짝지은 정보를 활용하는 <strong>McNemar test</strong>를 수행합니다.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href=""></a>mc.mcnemar <span class="ot">&lt;-</span> <span class="fu">mcnemar.test</span>(table.mc)</span>
-<span id="cb43-2"><a href=""></a>mc.mcnemar</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href=""></a>mc.mcnemar <span class="ot">&lt;-</span> <span class="fu">mcnemar.test</span>(table.mc)</span>
+<span id="cb49-2"><a href=""></a>mc.mcnemar</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>
     McNemar's Chi-squared test with continuity correction
@@ -802,22 +1126,26 @@ data:  table.mc
 McNemar's chi-squared = 0, df = 1, p-value = 1</code></pre>
 </div>
 </div>
-<div class="large">
-<blockquote>
-<p><strong>Mcnemar test</strong>는 약 복용후 증상발생이 달라진 사람 즉, <strong>discordant pair</strong>만 분석에 이용한다. 따라서 <strong>condordant pair</strong> 가 어떻든지 통계결과는 동일하게 나온다.</p>
-</blockquote>
+</div><div class="column" style="width:50%;">
+<div class="accent-box">
+<p><strong>McNemar test</strong>는 약 복용 후 증상 발생이 달라진 사람, 즉 <strong>discordant pair</strong>만 분석에 이용합니다. 따라서 <strong>concordant pair</strong>가 어떻든 통계 결과는 같습니다.</p>
 </div>
+</div></div>
 </section>
-<section id="그룹-symmetry-test" class="slide level2">
-<h2>3그룹: symmetry test</h2>
-<div class="large">
-<p>Symmetry test for a paired contingency table*</p>
+<section id="그룹-이상-symmetry-test" class="slide level2">
+<h2>3그룹 이상: Symmetry test</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p><strong>Symmetry test for a paired contingency table</strong></p>
 <ul>
-<li>Mcnemar test의 일반화, 3그룹 이상에서도 가능.</li>
+<li>McNemar test의 일반화, 3그룹 이상에서도 가능</li>
+<li>참고: <a href="http://rcompanion.org/handbook/H_05.html" class="uri">http://rcompanion.org/handbook/H_05.html</a></li>
 </ul>
-</div>
-<p>http://rcompanion.org/handbook/H_05.html</p>
+</div><div class="column" style="width:55%;">
 <div class="cell" data-layout-align="center">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href=""></a><span class="fu">library</span>(rcompanion)</span>
+<span id="cb51-2"><a href=""></a><span class="fu">data</span>(AndersonRainGarden)</span>
+<span id="cb51-3"><a href=""></a>AndersonRainGarden</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>             Yes.after No.after Maybe.after
 Yes.before           6        0           1
@@ -825,13 +1153,13 @@ No.before            5        3           7
 Maybe.before        11        1          12</code></pre>
 </div>
 </div>
+</div></div>
 </section>
-<section id="section-28" class="slide level2 unnumbered">
-<h2></h2>
-<p><code>nominalSymmetryTest</code> 함수를 쓴다.</p>
+<section id="symmetry-test-실행" class="slide level2">
+<h2>Symmetry test 실행</h2>
+<p><code>nominalSymmetryTest</code> 함수를 씁니다.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href=""></a><span class="do">## Symmetry test</span></span>
-<span id="cb46-2"><a href=""></a><span class="fu">nominalSymmetryTest</span>(AndersonRainGarden)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href=""></a><span class="fu">nominalSymmetryTest</span>(AndersonRainGarden)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>$Global.test.for.symmetry
   Dimensions  p.value
@@ -852,51 +1180,78 @@ $statistical.method
 1 McNemar test</code></pre>
 </div>
 </div>
-</section>
-<section id="실습" class="slide level2 center middle">
-<h2>실습</h2>
+</section></section>
+<section>
+<section id="실습-도구" class="title-slide slide level1 center">
+<h1>실습 도구</h1>
+
 </section>
 <section id="웹-애플리케이션" class="slide level2">
-<h2><a href="https://openstat.ai/freeapp/basic/">웹 애플리케이션</a></h2>
-<div class="large">
-<p>직접 만든 기초통계 웹: https://openstat.ai/freeapp/basic/.</p>
-<ul>
-<li>5메가 이하의 <strong>excel</strong>, <strong>csv</strong> 형태 혹은 <strong>sas</strong>, <strong>spss</strong> 프로그램으로 만든 데이터를 업로드하면 Table 1과 회귀분석, 로지스틱 회귀분석을 간단하게 수행하고 결과를 <strong>excel</strong>로 바로 다운받을 수 있다.</li>
-</ul>
+<h2>웹 애플리케이션</h2>
+<div class="highlight-box">
+<p>직접 만든 기초통계 웹: <a href="https://openstat.ai/freeapp/basic/" class="uri">https://openstat.ai/freeapp/basic/</a>. 5MB 이하의 <strong>excel</strong>, <strong>csv</strong> 또는 <strong>sas</strong>, <strong>spss</strong> 데이터를 업로드하면 Table 1, 회귀분석, 로지스틱 회귀분석을 수행하고 결과를 <strong>excel</strong>로 바로 받을 수 있습니다.</p>
 </div>
-</section>
-<section id="section-29" class="slide level2 unnumbered">
-<h2></h2>
 
-<img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/app.gif" class="quarto-figure quarto-figure-center r-stretch"></section>
+<img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/app.gif" class="quarto-figure quarto-figure-center r-stretch" style="width:95.0%"></section>
 <section id="rstudio-addins" class="slide level2">
-<h2><a href="https://rstudio.github.io/rstudioaddins/">Rstudio Addins</a></h2>
-<p>5메가보다 큰 데이터는 <a href="https://github.com/jinseob2kim/jsmodule"><strong>jsmodule</strong> R package</a> 를 개인컴퓨터에 설치하여 이용한다.</p>
+<h2>RStudio Addins</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
+<p>5MB보다 큰 데이터는 <a href="https://github.com/jinseob2kim/jsmodule"><strong>jsmodule</strong></a> R 패키지를 설치해서 이용합니다.</p>
 <div class="cell" data-layout-align="center">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href=""></a><span class="fu">install.packages</span>(<span class="st">"jsmodule"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href=""></a><span class="fu">install.packages</span>(<span class="st">"jsmodule"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>패키지를 설치한 후 <strong><a href="https://www.rstudio.com/">Rstudio</a></strong> 프로그램의 <strong>Addins</strong> 탭을 누르면 <strong>Basic statistics</strong> 항목이 보일 것이다. 데이터를 읽고 그것의 이름을 드래그 한 상태로 <strong>Basic statistics</strong> 를 누르면 된다.</p>
+<div class="highlight-box-blue">
+<p><a href="https://posit.co/"><strong>RStudio</strong></a>의 <a href="https://rstudio.github.io/rstudioaddins/"><strong>Addins</strong></a> 탭에서 <strong>Basic statistics</strong>를 누르면 됩니다. 데이터를 읽고 그 이름을 드래그한 상태로 누르면 바로 시작합니다.</p>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/addin.gif" class="quarto-figure quarto-figure-center" style="width:100.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 </section>
-<section id="section-30" class="slide level2 unnumbered">
-<h2></h2>
+<section id="정리" class="slide level2 conclusion-slide">
+<h2>정리</h2>
+<div class="spacer-xs">
 
-<img data-src="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics/addin.gif" class="quarto-figure quarto-figure-center r-stretch"></section>
-<section id="executive-summary-1" class="slide level2">
-<h2>Executive Summary</h2>
-<div class="large">
-<ul>
-<li><p>연속변수의 2그룹 비교: 정규분포 인정하면 <strong>t-test</strong>, 아니면 <strong>Wilcox-test</strong></p></li>
-<li><p>연속변수의 3그룹 이상 비교: 정규분포 인정하면 <strong>one-way ANOVA</strong>, 아니면 <strong>Kruskal–Wallis one-way ANOVA</strong></p></li>
-<li><p>범주형 변수의 그룹 비교: 샘플수 충분하면 <strong>Chisq-test</strong>, 아니면 <strong>Fisher-test</strong></p></li>
-</ul>
-<p>본사가 개발한 <a href="https://openstat.ai/freeapp/basic/">웹</a> 과 <a href="https://CRAN.R-project.org/package=jsmodule">R 패키지</a> 에서 바로 Table 1 을 얻을 수 있다.</p>
 </div>
-<ul>
-<li>강의록은 https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics 참고</li>
-</ul>
-</section>
-<section id="end" class="slide level2 center middle">
-<h2>END</h2>
+<div class="conclusion-layout">
+<div class="conclusion-hero">
+<div class="conclusion-kicker">
+Table 1
+</div>
+<div class="conclusion-big">
+상황별 검정 선택
+</div>
+<div class="conclusion-formula">
+변수 종류 → 그룹 수 → 정규분포/샘플 수
+</div>
+<p>차라투가 개발한 <a href="https://openstat.ai/freeapp/basic/">웹</a>과 <a href="https://CRAN.R-project.org/package=jsmodule">R 패키지 jsmodule</a>에서 바로 Table 1을 얻을 수 있습니다. 강의록: <a href="https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics" class="uri">https://blog.zarathu.com/posts/2018-11-24-basic-biostatistics</a></p>
+</div>
+<div class="conclusion-sidegrid">
+<div class="conclusion-card cc-gray">
+<p><strong>연속변수 2그룹</strong></p>
+<p>정규분포면 <strong>t-test</strong>(Welch), 아니면 <strong>Wilcoxon test</strong>. 짝지은 데이터는 <strong>paired t-test</strong></p>
+</div>
+<div class="conclusion-card cc-purple">
+<p><strong>연속변수 3그룹 이상</strong></p>
+<p>정규분포면 <strong>one-way ANOVA</strong>, 아니면 <strong>Kruskal–Wallis ANOVA</strong></p>
+</div>
+<div class="conclusion-card cc-green">
+<p><strong>범주형 변수</strong></p>
+<p>샘플 수가 충분하면 <strong>Chi-square test</strong>, 아니면 <strong>Fisher’s exact test</strong>. 짝지은 데이터는 <strong>McNemar test</strong></p>
+</div>
+</div>
+</div>
+</section></section>
+<section id="감사합니다" class="title-slide slide level1 center" data-background-color="#2A3D21">
+<h1>감사합니다</h1>
 
 </section>
     </div>

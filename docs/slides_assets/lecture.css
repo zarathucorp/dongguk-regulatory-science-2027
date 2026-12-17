@@ -1,0 +1,18 @@
+/* 강의용 공통 보정: 코드/출력/표 가독성 (모든 강의 덱 공통) */
+.reveal div.sourceCode pre code,
+.reveal pre code {
+  font-size: 22px;
+  line-height: 1.4;
+  max-height: 560px;
+}
+.reveal .cell-output pre code,
+.reveal .cell-output-stdout pre code {
+  font-size: 19px;
+  line-height: 1.35;
+}
+.reveal .slides section table {
+  font-size: 0.62em;
+}
+.reveal .slides section .cell-output-display img {
+  max-height: 600px;
+}

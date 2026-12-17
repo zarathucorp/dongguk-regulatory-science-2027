@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ko"><head>
 <script src="index_files/libs/clipboard/clipboard.min.js"></script>
 <script src="index_files/libs/quarto-html/tabby.min.js"></script>
 <script src="index_files/libs/quarto-html/popper.min.js"></script>
@@ -10,8 +10,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="김진섭">
-  <meta name="dcterms.date" content="2027-01-05">
-  <title>R 기본 스타일</title>
+  <title>R 데이터 매니지먼트: 기본 R</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -32,11 +31,77 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-fa2d3e21028720e1b17fb35980df85e0.css">
   <link rel="stylesheet" href="../slides_assets/custom-style.css">
   <link rel="stylesheet" href="../slides_assets/custom-style-fullbg.css">
-  <link rel="stylesheet" href="../slides_assets/custom-xaringan-compat.css">
+  <link rel="stylesheet" href="../slides_assets/lecture.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -136,7 +201,7 @@
     <div class="slides">
 
 <section id="title-slide" data-background-image="../slides_assets/bg.png" data-background-opacity="0.3" data-background-size="cover" class="quarto-title-block center">
-  <h1 class="title">R 기본 스타일</h1>
+  <h1 class="title">R 데이터 매니지먼트: 기본 R</h1>
   <p class="subtitle">1일차 | R 데이터 매니지먼트</p>
 
 <div class="quarto-title-authors">
@@ -147,70 +212,984 @@
 </div>
 </div>
 
-  <p class="date">2027-01-05</p>
+  <p class="date">2027.01.05</p>
 </section>
-<section id="오늘의-목표" class="slide level2">
-<h2>오늘의 목표</h2>
-<div class="large">
-<ul>
-<li>R 객체, 벡터, 데이터프레임의 기본 문법을 확인합니다.</li>
-<li>데이터를 읽고 필요한 행과 열을 선택합니다.</li>
-<li>기초 정리 코드를 스크립트로 남깁니다.</li>
-</ul>
-</div>
-<div class="highlight-box">
-<p>수업에서는 예시 데이터, 코드, 결과물을 한 흐름으로 정리합니다.</p>
-</div>
-</section>
-<section id="강의-흐름" class="slide level2">
-<h2>강의 흐름</h2>
+<section id="목차" class="slide level2">
+<h2>목차</h2>
 <div style="padding: 10px 40px;">
-<div class=".{highlight-box}">
-<p><strong>01. 배경</strong> — 왜 이 주제가 필요한지 정리</p>
+<div class="highlight-box">
+<p><strong>01. R 기초 문법</strong> — 벡터, 반복문·조건문, 함수, apply</p>
 </div>
-<div class=".{highlight-box-blue}">
-<p><strong>02. 핵심 개념</strong> — 수업에서 꼭 잡아야 할 용어와 구조</p>
+<div class="highlight-box-blue">
+<p><strong>02. 데이터 불러오기</strong> — CSV, Excel, SAS, SPSS 파일 읽고 저장하기</p>
 </div>
-<div class=".{highlight-box-teal}">
-<p><strong>03. 실습</strong> — 예시 데이터, 코드, 결과 확인</p>
+<div class="highlight-box-teal">
+<p><strong>03. 데이터 살펴보기</strong> — 구조 확인, 변수 선택, 새 변수, 변수 형식 지정</p>
 </div>
-<div class=".{highlight-box-purple}">
-<p><strong>04. 정리</strong> — 수업 후 남겨야 할 파일과 다음 단계</p>
+<div class="highlight-box-purple">
+<p><strong>04. 데이터 정리</strong> — 날짜, 결측치, subset, 그룹 요약, 정렬, reshape, merge</p>
 </div>
 </div>
 </section>
-<section id="핵심-개념" class="slide level2 intro-slide">
-<h2>핵심 개념</h2>
+<section id="오늘의-목표" class="slide level2 intro-slide">
+<h2>오늘의 목표</h2>
 <div class="spacer-xs">
 
 </div>
 <div class="accent-box">
-<p>이 차시의 핵심 질문을 먼저 정하고, 분석 과정에서 반복해서 확인할 기준을 세웁니다.</p>
+<p>패키지 없이 기본 R 함수만으로 건강검진 데이터를 읽고, 살펴보고, 분석할 수 있는 형태로 정리합니다.</p>
 </div>
 <div class="columns">
 <div class="column" style="width:58%;">
-<p><span class="section-title"><strong>내용 메모</strong></span></p>
+<p><span class="section-title"><strong>학습 목표</strong></span></p>
 <ul>
-<li>수업에서 다룰 개념을 짧은 문장으로 정리합니다.</li>
-<li>예시 데이터와 코드가 필요한 부분은 실습 슬라이드에서 분리합니다.</li>
-<li>결과 표와 그림은 재실행 가능한 파일로 남깁니다.</li>
+<li>벡터·함수·apply 등 R의 기본 문법을 익힙니다.</li>
+<li>CSV, Excel, SAS, SPSS 데이터를 읽고 저장합니다.</li>
+<li>변수를 선택하고, 새 변수를 만들고, 형식(class)을 지정합니다.</li>
+<li>결측치 처리, 그룹별 요약, 정렬, reshape, merge를 실행합니다.</li>
 </ul>
 </div><div class="column" style="width:42%;">
 <div class="highlight-box-gray">
-<p><strong>수업 정보</strong></p>
-<p>2027.01.05 | 김진섭</p>
+<p><strong>사용 데이터 · 준비물</strong></p>
+<ul>
+<li><code>data/example_g1e.csv</code>: 공단 건강검진 예시 데이터 (1,644행 × 32열)</li>
+<li>같은 데이터의 <code>.xlsx</code>, <code>.sas7bdat</code>, <code>.sav</code> 파일</li>
+<li>패키지: <code>readxl</code>, <code>haven</code>, <code>reshape2</code></li>
+<li>코드: <code>code/2027-01-05-r-basic-style.R</code></li>
+</ul>
 </div>
 </div></div>
 </section>
-<section id="실습-자리" class="slide level2">
-<h2>실습 자리</h2>
-<div class="large">
+<section>
+<section id="r-기초-문법" class="title-slide slide level1 center">
+<h1>R 기초 문법</h1>
+
+</section>
+<section id="벡터-vector" class="slide level2">
+<h2>벡터 (Vector)</h2>
+<div class="highlight-box">
+<p>R의 기본 단위는 <strong>벡터</strong>입니다. <code>c()</code>로 만들고, 덧셈·곱셈은 원소끼리 계산됩니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>)   <span class="do">## 벡터</span></span>
+<span id="cb1-2"><a href=""></a>y <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">7</span>, <span class="dv">8</span>, <span class="dv">9</span>, <span class="dv">10</span>, <span class="dv">11</span>, <span class="dv">12</span>)</span>
+<span id="cb1-3"><a href=""></a>x <span class="sc">+</span> y</span>
+<span id="cb1-4"><a href=""></a><span class="co">#&gt; [1]  8 10 12 14 16 18</span></span>
+<span id="cb1-5"><a href=""></a>x <span class="sc">*</span> y</span>
+<span id="cb1-6"><a href=""></a><span class="co">#&gt; [1]  7 16 27 40 55 72</span></span>
+<span id="cb1-7"><a href=""></a><span class="fu">sqrt</span>(x)                    <span class="do">## 제곱근</span></span>
+<span id="cb1-8"><a href=""></a><span class="co">#&gt; [1] 1.000000 1.414214 1.732051 2.000000 2.236068</span></span>
+<span id="cb1-9"><a href=""></a><span class="co">#&gt; [6] 2.449490</span></span>
+<span id="cb1-10"><a href=""></a><span class="fu">sum</span>(x)</span>
+<span id="cb1-11"><a href=""></a><span class="co">#&gt; [1] 21</span></span>
+<span id="cb1-12"><a href=""></a><span class="fu">diff</span>(x)                    <span class="do">## 차이</span></span>
+<span id="cb1-13"><a href=""></a><span class="co">#&gt; [1] 1 1 1 1 1</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a><span class="fu">mean</span>(x)                    <span class="do">## 평균</span></span>
+<span id="cb2-2"><a href=""></a><span class="co">#&gt; [1] 3.5</span></span>
+<span id="cb2-3"><a href=""></a><span class="fu">var</span>(x)                     <span class="do">## 분산</span></span>
+<span id="cb2-4"><a href=""></a><span class="co">#&gt; [1] 3.5</span></span>
+<span id="cb2-5"><a href=""></a><span class="fu">sd</span>(x)                      <span class="do">## 표준편차</span></span>
+<span id="cb2-6"><a href=""></a><span class="co">#&gt; [1] 1.870829</span></span>
+<span id="cb2-7"><a href=""></a><span class="fu">median</span>(x)                  <span class="do">## 중앙값</span></span>
+<span id="cb2-8"><a href=""></a><span class="co">#&gt; [1] 3.5</span></span>
+<span id="cb2-9"><a href=""></a><span class="fu">IQR</span>(x)                     <span class="do">## 사분위범위</span></span>
+<span id="cb2-10"><a href=""></a><span class="co">#&gt; [1] 2.5</span></span>
+<span id="cb2-11"><a href=""></a><span class="fu">max</span>(x)                     <span class="do">## 최대값</span></span>
+<span id="cb2-12"><a href=""></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb2-13"><a href=""></a><span class="fu">which.max</span>(x)               <span class="do">## 최대값의 위치</span></span>
+<span id="cb2-14"><a href=""></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb2-15"><a href=""></a><span class="fu">max</span>(x, y)                  <span class="do">## x, y 중 최대값</span></span>
+<span id="cb2-16"><a href=""></a><span class="co">#&gt; [1] 12</span></span>
+<span id="cb2-17"><a href=""></a><span class="fu">length</span>(x)                  <span class="do">## 길이</span></span>
+<span id="cb2-18"><a href=""></a><span class="co">#&gt; [1] 6</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="벡터-선택-slice" class="slide level2">
+<h2>벡터 선택 (Slice)</h2>
+<div class="highlight-box">
+<p>위치(번호)나 <strong>조건(TRUE/FALSE)</strong> 으로 원하는 원소만 고릅니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a>x[<span class="dv">2</span>]                 <span class="do">## 2번째</span></span>
+<span id="cb3-2"><a href=""></a><span class="co">#&gt; [1] 2</span></span>
+<span id="cb3-3"><a href=""></a>x[<span class="sc">-</span><span class="dv">2</span>]                <span class="do">## 2번째만 빼고</span></span>
+<span id="cb3-4"><a href=""></a><span class="co">#&gt; [1] 1 3 4 5 6</span></span>
+<span id="cb3-5"><a href=""></a>x[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]               <span class="do">## 1–3번째</span></span>
+<span id="cb3-6"><a href=""></a><span class="co">#&gt; [1] 1 2 3</span></span>
+<span id="cb3-7"><a href=""></a>x[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>)]        <span class="do">## 동일</span></span>
+<span id="cb3-8"><a href=""></a><span class="co">#&gt; [1] 1 2 3</span></span>
+<span id="cb3-9"><a href=""></a>x[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>)]  <span class="do">## 1, 3, 4, 5, 6번째</span></span>
+<span id="cb3-10"><a href=""></a><span class="co">#&gt; [1] 1 3 4 5 6</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a>x <span class="sc">&gt;=</span> <span class="dv">4</span>               <span class="do">## 4 이상인지 TRUE/FALSE</span></span>
+<span id="cb4-2"><a href=""></a><span class="co">#&gt; [1] FALSE FALSE FALSE  TRUE  TRUE  TRUE</span></span>
+<span id="cb4-3"><a href=""></a><span class="fu">sum</span>(x <span class="sc">&gt;=</span> <span class="dv">4</span>)          <span class="do">## TRUE는 1, FALSE는 0</span></span>
+<span id="cb4-4"><a href=""></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb4-5"><a href=""></a>x[x <span class="sc">&gt;=</span> <span class="dv">4</span>]            <span class="do">## 4 이상인 것만</span></span>
+<span id="cb4-6"><a href=""></a><span class="co">#&gt; [1] 4 5 6</span></span>
+<span id="cb4-7"><a href=""></a><span class="fu">sum</span>(x[x <span class="sc">&gt;=</span> <span class="dv">4</span>])       <span class="do">## 4 이상인 것만 더하기</span></span>
+<span id="cb4-8"><a href=""></a><span class="co">#&gt; [1] 15</span></span>
+<span id="cb4-9"><a href=""></a>x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>)    <span class="do">## 1, 3, 5 중 하나인지</span></span>
+<span id="cb4-10"><a href=""></a><span class="co">#&gt; [1]  TRUE FALSE  TRUE FALSE  TRUE FALSE</span></span>
+<span id="cb4-11"><a href=""></a>x[x <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>)]</span>
+<span id="cb4-12"><a href=""></a><span class="co">#&gt; [1] 1 3 5</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="벡터-만들기-seq-rep" class="slide level2">
+<h2>벡터 만들기: <code>seq</code>, <code>rep</code></h2>
+<div class="highlight-box">
+<p>규칙이 있는 벡터는 <code>seq()</code>(수열)와 <code>rep()</code>(반복)로 만듭니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a>v1 <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">5</span>, <span class="dv">5</span>, <span class="at">by =</span> .<span class="dv">2</span>); v1          <span class="do">## 수열</span></span>
+<span id="cb5-2"><a href=""></a><span class="co">#&gt;  [1] -5.0 -4.8 -4.6 -4.4 -4.2 -4.0 -3.8 -3.6 -3.4 -3.2</span></span>
+<span id="cb5-3"><a href=""></a><span class="co">#&gt; [11] -3.0 -2.8 -2.6 -2.4 -2.2 -2.0 -1.8 -1.6 -1.4 -1.2</span></span>
+<span id="cb5-4"><a href=""></a><span class="co">#&gt; [21] -1.0 -0.8 -0.6 -0.4 -0.2  0.0  0.2  0.4  0.6  0.8</span></span>
+<span id="cb5-5"><a href=""></a><span class="co">#&gt; [31]  1.0  1.2  1.4  1.6  1.8  2.0  2.2  2.4  2.6  2.8</span></span>
+<span id="cb5-6"><a href=""></a><span class="co">#&gt; [41]  3.0  3.2  3.4  3.6  3.8  4.0  4.2  4.4  4.6  4.8</span></span>
+<span id="cb5-7"><a href=""></a><span class="co">#&gt; [51]  5.0</span></span>
+<span id="cb5-8"><a href=""></a>v2 <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="dv">1</span>, <span class="dv">3</span>); v2                    <span class="do">## 반복</span></span>
+<span id="cb5-9"><a href=""></a><span class="co">#&gt; [1] 1 1 1</span></span>
+<span id="cb5-10"><a href=""></a>v3 <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="dv">2</span>); v3           <span class="do">## 벡터 반복</span></span>
+<span id="cb5-11"><a href=""></a><span class="co">#&gt; [1] 1 2 3 1 2 3</span></span>
+<span id="cb5-12"><a href=""></a>v4 <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>), <span class="at">each =</span> <span class="dv">2</span>); v4    <span class="do">## 원소별 반복: each</span></span>
+<span id="cb5-13"><a href=""></a><span class="co">#&gt; [1] 1 1 2 2 3 3</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="반복문-for-와-조건문-if" class="slide level2">
+<h2>반복문 <code>for</code> 와 조건문 <code>if</code></h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>for: 같은 작업 반복</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>){</span>
+<span id="cb6-2"><a href=""></a>  <span class="fu">print</span>(i)</span>
+<span id="cb6-3"><a href=""></a>}</span>
+<span id="cb6-4"><a href=""></a><span class="co">#&gt; [1] 1</span></span>
+<span id="cb6-5"><a href=""></a><span class="co">#&gt; [1] 2</span></span>
+<span id="cb6-6"><a href=""></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb6-7"><a href=""></a></span>
+<span id="cb6-8"><a href=""></a>i <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb6-9"><a href=""></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>)){</span>
+<span id="cb6-10"><a href=""></a>  i <span class="ot">&lt;-</span> i <span class="sc">+</span> j</span>
+<span id="cb6-11"><a href=""></a>}</span>
+<span id="cb6-12"><a href=""></a>i</span>
+<span id="cb6-13"><a href=""></a><span class="co">#&gt; [1] 18</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>if / else</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a>x <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb7-2"><a href=""></a><span class="cf">if</span> (x <span class="sc">&gt;=</span> <span class="dv">3</span>){</span>
+<span id="cb7-3"><a href=""></a>  x <span class="ot">&lt;-</span> x <span class="sc">+</span> <span class="dv">3</span></span>
+<span id="cb7-4"><a href=""></a>}</span>
+<span id="cb7-5"><a href=""></a>x</span>
+<span id="cb7-6"><a href=""></a><span class="co">#&gt; [1] 8</span></span>
+<span id="cb7-7"><a href=""></a></span>
+<span id="cb7-8"><a href=""></a>x <span class="ot">&lt;-</span> <span class="dv">5</span></span>
+<span id="cb7-9"><a href=""></a><span class="cf">if</span> (x <span class="sc">&gt;=</span> <span class="dv">10</span>){</span>
+<span id="cb7-10"><a href=""></a>  <span class="fu">print</span>(<span class="st">"High"</span>)</span>
+<span id="cb7-11"><a href=""></a>} <span class="cf">else</span> <span class="cf">if</span> (x <span class="sc">&gt;=</span> <span class="dv">5</span>){</span>
+<span id="cb7-12"><a href=""></a>  <span class="fu">print</span>(<span class="st">"Medium"</span>)</span>
+<span id="cb7-13"><a href=""></a>} <span class="cf">else</span> {</span>
+<span id="cb7-14"><a href=""></a>  <span class="fu">print</span>(<span class="st">"Low"</span>)</span>
+<span id="cb7-15"><a href=""></a>}</span>
+<span id="cb7-16"><a href=""></a><span class="co">#&gt; [1] "Medium"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+<div class="highlight-box-gray">
+<p><code>else</code>는 앞 <code>if</code>의 닫는 중괄호 <code>}</code>와 <strong>같은 줄</strong>에 써야 합니다.</p>
+</div>
+</section>
+<section id="ifelse-벡터용-조건문" class="slide level2">
+<h2><code>ifelse</code>: 벡터용 조건문</h2>
+<div class="highlight-box">
+<p><code>ifelse(조건, 참일 때, 거짓일 때)</code> — 엑셀의 <code>IF</code> 함수와 같은 역할로, 벡터 전체에 한 번에 적용됩니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a>x <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb8-2"><a href=""></a>y <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(x <span class="sc">&gt;=</span> <span class="dv">4</span>, <span class="st">"Yes"</span>, <span class="st">"No"</span>)</span>
+<span id="cb8-3"><a href=""></a>y</span>
+<span id="cb8-4"><a href=""></a><span class="co">#&gt; [1] "No"  "No"  "No"  "Yes" "Yes" "Yes"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="spacer-md">
+
+</div>
+<div class="highlight-box-gray">
+<p><code>if</code>는 값 하나만 판단하고, <code>ifelse</code>는 벡터의 원소마다 판단합니다. 데이터 변수(열)를 다룰 때는 주로 <code>ifelse</code>를 씁니다.</p>
+</div>
+</section>
+<section id="함수-만들기" class="slide level2">
+<h2>함수 만들기</h2>
+<div class="highlight-box">
+<p>결측치(<code>NA</code>)가 있으면 <code>mean()</code>은 <code>NA</code>를 돌려줍니다. 자주 쓰는 옵션은 함수로 만들어 두면 편합니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a>x <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, <span class="dv">12</span>, <span class="dv">13</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="dv">15</span>, <span class="dv">17</span>)</span>
+<span id="cb9-2"><a href=""></a><span class="fu">mean</span>(x)</span>
+<span id="cb9-3"><a href=""></a><span class="co">#&gt; [1] NA</span></span>
+<span id="cb9-4"><a href=""></a></span>
+<span id="cb9-5"><a href=""></a>mean0 <span class="ot">&lt;-</span> <span class="cf">function</span>(x){</span>
+<span id="cb9-6"><a href=""></a>  <span class="fu">mean</span>(x, <span class="at">na.rm =</span> T)</span>
+<span id="cb9-7"><a href=""></a>}</span>
+<span id="cb9-8"><a href=""></a><span class="do">## 한 줄로 써도 같음</span></span>
+<span id="cb9-9"><a href=""></a>mean0 <span class="ot">&lt;-</span> <span class="cf">function</span>(x){<span class="fu">mean</span>(x, <span class="at">na.rm =</span> T)}</span>
+<span id="cb9-10"><a href=""></a><span class="fu">mean0</span>(x)</span>
+<span id="cb9-11"><a href=""></a><span class="co">#&gt; [1] 8</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href=""></a>twomean <span class="ot">&lt;-</span> <span class="cf">function</span>(x1, x2){</span>
+<span id="cb10-2"><a href=""></a>  a <span class="ot">&lt;-</span> (x1 <span class="sc">+</span> x2)<span class="sc">/</span><span class="dv">2</span></span>
+<span id="cb10-3"><a href=""></a>  a</span>
+<span id="cb10-4"><a href=""></a>}</span>
+<span id="cb10-5"><a href=""></a><span class="fu">twomean</span>(<span class="dv">4</span>, <span class="dv">6</span>)</span>
+<span id="cb10-6"><a href=""></a><span class="co">#&gt; [1] 5</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p><code>na.rm</code>의 기본값은 <code>FALSE</code>이므로 <code>mean0</code>에서 <code>TRUE</code>로 바꿨습니다.</p>
+</div>
+</div></div>
+</section>
+<section id="apply-for문-대신-쓰기-1" class="slide level2">
+<h2>Apply: for문 대신 쓰기 (1)</h2>
+<div class="highlight-box">
+<p>행렬의 행별 평균을 for문으로 구하면 빈 벡터에 결과를 하나씩 붙여야 합니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a><span class="do">## 4행 5열, byrow = T: 행부터 채움</span></span>
+<span id="cb11-2"><a href=""></a>mat <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">20</span>, <span class="at">nrow =</span> <span class="dv">4</span>, <span class="at">byrow =</span> T)</span>
+<span id="cb11-3"><a href=""></a>mat</span>
+<span id="cb11-4"><a href=""></a><span class="co">#&gt;      [,1] [,2] [,3] [,4] [,5]</span></span>
+<span id="cb11-5"><a href=""></a><span class="co">#&gt; [1,]    1    2    3    4    5</span></span>
+<span id="cb11-6"><a href=""></a><span class="co">#&gt; [2,]    6    7    8    9   10</span></span>
+<span id="cb11-7"><a href=""></a><span class="co">#&gt; [3,]   11   12   13   14   15</span></span>
+<span id="cb11-8"><a href=""></a><span class="co">#&gt; [4,]   16   17   18   19   20</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href=""></a>out <span class="ot">&lt;-</span> <span class="cn">NULL</span>        <span class="do">## 빈 벡터</span></span>
+<span id="cb12-2"><a href=""></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(mat)){</span>
+<span id="cb12-3"><a href=""></a>  out <span class="ot">&lt;-</span> <span class="fu">c</span>(out, <span class="fu">mean</span>(mat[i, ]))</span>
+<span id="cb12-4"><a href=""></a>}</span>
+<span id="cb12-5"><a href=""></a>out</span>
+<span id="cb12-6"><a href=""></a><span class="co">#&gt; [1]  3  8 13 18</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="apply-for문-대신-쓰기-2" class="slide level2">
+<h2>Apply: for문 대신 쓰기 (2)</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>sapply / lapply</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a><span class="do">## 벡터로 반환</span></span>
+<span id="cb13-2"><a href=""></a><span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(mat), <span class="cf">function</span>(x){<span class="fu">mean</span>(mat[x, ])})</span>
+<span id="cb13-3"><a href=""></a><span class="co">#&gt; [1]  3  8 13 18</span></span>
+<span id="cb13-4"><a href=""></a><span class="do">## 리스트로 반환</span></span>
+<span id="cb13-5"><a href=""></a><span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(mat), <span class="cf">function</span>(x){<span class="fu">mean</span>(mat[x, ])})</span>
+<span id="cb13-6"><a href=""></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb13-7"><a href=""></a><span class="co">#&gt; [1] 3</span></span>
+<span id="cb13-8"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb13-9"><a href=""></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb13-10"><a href=""></a><span class="co">#&gt; [1] 8</span></span>
+<span id="cb13-11"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb13-12"><a href=""></a><span class="co">#&gt; [[3]]</span></span>
+<span id="cb13-13"><a href=""></a><span class="co">#&gt; [1] 13</span></span>
+<span id="cb13-14"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb13-15"><a href=""></a><span class="co">#&gt; [[4]]</span></span>
+<span id="cb13-16"><a href=""></a><span class="co">#&gt; [1] 18</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>apply / rowMeans</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href=""></a><span class="do">## sapply와 동일</span></span>
+<span id="cb14-2"><a href=""></a><span class="fu">unlist</span>(<span class="fu">lapply</span>(<span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(mat),</span>
+<span id="cb14-3"><a href=""></a>              <span class="cf">function</span>(x){<span class="fu">mean</span>(mat[x, ])}))</span>
+<span id="cb14-4"><a href=""></a><span class="co">#&gt; [1]  3  8 13 18</span></span>
+<span id="cb14-5"><a href=""></a><span class="fu">apply</span>(mat, <span class="dv">1</span>, mean)      <span class="do">## 1: 행</span></span>
+<span id="cb14-6"><a href=""></a><span class="co">#&gt; [1]  3  8 13 18</span></span>
+<span id="cb14-7"><a href=""></a><span class="fu">rowMeans</span>(mat)            <span class="do">## 동일</span></span>
+<span id="cb14-8"><a href=""></a><span class="co">#&gt; [1]  3  8 13 18</span></span>
+<span id="cb14-9"><a href=""></a><span class="fu">rowSums</span>(mat)             <span class="do">## 행별 합</span></span>
+<span id="cb14-10"><a href=""></a><span class="co">#&gt; [1] 15 40 65 90</span></span>
+<span id="cb14-11"><a href=""></a><span class="fu">apply</span>(mat, <span class="dv">2</span>, mean)      <span class="do">## 2: 열</span></span>
+<span id="cb14-12"><a href=""></a><span class="co">#&gt; [1]  8.5  9.5 10.5 11.5 12.5</span></span>
+<span id="cb14-13"><a href=""></a><span class="fu">colMeans</span>(mat)            <span class="do">## 열별 평균</span></span>
+<span id="cb14-14"><a href=""></a><span class="co">#&gt; [1]  8.5  9.5 10.5 11.5 12.5</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="연습문제-1" class="slide level2">
+<h2>연습문제 1</h2>
+<div class="accent-box">
+<p><code>sapply</code> 또는 <code>lapply</code>를 이용해 <code>x &lt;- 1:6</code>, <code>y &lt;- 7:12</code> 두 벡터의 최대값을 각각 구하십시오.</p>
+</div>
+<div class="spacer-sm">
+
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a>x <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">6</span></span>
+<span id="cb15-2"><a href=""></a>y <span class="ot">&lt;-</span> <span class="dv">7</span><span class="sc">:</span><span class="dv">12</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>정답</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a><span class="fu">lapply</span>(<span class="fu">list</span>(x, y), max)   <span class="do">## 리스트</span></span>
+<span id="cb16-2"><a href=""></a><span class="co">#&gt; [[1]]</span></span>
+<span id="cb16-3"><a href=""></a><span class="co">#&gt; [1] 6</span></span>
+<span id="cb16-4"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb16-5"><a href=""></a><span class="co">#&gt; [[2]]</span></span>
+<span id="cb16-6"><a href=""></a><span class="co">#&gt; [1] 12</span></span>
+<span id="cb16-7"><a href=""></a><span class="fu">sapply</span>(<span class="fu">list</span>(x, y), max)   <span class="do">## 벡터</span></span>
+<span id="cb16-8"><a href=""></a><span class="co">#&gt; [1]  6 12</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-gray">
+<p>여러 벡터를 <code>list()</code>로 묶으면 같은 함수를 한 번에 적용할 수 있습니다. 병렬 계산이 필요하면 <code>parallel::mclapply()</code>도 같은 방식으로 씁니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="데이터-불러오기" class="title-slide slide level1 center">
+<h1>데이터 불러오기</h1>
+
+</section>
+<section id="작업-디렉토리와-csv-읽기" class="slide level2">
+<h2>작업 디렉토리와 CSV 읽기</h2>
+<div class="highlight-box">
+<p>데이터는 <strong>CSV</strong>로 받는 게 좋습니다. Excel·SAS·SPSS 파일은 한글 이름이나 값에서 인코딩 문제가 생길 수 있습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a><span class="fu">getwd</span>()                                  <span class="do">## 현재 디렉토리</span></span>
+<span id="cb17-2"><a href=""></a><span class="fu">setwd</span>(<span class="st">"data"</span>)                            <span class="do">## 디렉토리 설정</span></span>
+<span id="cb17-3"><a href=""></a><span class="fu">setwd</span>(<span class="st">"C:/Users/USER/Documents/dongguk-regulatory-science-2027/data"</span>)  <span class="do">## 절대경로도 가능</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href=""></a>ex <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"example_g1e.csv"</span>)</span>
+<span id="cb18-2"><a href=""></a><span class="do">## 웹 주소에서 바로 읽기</span></span>
+<span id="cb18-3"><a href=""></a>ex <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"https://raw.githubusercontent.com/jinseob2kim/lecture-snuhlab/master/data/example_g1e.csv"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p>이 슬라이드에서는 저장소 최상위 폴더 기준 경로 <code>data/example_g1e.csv</code>로 읽습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>ex <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/example_g1e.csv"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="excel-sas-spss-읽기-저장하기" class="slide level2">
+<h2>Excel · SAS · SPSS 읽기, 저장하기</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href=""></a><span class="co">#install.packages(c("readxl", "haven"))</span></span>
+<span id="cb20-2"><a href=""></a><span class="fu">library</span>(readxl)                     <span class="do">## xlsx</span></span>
+<span id="cb20-3"><a href=""></a>ex.excel <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">"example_g1e.xlsx"</span>, <span class="at">sheet =</span> <span class="dv">1</span>)</span>
+<span id="cb20-4"><a href=""></a></span>
+<span id="cb20-5"><a href=""></a><span class="fu">library</span>(haven)                      <span class="do">## SAS/SPSS/STATA</span></span>
+<span id="cb20-6"><a href=""></a>ex.sas <span class="ot">&lt;-</span> <span class="fu">read_sas</span>(<span class="st">"example_g1e.sas7bdat"</span>)   <span class="do">## SAS</span></span>
+<span id="cb20-7"><a href=""></a>ex.spss <span class="ot">&lt;-</span> <span class="fu">read_sav</span>(<span class="st">"example_g1e.sav"</span>)       <span class="do">## SPSS</span></span>
+<span id="cb20-8"><a href=""></a></span>
+<span id="cb20-9"><a href=""></a><span class="fu">write.csv</span>(ex, <span class="st">"example_g1e_ex.csv"</span>, <span class="at">row.names =</span> F)</span>
+<span id="cb20-10"><a href=""></a><span class="co">#write_sas(ex.sas, "example_g1e_ex.sas7bdat")</span></span>
+<span id="cb20-11"><a href=""></a><span class="co">#write_sav(ex.spss, "example_g1e_ex.sav")</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box-blue">
+<p><strong>readxl</strong></p>
+<p><code>read_excel()</code> — 시트 번호나 이름을 <code>sheet</code>로 지정합니다.</p>
+</div>
+<div class="highlight-box-teal">
+<p><strong>haven</strong></p>
+<p><code>read_sas()</code>, <code>read_sav()</code>, <code>read_dta()</code> — SAS, SPSS, STATA 파일을 읽고, <code>write_*()</code>로 저장합니다.</p>
+</div>
+<div class="highlight-box-gray">
+<p><code>write.csv()</code>에서 <code>row.names = F</code>를 빼면 행 번호 열이 추가로 저장됩니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="데이터-살펴보기" class="title-slide slide level1 center">
+<h1>데이터 살펴보기</h1>
+
+</section>
+<section id="처음-보는-데이터-확인하기-1" class="slide level2">
+<h2>처음 보는 데이터 확인하기 (1)</h2>
+<div class="highlight-box">
+<p><code>head</code>, <code>tail</code>, <code>str</code>, <code>names</code>, <code>dim</code>으로 데이터의 모양을 먼저 확인합니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href=""></a><span class="fu">head</span>(ex)           <span class="do">## 처음 6행</span></span>
+<span id="cb21-2"><a href=""></a><span class="fu">tail</span>(ex)           <span class="do">## 마지막 6행</span></span>
+<span id="cb21-3"><a href=""></a><span class="fu">head</span>(ex, <span class="dv">10</span>)       <span class="do">## 처음 10행</span></span>
+<span id="cb21-4"><a href=""></a><span class="fu">str</span>(ex)            <span class="do">## 변수별 형식</span></span>
+<span id="cb21-5"><a href=""></a><span class="fu">summary</span>(ex)        <span class="do">## 요약통계</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p><code>class(ex.spss)</code>처럼 haven으로 읽은 데이터는 <code>data.frame</code>을 확장한 <code>tbl_df</code> 형식입니다.</p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href=""></a><span class="fu">names</span>(ex)[<span class="dv">1</span><span class="sc">:</span><span class="dv">6</span>]     <span class="do">## 변수 이름</span></span>
+<span id="cb22-2"><a href=""></a><span class="co">#&gt; [1] "EXMD_BZ_YYYY"  "RN_INDI"       "HME_YYYYMM"   </span></span>
+<span id="cb22-3"><a href=""></a><span class="co">#&gt; [4] "Q_PHX_DX_STK"  "Q_PHX_DX_HTDZ" "Q_PHX_DX_HTN"</span></span>
+<span id="cb22-4"><a href=""></a><span class="fu">dim</span>(ex)            <span class="do">## 행, 열</span></span>
+<span id="cb22-5"><a href=""></a><span class="co">#&gt; [1] 1644   32</span></span>
+<span id="cb22-6"><a href=""></a><span class="fu">nrow</span>(ex); <span class="fu">ncol</span>(ex)</span>
+<span id="cb22-7"><a href=""></a><span class="co">#&gt; [1] 1644</span></span>
+<span id="cb22-8"><a href=""></a><span class="co">#&gt; [1] 32</span></span>
+<span id="cb22-9"><a href=""></a><span class="fu">class</span>(ex)</span>
+<span id="cb22-10"><a href=""></a><span class="co">#&gt; [1] "data.frame"</span></span>
+<span id="cb22-11"><a href=""></a><span class="fu">class</span>(ex.spss)</span>
+<span id="cb22-12"><a href=""></a><span class="co">#&gt; [1] "tbl_df"     "tbl"        "data.frame"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="처음-보는-데이터-확인하기-2" class="slide level2">
+<h2>처음 보는 데이터 확인하기 (2)</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href=""></a><span class="fu">head</span>(ex[, <span class="dv">1</span><span class="sc">:</span><span class="dv">8</span>])</span>
+<span id="cb23-2"><a href=""></a><span class="co">#&gt;   EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD</span></span>
+<span id="cb23-3"><a href=""></a><span class="co">#&gt; 1         2009  562083     200909            0             0            1           0            0</span></span>
+<span id="cb23-4"><a href=""></a><span class="co">#&gt; 2         2009  334536     200911            0             0            0           0            0</span></span>
+<span id="cb23-5"><a href=""></a><span class="co">#&gt; 3         2009  911867     200903            0             0            0           0            0</span></span>
+<span id="cb23-6"><a href=""></a><span class="co">#&gt; 4         2009  183321     200908           NA            NA           NA          NA           NA</span></span>
+<span id="cb23-7"><a href=""></a><span class="co">#&gt; 5         2009  942671     200909           NA            NA           NA          NA           NA</span></span>
+<span id="cb23-8"><a href=""></a><span class="co">#&gt; 6         2009  979358     200912           NA            NA           NA          NA           NA</span></span>
+<span id="cb23-9"><a href=""></a><span class="fu">str</span>(ex[, <span class="dv">13</span><span class="sc">:</span><span class="dv">20</span>])</span>
+<span id="cb23-10"><a href=""></a><span class="co">#&gt; 'data.frame':    1644 obs. of  8 variables:</span></span>
+<span id="cb23-11"><a href=""></a><span class="co">#&gt;  $ HGHT  : int  144 162 163 152 159 157 160 159 156 146 ...</span></span>
+<span id="cb23-12"><a href=""></a><span class="co">#&gt;  $ WGHT  : int  61 51 65 51 50 55 56 54 53 48 ...</span></span>
+<span id="cb23-13"><a href=""></a><span class="co">#&gt;  $ WSTC  : int  90 63 82 70 73 73 67 66 67 78 ...</span></span>
+<span id="cb23-14"><a href=""></a><span class="co">#&gt;  $ BMI   : num  29.4 19.4 24.5 22.1 19.8 22.3 21.9 21.4 21.8 22.5 ...</span></span>
+<span id="cb23-15"><a href=""></a><span class="co">#&gt;  $ VA_LT : num  0.7 0.8 0.7 0.8 0.7 1.5 1.5 1.2 1.2 1.5 ...</span></span>
+<span id="cb23-16"><a href=""></a><span class="co">#&gt;  $ VA_RT : num  0.8 1 0.6 0.9 0.8 1.5 1.5 1.5 1 1.5 ...</span></span>
+<span id="cb23-17"><a href=""></a><span class="co">#&gt;  $ BP_SYS: int  120 120 130 101 132 110 119 111 138 138 ...</span></span>
+<span id="cb23-18"><a href=""></a><span class="co">#&gt;  $ BP_DIA: int  80 80 80 62 78 70 78 60 72 84 ...</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="변수-하나-고르기" class="slide level2">
+<h2>변수 하나 고르기</h2>
+<div class="highlight-box">
+<p><code>$</code> (data.frame), <code>[, "이름"]</code> (matrix), <code>[["이름"]]</code> (list) 세 가지 방법이 모두 같은 결과를 냅니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href=""></a>ex<span class="sc">$</span>EXMD_BZ_YYYY            <span class="do">## data.frame style</span></span>
+<span id="cb24-2"><a href=""></a>ex[, <span class="st">"EXMD_BZ_YYYY"</span>]       <span class="do">## matrix style</span></span>
+<span id="cb24-3"><a href=""></a>ex[[<span class="st">"EXMD_BZ_YYYY"</span>]]       <span class="do">## list style</span></span>
+<span id="cb24-4"><a href=""></a>ex[, <span class="dv">1</span>]                    <span class="do">## matrix style, 순서</span></span>
+<span id="cb24-5"><a href=""></a>ex[[<span class="dv">1</span>]]                    <span class="do">## list style, 순서</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>ex<span class="sc">$</span>EXMD_BZ_YYYY[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>]      <span class="do">## 앞 50개</span></span>
+<span id="cb25-2"><a href=""></a>ex[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>, <span class="dv">1</span>]</span>
+<span id="cb25-3"><a href=""></a>ex[[<span class="dv">1</span>]][<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href=""></a><span class="fu">unique</span>(ex<span class="sc">$</span>EXMD_BZ_YYYY)          <span class="do">## 고유값</span></span>
+<span id="cb26-2"><a href=""></a><span class="co">#&gt; [1] 2009 2010 2011 2012 2013 2014 2015</span></span>
+<span id="cb26-3"><a href=""></a><span class="fu">length</span>(<span class="fu">unique</span>(ex<span class="sc">$</span>EXMD_BZ_YYYY))  <span class="do">## 고유값 개수</span></span>
+<span id="cb26-4"><a href=""></a><span class="co">#&gt; [1] 7</span></span>
+<span id="cb26-5"><a href=""></a><span class="fu">table</span>(ex<span class="sc">$</span>EXMD_BZ_YYYY)           <span class="do">## 빈도표</span></span>
+<span id="cb26-6"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb26-7"><a href=""></a><span class="co">#&gt; 2009 2010 2011 2012 2013 2014 2015 </span></span>
+<span id="cb26-8"><a href=""></a><span class="co">#&gt;  214  236  223  234  243  254  240</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="여러-변수-고르기" class="slide level2">
+<h2>여러 변수 고르기</h2>
+<div class="highlight-box">
+<p>여러 변수는 <strong>matrix style</strong>로 고릅니다. 이름 벡터나 열 번호 벡터를 넣습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href=""></a>ex[, <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"BMI"</span>)]     <span class="do">## 이름으로</span></span>
+<span id="cb27-2"><a href=""></a>ex[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">16</span>)]                             <span class="do">## 번호로</span></span>
+<span id="cb27-3"><a href=""></a>ex[, <span class="fu">names</span>(ex)[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">16</span>)]]                  <span class="do">## 동일</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href=""></a><span class="fu">head</span>(ex[, <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"BMI"</span>)])</span>
+<span id="cb28-2"><a href=""></a><span class="co">#&gt;   EXMD_BZ_YYYY RN_INDI  BMI</span></span>
+<span id="cb28-3"><a href=""></a><span class="co">#&gt; 1         2009  562083 29.4</span></span>
+<span id="cb28-4"><a href=""></a><span class="co">#&gt; 2         2009  334536 19.4</span></span>
+<span id="cb28-5"><a href=""></a><span class="co">#&gt; 3         2009  911867 24.5</span></span>
+<span id="cb28-6"><a href=""></a><span class="co">#&gt; 4         2009  183321 22.1</span></span>
+<span id="cb28-7"><a href=""></a><span class="co">#&gt; 5         2009  942671 19.8</span></span>
+<span id="cb28-8"><a href=""></a><span class="co">#&gt; 6         2009  979358 22.3</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="조건으로-새-변수-만들기-1" class="slide level2">
+<h2>조건으로 새 변수 만들기 (1)</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href=""></a><span class="fu">mean</span>(ex<span class="sc">$</span>BMI)</span>
+<span id="cb29-2"><a href=""></a><span class="co">#&gt; [1] 23.92257</span></span>
+<span id="cb29-3"><a href=""></a>BMI_cat <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)        <span class="do">## TRUE/FALSE</span></span>
+<span id="cb29-4"><a href=""></a><span class="fu">table</span>(BMI_cat)</span>
+<span id="cb29-5"><a href=""></a><span class="co">#&gt; BMI_cat</span></span>
+<span id="cb29-6"><a href=""></a><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb29-7"><a href=""></a><span class="co">#&gt;  1077   567</span></span>
+<span id="cb29-8"><a href=""></a>rows <span class="ot">&lt;-</span> <span class="fu">which</span>(ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)      <span class="do">## 행 번호</span></span>
+<span id="cb29-9"><a href=""></a><span class="fu">head</span>(rows)</span>
+<span id="cb29-10"><a href=""></a><span class="co">#&gt; [1]  1 14 18 21 23 24</span></span>
+<span id="cb29-11"><a href=""></a>values <span class="ot">&lt;-</span> ex<span class="sc">$</span>BMI[ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>]   <span class="do">## 값</span></span>
+<span id="cb29-12"><a href=""></a><span class="fu">head</span>(values)</span>
+<span id="cb29-13"><a href=""></a><span class="co">#&gt; [1] 29.4 27.5 27.7 28.0 30.7 25.6</span></span>
+<span id="cb29-14"><a href=""></a><span class="fu">length</span>(values)</span>
+<span id="cb29-15"><a href=""></a><span class="co">#&gt; [1] 567</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href=""></a><span class="do">## 그리고(and)</span></span>
+<span id="cb30-2"><a href=""></a>BMI_HGHT_and <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span> <span class="sc">&amp;</span> ex<span class="sc">$</span>HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>)</span>
+<span id="cb30-3"><a href=""></a><span class="do">## 또는(or)</span></span>
+<span id="cb30-4"><a href=""></a>BMI_HGHT_or <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span> <span class="sc">|</span> ex<span class="sc">$</span>HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>)</span>
+<span id="cb30-5"><a href=""></a><span class="fu">table</span>(BMI_HGHT_and)</span>
+<span id="cb30-6"><a href=""></a><span class="co">#&gt; BMI_HGHT_and</span></span>
+<span id="cb30-7"><a href=""></a><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb30-8"><a href=""></a><span class="co">#&gt;  1523   121</span></span>
+<span id="cb30-9"><a href=""></a><span class="fu">table</span>(BMI_HGHT_or)</span>
+<span id="cb30-10"><a href=""></a><span class="co">#&gt; BMI_HGHT_or</span></span>
+<span id="cb30-11"><a href=""></a><span class="co">#&gt; FALSE  TRUE </span></span>
+<span id="cb30-12"><a href=""></a><span class="co">#&gt;   956   688</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p><code>&amp;</code>는 두 조건 모두, <code>|</code>는 둘 중 하나만 만족해도 <code>TRUE</code>입니다.</p>
+</div>
+</div></div>
+</section>
+<section id="조건으로-새-변수-만들기-2" class="slide level2">
+<h2>조건으로 새 변수 만들기 (2)</h2>
+<div class="highlight-box">
+<p>데이터에 새 변수를 붙이는 방법도 변수 고르기와 같은 세 가지 스타일입니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href=""></a>ex<span class="sc">$</span>zero <span class="ot">&lt;-</span> <span class="dv">0</span>                                  <span class="do">## 0으로 채운 변수</span></span>
+<span id="cb31-2"><a href=""></a>ex<span class="sc">$</span>BMI_cat <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)                  <span class="do">## TRUE/FALSE</span></span>
+<span id="cb31-3"><a href=""></a>ex<span class="sc">$</span>BMI_cat <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)        <span class="do">## 0, 1</span></span>
+<span id="cb31-4"><a href=""></a>ex<span class="sc">$</span>BMI_cat <span class="ot">&lt;-</span> <span class="fu">as.character</span>(ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)      <span class="do">## "FALSE", "TRUE"</span></span>
+<span id="cb31-5"><a href=""></a>ex<span class="sc">$</span>BMI_cat <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>, <span class="st">"1"</span>, <span class="st">"0"</span>)  <span class="do">## "0", "1"</span></span>
+<span id="cb31-6"><a href=""></a><span class="fu">table</span>(ex<span class="sc">$</span>BMI_cat)</span>
+<span id="cb31-7"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb31-8"><a href=""></a><span class="co">#&gt;    0    1 </span></span>
+<span id="cb31-9"><a href=""></a><span class="co">#&gt; 1077  567</span></span>
+<span id="cb31-10"><a href=""></a>ex[, <span class="st">"BMI_cat"</span>] <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)             <span class="do">## matrix style</span></span>
+<span id="cb31-11"><a href=""></a>ex[[<span class="st">"BMI_cat"</span>]] <span class="ot">&lt;-</span> (ex<span class="sc">$</span>BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)             <span class="do">## list style</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="변수-형식class-지정-범주형연속형-나누기" class="slide level2">
+<h2>변수 형식(class) 지정: 범주형·연속형 나누기</h2>
+<div class="highlight-box">
+<p>데이터를 읽은 직후 <strong>범주형/연속형 변수 목록</strong>부터 정합니다. 아래 세 줄은 모두 같은 결과입니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href=""></a>vars.cat <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="st">"Q_PHX_DX_STK"</span>, <span class="st">"Q_PHX_DX_HTDZ"</span>, <span class="st">"Q_PHX_DX_HTN"</span>, <span class="st">"Q_PHX_DX_DM"</span>,</span>
+<span id="cb32-2"><a href=""></a>              <span class="st">"Q_PHX_DX_DLD"</span>, <span class="st">"Q_PHX_DX_PTB"</span>, <span class="st">"Q_HBV_AG"</span>, <span class="st">"Q_SMK_YN"</span>, <span class="st">"Q_DRK_FRQ_V09N"</span>)</span>
+<span id="cb32-3"><a href=""></a>vars.cat <span class="ot">&lt;-</span> <span class="fu">names</span>(ex)[<span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span><span class="sc">:</span><span class="dv">12</span>)]                          <span class="do">## 동일</span></span>
+<span id="cb32-4"><a href=""></a>vars.cat <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"RN_INDI"</span>, <span class="fu">grep</span>(<span class="st">"Q_"</span>, <span class="fu">names</span>(ex), <span class="at">value =</span> T)) <span class="do">## 동일: "Q_"로 시작하는 변수</span></span>
+<span id="cb32-5"><a href=""></a></span>
+<span id="cb32-6"><a href=""></a>vars.conti <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">names</span>(ex), vars.cat)                 <span class="do">## 범주형 제외</span></span>
+<span id="cb32-7"><a href=""></a>vars.conti <span class="ot">&lt;-</span> <span class="fu">names</span>(ex)[<span class="sc">!</span>(<span class="fu">names</span>(ex) <span class="sc">%in%</span> vars.cat)]        <span class="do">## 동일: !는 not</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="변수-형식class-지정-factor-numeric" class="slide level2">
+<h2>변수 형식(class) 지정: factor / numeric</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href=""></a><span class="cf">for</span> (vn <span class="cf">in</span> vars.cat){        <span class="do">## 범주형: factor</span></span>
+<span id="cb33-2"><a href=""></a>  ex[, vn] <span class="ot">&lt;-</span> <span class="fu">as.factor</span>(ex[, vn])</span>
+<span id="cb33-3"><a href=""></a>}</span>
+<span id="cb33-4"><a href=""></a><span class="cf">for</span> (vn <span class="cf">in</span> vars.conti){      <span class="do">## 연속형: numeric</span></span>
+<span id="cb33-5"><a href=""></a>  ex[, vn] <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(ex[, vn])</span>
+<span id="cb33-6"><a href=""></a>}</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href=""></a><span class="fu">summary</span>(ex)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a><span class="fu">summary</span>(ex[, <span class="fu">c</span>(<span class="st">"Q_PHX_DX_STK"</span>, <span class="st">"Q_SMK_YN"</span>, <span class="st">"HGHT"</span>, <span class="st">"BMI"</span>)])</span>
+<span id="cb35-2"><a href=""></a><span class="co">#&gt;  Q_PHX_DX_STK Q_SMK_YN       HGHT            BMI       </span></span>
+<span id="cb35-3"><a href=""></a><span class="co">#&gt;  0  :1059     1  :995   Min.   :134.0   Min.   :12.30  </span></span>
+<span id="cb35-4"><a href=""></a><span class="co">#&gt;  1  :  12     2  :256   1st Qu.:158.0   1st Qu.:21.50  </span></span>
+<span id="cb35-5"><a href=""></a><span class="co">#&gt;  NAs: 573     3  :391   Median :165.0   Median :23.70  </span></span>
+<span id="cb35-6"><a href=""></a><span class="co">#&gt;               NAs:  2   Mean   :164.5   Mean   :23.92  </span></span>
+<span id="cb35-7"><a href=""></a><span class="co">#&gt;                         3rd Qu.:171.0   3rd Qu.:26.20  </span></span>
+<span id="cb35-8"><a href=""></a><span class="co">#&gt;                         Max.   :188.0   Max.   :37.20</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href=""></a><span class="fu">table</span>(<span class="fu">as.numeric</span>(ex<span class="sc">$</span>Q_PHX_DX_STK))</span>
+<span id="cb36-2"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb36-3"><a href=""></a><span class="co">#&gt;    1    2 </span></span>
+<span id="cb36-4"><a href=""></a><span class="co">#&gt; 1059   12</span></span>
+<span id="cb36-5"><a href=""></a><span class="fu">table</span>(<span class="fu">as.numeric</span>(<span class="fu">as.character</span>(ex<span class="sc">$</span>Q_PHX_DX_STK)))</span>
+<span id="cb36-6"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb36-7"><a href=""></a><span class="co">#&gt;    0    1 </span></span>
+<span id="cb36-8"><a href=""></a><span class="co">#&gt; 1059   12</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-purple">
+<p><strong>주의</strong>: factor를 바로 <code>as.numeric()</code>하면 원래 값이 아니라 <strong>level 순서(1, 2, …)</strong> 가 나옵니다. <code>as.character()</code>를 거쳐서 바꿔야 원래 값(0, 1)이 유지됩니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="데이터-정리" class="title-slide slide level1 center">
+<h1>데이터 정리</h1>
+
+</section>
+<section id="날짜date-변수" class="slide level2">
+<h2>날짜(Date) 변수</h2>
+<div class="highlight-box">
+<p>Date 형식은 연·월·일이 모두 필요합니다. <code>HME_YYYYMM</code>(연월)에 <code>"01"</code>을 붙여 날짜로 바꿉니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href=""></a>addDate <span class="ot">&lt;-</span> <span class="fu">paste</span>(ex<span class="sc">$</span>HME_YYYYMM, <span class="st">"01"</span>, <span class="at">sep =</span> <span class="st">""</span>)       <span class="do">## 일(day) 붙이기</span></span>
+<span id="cb37-2"><a href=""></a>ex<span class="sc">$</span>HME_YYYYMM <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(addDate, <span class="at">format =</span> <span class="st">"%Y%m%d"</span>)  <span class="do">## 형식 지정</span></span>
+<span id="cb37-3"><a href=""></a><span class="fu">head</span>(ex<span class="sc">$</span>HME_YYYYMM)</span>
+<span id="cb37-4"><a href=""></a><span class="co">#&gt; [1] "2009-09-01" "2009-11-01" "2009-03-01" "2009-08-01"</span></span>
+<span id="cb37-5"><a href=""></a><span class="co">#&gt; [5] "2009-09-01" "2009-12-01"</span></span>
+<span id="cb37-6"><a href=""></a><span class="fu">class</span>(ex<span class="sc">$</span>HME_YYYYMM)</span>
+<span id="cb37-7"><a href=""></a><span class="co">#&gt; [1] "Date"</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p><code>format</code>에서 <code>%Y</code>는 4자리 연도, <code>%m</code>은 월, <code>%d</code>는 일입니다.</p>
+</div>
+</section>
+<section id="결측치na와-그룹별-계산" class="slide level2">
+<h2>결측치(NA)와 그룹별 계산</h2>
+<div class="columns">
+<div class="column" style="width:56%;">
+<p><span class="section-title"><strong>tapply: 값 / 그룹 / 함수</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href=""></a><span class="fu">tapply</span>(ex<span class="sc">$</span>LDL, ex<span class="sc">$</span>EXMD_BZ_YYYY, mean)</span>
+<span id="cb38-2"><a href=""></a><span class="co">#&gt;     2009     2010     2011     2012     2013     2014 </span></span>
+<span id="cb38-3"><a href=""></a><span class="co">#&gt; 150.9486       NA       NA       NA       NA       NA </span></span>
+<span id="cb38-4"><a href=""></a><span class="co">#&gt;     2015 </span></span>
+<span id="cb38-5"><a href=""></a><span class="co">#&gt;       NA</span></span>
+<span id="cb38-6"><a href=""></a></span>
+<span id="cb38-7"><a href=""></a><span class="fu">tapply</span>(ex<span class="sc">$</span>LDL, ex<span class="sc">$</span>EXMD_BZ_YYYY,</span>
+<span id="cb38-8"><a href=""></a>       <span class="cf">function</span>(x){</span>
+<span id="cb38-9"><a href=""></a>         <span class="fu">mean</span>(x, <span class="at">na.rm =</span> T)</span>
+<span id="cb38-10"><a href=""></a>       })</span>
+<span id="cb38-11"><a href=""></a><span class="co">#&gt;     2009     2010     2011     2012     2013     2014 </span></span>
+<span id="cb38-12"><a href=""></a><span class="co">#&gt; 150.9486 112.9914 112.9450 117.5259 111.1577 116.5455 </span></span>
+<span id="cb38-13"><a href=""></a><span class="co">#&gt;     2015 </span></span>
+<span id="cb38-14"><a href=""></a><span class="co">#&gt; 111.5294</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p><code>NA</code>가 있는 그룹은 평균이 <code>NA</code>가 됩니다. <code>na.rm = T</code>를 함수 안에 넣어야 합니다.</p>
+</div>
+</div><div class="column" style="width:44%;">
+<p><span class="section-title"><strong>lm: 결측치는 자동 제외</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href=""></a><span class="fu">summary</span>(<span class="fu">lm</span>(LDL <span class="sc">~</span> HDL, <span class="at">data =</span> ex))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<pre><code>#&gt;             Estimate Std. Error t value Pr(&gt;|t|)
+#&gt; (Intercept)  138.275     15.232   9.078    0.000
+#&gt; HDL           -0.350      0.257  -1.362    0.174
+#&gt;   (16 observations deleted due to missingness)</code></pre>
+</div>
+<div class="highlight-box-blue">
+<p>회귀분석은 결측치가 있는 행을 빼고 계산합니다. 몇 명이 빠졌는지 결과에서 꼭 확인합니다.</p>
+</div>
+</div></div>
+</section>
+<section id="연습문제-2-결측치-처리" class="slide level2">
+<h2>연습문제 2: 결측치 처리</h2>
+<div class="accent-box">
+<p><code>ex</code>에서 (1) 결측치가 10% 이상인 변수는 제외하고, (2) 연속형 변수는 <strong>중앙값</strong>, (3) 범주형 변수는 <strong>최빈값</strong>으로 채운 <code>ex.impute</code>를 만드십시오.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href=""></a><span class="do">## 결측치가 하나라도 있는 행 제외</span></span>
+<span id="cb41-2"><a href=""></a>ex.naomit <span class="ot">&lt;-</span> <span class="fu">na.omit</span>(ex)</span>
+<span id="cb41-3"><a href=""></a><span class="fu">nrow</span>(ex.naomit)</span>
+<span id="cb41-4"><a href=""></a><span class="co">#&gt; [1] 620</span></span>
+<span id="cb41-5"><a href=""></a></span>
+<span id="cb41-6"><a href=""></a><span class="do">## 최빈값 함수</span></span>
+<span id="cb41-7"><a href=""></a>getmode <span class="ot">&lt;-</span> <span class="cf">function</span>(v){</span>
+<span id="cb41-8"><a href=""></a>  uniqv <span class="ot">&lt;-</span> <span class="fu">unique</span>(v)</span>
+<span id="cb41-9"><a href=""></a>  uniqv[<span class="fu">which.max</span>(<span class="fu">tabulate</span>(<span class="fu">match</span>(v, uniqv)))]</span>
+<span id="cb41-10"><a href=""></a>}</span>
+<span id="cb41-11"><a href=""></a><span class="fu">getmode</span>(ex<span class="sc">$</span>Q_PHX_DX_STK)</span>
+<span id="cb41-12"><a href=""></a><span class="co">#&gt; [1] 0</span></span>
+<span id="cb41-13"><a href=""></a><span class="co">#&gt; Levels: 0 1</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-gray">
+<p><strong>힌트</strong></p>
 <ul>
-<li>예시 데이터 경로를 확인합니다.</li>
-<li>코드를 실행하고 중간 결과를 점검합니다.</li>
-<li><code>results/</code>와 <code>figures/</code>에 저장되는 산출물을 확인합니다.</li>
+<li>변수별 결측치 개수: <code>colSums(is.na(ex))</code></li>
+<li>변수 형식 확인: <code>is.factor()</code>, <code>is.numeric()</code></li>
+<li>R에는 최빈값 함수가 없어서 <code>getmode()</code>를 직접 만듭니다.</li>
 </ul>
 </div>
+</div></div>
+</section>
+<section id="연습문제-2-정답-예시" class="slide level2">
+<h2>연습문제 2: 정답 예시</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href=""></a>vars.ok <span class="ot">&lt;-</span> <span class="fu">names</span>(ex)[<span class="fu">colSums</span>(<span class="fu">is.na</span>(ex)) <span class="sc">&lt;</span> <span class="fu">nrow</span>(ex)<span class="sc">/</span><span class="dv">10</span>]     <span class="do">## 결측 10% 미만 변수</span></span>
+<span id="cb42-2"><a href=""></a>ex.impute <span class="ot">&lt;-</span> ex[, vars.ok]</span>
+<span id="cb42-3"><a href=""></a><span class="cf">for</span> (v <span class="cf">in</span> vars.ok){</span>
+<span id="cb42-4"><a href=""></a>  <span class="cf">if</span> (<span class="fu">is.factor</span>(ex.impute[, v])){                            <span class="do">## 범주형: 최빈값</span></span>
+<span id="cb42-5"><a href=""></a>    ex.impute[<span class="fu">is.na</span>(ex.impute[, v]), v] <span class="ot">&lt;-</span> <span class="fu">getmode</span>(ex.impute[, v])</span>
+<span id="cb42-6"><a href=""></a>  } <span class="cf">else</span> <span class="cf">if</span> (<span class="fu">is.numeric</span>(ex.impute[, v])){                    <span class="do">## 연속형: 중앙값</span></span>
+<span id="cb42-7"><a href=""></a>    ex.impute[<span class="fu">is.na</span>(ex.impute[, v]), v] <span class="ot">&lt;-</span> <span class="fu">median</span>(ex.impute[, v], <span class="at">na.rm =</span> T)</span>
+<span id="cb42-8"><a href=""></a>  }</span>
+<span id="cb42-9"><a href=""></a>}</span>
+<span id="cb42-10"><a href=""></a><span class="fu">setdiff</span>(<span class="fu">names</span>(ex), vars.ok)                                  <span class="do">## 제외된 변수</span></span>
+<span id="cb42-11"><a href=""></a><span class="co">#&gt; [1] "Q_PHX_DX_STK"  "Q_PHX_DX_HTDZ" "Q_PHX_DX_HTN" </span></span>
+<span id="cb42-12"><a href=""></a><span class="co">#&gt; [4] "Q_PHX_DX_DM"   "Q_PHX_DX_DLD"  "Q_PHX_DX_PTB" </span></span>
+<span id="cb42-13"><a href=""></a><span class="co">#&gt; [7] "GFR"</span></span>
+<span id="cb42-14"><a href=""></a><span class="fu">sum</span>(<span class="fu">is.na</span>(ex.impute))</span>
+<span id="cb42-15"><a href=""></a><span class="co">#&gt; [1] 0</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="subset-조건에-맞는-행-고르기" class="slide level2">
+<h2>Subset: 조건에 맞는 행 고르기</h2>
+<div class="highlight-box">
+<p>이후 실습은 결측치가 없는 데이터 <code>ex.naomit</code>를 <code>ex1</code>로 줄여 씁니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>matrix style</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href=""></a>ex1 <span class="ot">&lt;-</span> ex.naomit</span>
+<span id="cb43-2"><a href=""></a>ex1<span class="fl">.2012</span> <span class="ot">&lt;-</span> ex1[ex1<span class="sc">$</span>EXMD_BZ_YYYY <span class="sc">&gt;=</span> <span class="dv">2012</span>, ]</span>
+<span id="cb43-3"><a href=""></a><span class="fu">table</span>(ex1<span class="fl">.2012</span><span class="sc">$</span>EXMD_BZ_YYYY)</span>
+<span id="cb43-4"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb43-5"><a href=""></a><span class="co">#&gt; 2012 2013 2014 2015 </span></span>
+<span id="cb43-6"><a href=""></a><span class="co">#&gt;  151  162  154  153</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>subset 함수</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href=""></a>ex1<span class="fl">.2012</span> <span class="ot">&lt;-</span> <span class="fu">subset</span>(ex1, EXMD_BZ_YYYY <span class="sc">&gt;=</span> <span class="dv">2012</span>)</span>
+<span id="cb44-2"><a href=""></a><span class="fu">table</span>(ex1<span class="fl">.2012</span><span class="sc">$</span>EXMD_BZ_YYYY)</span>
+<span id="cb44-3"><a href=""></a><span class="co">#&gt; </span></span>
+<span id="cb44-4"><a href=""></a><span class="co">#&gt; 2012 2013 2014 2015 </span></span>
+<span id="cb44-5"><a href=""></a><span class="co">#&gt;  151  162  154  153</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+<div class="highlight-box-gray">
+<p><code>subset()</code>은 데이터 이름을 반복해서 쓰지 않아도 되어 조건이 여러 개일 때 읽기 쉽습니다.</p>
+</div>
+</section>
+<section id="group-by-aggregate-1" class="slide level2">
+<h2>Group by: <code>aggregate</code> (1)</h2>
+<div class="highlight-box">
+<p>그룹별 요약은 <code>aggregate()</code>를 씁니다. 리스트 방식과 <strong>formula 방식</strong>(<code>~</code>)이 같은 결과를 냅니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href=""></a><span class="fu">aggregate</span>(ex1[, <span class="fu">c</span>(<span class="st">"WSTC"</span>, <span class="st">"BMI"</span>)],</span>
+<span id="cb45-2"><a href=""></a>          <span class="fu">list</span>(ex1<span class="sc">$</span>Q_PHX_DX_HTN), mean)</span>
+<span id="cb45-3"><a href=""></a><span class="co">#&gt;   Group.1     WSTC      BMI</span></span>
+<span id="cb45-4"><a href=""></a><span class="co">#&gt; 1       0 80.35687 23.85592</span></span>
+<span id="cb45-5"><a href=""></a><span class="co">#&gt; 2       1 84.48958 25.11771</span></span>
+<span id="cb45-6"><a href=""></a><span class="do">## 동일</span></span>
+<span id="cb45-7"><a href=""></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(WSTC, BMI) <span class="sc">~</span> Q_PHX_DX_HTN,</span>
+<span id="cb45-8"><a href=""></a>          <span class="at">data =</span> ex1, mean)</span>
+<span id="cb45-9"><a href=""></a><span class="co">#&gt;   Q_PHX_DX_HTN     WSTC      BMI</span></span>
+<span id="cb45-10"><a href=""></a><span class="co">#&gt; 1            0 80.35687 23.85592</span></span>
+<span id="cb45-11"><a href=""></a><span class="co">#&gt; 2            1 84.48958 25.11771</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href=""></a><span class="do">## 결측치 포함 데이터: formula는 NA 행 제외</span></span>
+<span id="cb46-2"><a href=""></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(WSTC, BMI) <span class="sc">~</span> Q_PHX_DX_HTN,</span>
+<span id="cb46-3"><a href=""></a>          <span class="at">data =</span> ex, mean)</span>
+<span id="cb46-4"><a href=""></a><span class="co">#&gt;   Q_PHX_DX_HTN     WSTC      BMI</span></span>
+<span id="cb46-5"><a href=""></a><span class="co">#&gt; 1            0 80.23958 23.70961</span></span>
+<span id="cb46-6"><a href=""></a><span class="co">#&gt; 2            1 83.87847 24.99861</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="group-by-aggregate-2" class="slide level2">
+<h2>Group by: <code>aggregate</code> (2)</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>그룹 변수 2개</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href=""></a><span class="fu">aggregate</span>(ex1[, <span class="fu">c</span>(<span class="st">"WSTC"</span>, <span class="st">"BMI"</span>)],</span>
+<span id="cb47-2"><a href=""></a>          <span class="fu">list</span>(ex1<span class="sc">$</span>Q_PHX_DX_HTN, ex1<span class="sc">$</span>Q_PHX_DX_DM),</span>
+<span id="cb47-3"><a href=""></a>          mean)</span>
+<span id="cb47-4"><a href=""></a><span class="co">#&gt;   Group.1 Group.2     WSTC      BMI</span></span>
+<span id="cb47-5"><a href=""></a><span class="co">#&gt; 1       0       0 80.23107 23.82990</span></span>
+<span id="cb47-6"><a href=""></a><span class="co">#&gt; 2       1       0 83.93976 25.17952</span></span>
+<span id="cb47-7"><a href=""></a><span class="co">#&gt; 3       0       1 87.55556 25.34444</span></span>
+<span id="cb47-8"><a href=""></a><span class="co">#&gt; 4       1       1 88.00000 24.72308</span></span>
+<span id="cb47-9"><a href=""></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(WSTC, BMI) <span class="sc">~</span></span>
+<span id="cb47-10"><a href=""></a>            Q_PHX_DX_HTN <span class="sc">+</span> Q_PHX_DX_DM,</span>
+<span id="cb47-11"><a href=""></a>          <span class="at">data =</span> ex1, mean)</span>
+<span id="cb47-12"><a href=""></a><span class="co">#&gt;   Q_PHX_DX_HTN Q_PHX_DX_DM     WSTC      BMI</span></span>
+<span id="cb47-13"><a href=""></a><span class="co">#&gt; 1            0           0 80.23107 23.82990</span></span>
+<span id="cb47-14"><a href=""></a><span class="co">#&gt; 2            1           0 83.93976 25.17952</span></span>
+<span id="cb47-15"><a href=""></a><span class="co">#&gt; 3            0           1 87.55556 25.34444</span></span>
+<span id="cb47-16"><a href=""></a><span class="co">#&gt; 4            1           1 88.00000 24.72308</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>평균과 표준편차 함께</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href=""></a><span class="fu">aggregate</span>(<span class="fu">cbind</span>(WSTC, BMI) <span class="sc">~</span></span>
+<span id="cb48-2"><a href=""></a>            Q_PHX_DX_HTN <span class="sc">+</span> Q_PHX_DX_DM,</span>
+<span id="cb48-3"><a href=""></a>          <span class="at">data =</span> ex1,</span>
+<span id="cb48-4"><a href=""></a>          <span class="cf">function</span>(x){<span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x))})</span>
+<span id="cb48-5"><a href=""></a><span class="co">#&gt;   Q_PHX_DX_HTN Q_PHX_DX_DM WSTC.mean   WSTC.sd</span></span>
+<span id="cb48-6"><a href=""></a><span class="co">#&gt; 1            0           0 80.231068  9.546884</span></span>
+<span id="cb48-7"><a href=""></a><span class="co">#&gt; 2            1           0 83.939759  9.124277</span></span>
+<span id="cb48-8"><a href=""></a><span class="co">#&gt; 3            0           1 87.555556  7.551674</span></span>
+<span id="cb48-9"><a href=""></a><span class="co">#&gt; 4            1           1 88.000000  6.177918</span></span>
+<span id="cb48-10"><a href=""></a><span class="co">#&gt;    BMI.mean    BMI.sd</span></span>
+<span id="cb48-11"><a href=""></a><span class="co">#&gt; 1 23.829903  3.276315</span></span>
+<span id="cb48-12"><a href=""></a><span class="co">#&gt; 2 25.179518  3.693922</span></span>
+<span id="cb48-13"><a href=""></a><span class="co">#&gt; 3 25.344444  2.711140</span></span>
+<span id="cb48-14"><a href=""></a><span class="co">#&gt; 4 24.723077  2.057164</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href=""></a><span class="do">## 모든 변수에 적용: .</span></span>
+<span id="cb49-2"><a href=""></a><span class="fu">aggregate</span>(. <span class="sc">~</span> Q_PHX_DX_HTN <span class="sc">+</span> Q_PHX_DX_DM,</span>
+<span id="cb49-3"><a href=""></a>          <span class="at">data =</span> ex1,</span>
+<span id="cb49-4"><a href=""></a>          <span class="cf">function</span>(x){<span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(x), <span class="at">sd =</span> <span class="fu">sd</span>(x))})</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="정렬-order" class="slide level2">
+<h2>정렬: <code>order</code></h2>
+<div class="highlight-box">
+<p><code>order()</code>는 정렬된 <strong>순서(행 번호)</strong> 를 돌려줍니다. 이 순서로 행을 다시 고르면 정렬이 됩니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href=""></a>ord <span class="ot">&lt;-</span> <span class="fu">order</span>(ex1<span class="sc">$</span>HGHT)       <span class="do">## 작은 순서</span></span>
+<span id="cb50-2"><a href=""></a><span class="fu">head</span>(ord)</span>
+<span id="cb50-3"><a href=""></a><span class="co">#&gt; [1] 500 168   3 328 473 177</span></span>
+<span id="cb50-4"><a href=""></a><span class="fu">head</span>(ex1<span class="sc">$</span>HGHT[ord])          <span class="do">## 정렬</span></span>
+<span id="cb50-5"><a href=""></a><span class="co">#&gt; [1] 138 139 140 140 141 143</span></span>
+<span id="cb50-6"><a href=""></a></span>
+<span id="cb50-7"><a href=""></a>ord.desc <span class="ot">&lt;-</span> <span class="fu">order</span>(<span class="sc">-</span>ex1<span class="sc">$</span>HGHT) <span class="do">## 내림차순</span></span>
+<span id="cb50-8"><a href=""></a><span class="fu">head</span>(ex1<span class="sc">$</span>HGHT[ord.desc])</span>
+<span id="cb50-9"><a href=""></a><span class="co">#&gt; [1] 188 186 185 185 184 183</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:55%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href=""></a>ex1.sort <span class="ot">&lt;-</span> ex1[ord, ]</span>
+<span id="cb51-2"><a href=""></a><span class="fu">head</span>(ex1.sort[, <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">13</span><span class="sc">:</span><span class="dv">15</span>)])</span>
+<span id="cb51-3"><a href=""></a><span class="co">#&gt;      EXMD_BZ_YYYY RN_INDI HGHT WGHT WSTC</span></span>
+<span id="cb51-4"><a href=""></a><span class="co">#&gt; 1474         2015   79250  138   42   72</span></span>
+<span id="cb51-5"><a href=""></a><span class="co">#&gt; 935          2013   79250  139   43   69</span></span>
+<span id="cb51-6"><a href=""></a><span class="co">#&gt; 682          2012   46233  140   46   79</span></span>
+<span id="cb51-7"><a href=""></a><span class="co">#&gt; 1193         2014   46233  140   45   73</span></span>
+<span id="cb51-8"><a href=""></a><span class="co">#&gt; 1414         2015  497301  141   36   62</span></span>
+<span id="cb51-9"><a href=""></a><span class="co">#&gt; 947          2013  497301  143   37   71</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="wide-long-melt-dcast" class="slide level2">
+<h2>Wide ↔︎ Long: <code>melt</code>, <code>dcast</code></h2>
+<div class="highlight-box">
+<p><code>reshape2::melt()</code>는 wide → long, <code>dcast()</code>는 long → wide로 바꿉니다. 반복측정 자료를 다룰 때 자주 씁니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href=""></a><span class="fu">library</span>(reshape2)</span>
+<span id="cb52-2"><a href=""></a>long <span class="ot">&lt;-</span> <span class="fu">melt</span>(ex1, <span class="at">id =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>),</span>
+<span id="cb52-3"><a href=""></a>             <span class="at">measure.vars =</span> <span class="fu">c</span>(<span class="st">"BP_SYS"</span>, <span class="st">"BP_DIA"</span>),</span>
+<span id="cb52-4"><a href=""></a>             <span class="at">variable.name =</span> <span class="st">"BP_type"</span>,</span>
+<span id="cb52-5"><a href=""></a>             <span class="at">value.name =</span> <span class="st">"BP"</span>)</span>
+<span id="cb52-6"><a href=""></a><span class="fu">head</span>(long)</span>
+<span id="cb52-7"><a href=""></a><span class="co">#&gt;   EXMD_BZ_YYYY RN_INDI BP_type  BP</span></span>
+<span id="cb52-8"><a href=""></a><span class="co">#&gt; 1         2012  306589  BP_SYS 123</span></span>
+<span id="cb52-9"><a href=""></a><span class="co">#&gt; 2         2012  330466  BP_SYS 118</span></span>
+<span id="cb52-10"><a href=""></a><span class="co">#&gt; 3         2012   46233  BP_SYS  94</span></span>
+<span id="cb52-11"><a href=""></a><span class="co">#&gt; 4         2012  776098  BP_SYS 116</span></span>
+<span id="cb52-12"><a href=""></a><span class="co">#&gt; 5         2012  550255  BP_SYS 140</span></span>
+<span id="cb52-13"><a href=""></a><span class="co">#&gt; 6         2012  483693  BP_SYS  98</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href=""></a>wide <span class="ot">&lt;-</span> <span class="fu">dcast</span>(long, EXMD_BZ_YYYY <span class="sc">+</span> RN_INDI <span class="sc">~</span> BP_type,</span>
+<span id="cb53-2"><a href=""></a>              <span class="at">value.var =</span> <span class="st">"BP"</span>)</span>
+<span id="cb53-3"><a href=""></a><span class="fu">head</span>(wide)</span>
+<span id="cb53-4"><a href=""></a><span class="co">#&gt;   EXMD_BZ_YYYY RN_INDI BP_SYS BP_DIA</span></span>
+<span id="cb53-5"><a href=""></a><span class="co">#&gt; 1         2012    2270    113     74</span></span>
+<span id="cb53-6"><a href=""></a><span class="co">#&gt; 2         2012    4263    110     75</span></span>
+<span id="cb53-7"><a href=""></a><span class="co">#&gt; 3         2012    7386    126     75</span></span>
+<span id="cb53-8"><a href=""></a><span class="co">#&gt; 4         2012   27226    110     70</span></span>
+<span id="cb53-9"><a href=""></a><span class="co">#&gt; 5         2012   27490    160     90</span></span>
+<span id="cb53-10"><a href=""></a><span class="co">#&gt; 6         2012   38967    111     62</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+</section>
+<section id="merge-데이터-합치기" class="slide level2">
+<h2>Merge: 데이터 합치기</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href=""></a>ex1.Q <span class="ot">&lt;-</span> ex1[, <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">4</span><span class="sc">:</span><span class="dv">12</span>)]</span>
+<span id="cb54-2"><a href=""></a>ex1.measure <span class="ot">&lt;-</span> ex1[, <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">13</span><span class="sc">:</span><span class="fu">ncol</span>(ex1))]</span>
+<span id="cb54-3"><a href=""></a><span class="fu">head</span>(ex1.Q[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span>
+<span id="cb54-4"><a href=""></a><span class="co">#&gt;     EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK</span></span>
+<span id="cb54-5"><a href=""></a><span class="co">#&gt; 676         2012  306589 2012-12-01            0</span></span>
+<span id="cb54-6"><a href=""></a><span class="co">#&gt; 677         2012  330466 2012-08-01            0</span></span>
+<span id="cb54-7"><a href=""></a><span class="co">#&gt; 682         2012   46233 2012-05-01            1</span></span>
+<span id="cb54-8"><a href=""></a><span class="co">#&gt;     Q_PHX_DX_HTDZ</span></span>
+<span id="cb54-9"><a href=""></a><span class="co">#&gt; 676             0</span></span>
+<span id="cb54-10"><a href=""></a><span class="co">#&gt; 677             0</span></span>
+<span id="cb54-11"><a href=""></a><span class="co">#&gt; 682             0</span></span>
+<span id="cb54-12"><a href=""></a><span class="fu">head</span>(ex1.measure[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>], <span class="dv">3</span>)</span>
+<span id="cb54-13"><a href=""></a><span class="co">#&gt;     EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT</span></span>
+<span id="cb54-14"><a href=""></a><span class="co">#&gt; 676         2012  306589 2012-12-01  163   63</span></span>
+<span id="cb54-15"><a href=""></a><span class="co">#&gt; 677         2012  330466 2012-08-01  159   65</span></span>
+<span id="cb54-16"><a href=""></a><span class="co">#&gt; 682         2012   46233 2012-05-01  140   46</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href=""></a>ex1.merge <span class="ot">&lt;-</span> <span class="fu">merge</span>(</span>
+<span id="cb55-2"><a href=""></a>  ex1.Q, ex1.measure,</span>
+<span id="cb55-3"><a href=""></a>  <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>,</span>
+<span id="cb55-4"><a href=""></a>         <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb55-5"><a href=""></a>  <span class="at">all =</span> T)</span>
+<span id="cb55-6"><a href=""></a><span class="fu">head</span>(ex1.merge[, <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">13</span><span class="sc">:</span><span class="dv">14</span>)], <span class="dv">3</span>)</span>
+<span id="cb55-7"><a href=""></a><span class="co">#&gt;   EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT</span></span>
+<span id="cb55-8"><a href=""></a><span class="co">#&gt; 1         2012 1009573 2012-03-01  169   75</span></span>
+<span id="cb55-9"><a href=""></a><span class="co">#&gt; 2         2012 1010623 2012-11-01  171   82</span></span>
+<span id="cb55-10"><a href=""></a><span class="co">#&gt; 3         2012  107142 2012-07-01  182   76</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-blue">
+<p><strong><code>all</code> 옵션</strong></p>
+<p><code>all = T</code>: full join · <code>all.x = T</code>: left join · <code>all.y = T</code>: right join · <code>all = F</code>: inner join</p>
+</div>
+</div></div>
 </section>
 <section id="정리" class="slide level2 conclusion-slide">
 <h2>정리</h2>
@@ -220,31 +1199,34 @@
 <div class="conclusion-layout">
 <div class="conclusion-hero">
 <div class="conclusion-kicker">
-정리
+기본 R
 </div>
 <div class="conclusion-big">
-핵심 흐름
+읽기 → 살펴보기 → 정리
 </div>
 <div class="conclusion-formula">
-문제 정의 → 코드 실행 → 결과 확인 → 산출물 정리
+read.csv → str / names → factor·numeric → subset / aggregate / merge
 </div>
-<p>수업 후에는 같은 코드를 다시 실행해 같은 결과가 나오는지 확인합니다.</p>
+<p>패키지 없이도 데이터 정리의 전 과정을 할 수 있습니다. 다음 시간에는 같은 작업을 tidyverse와 data.table로 더 짧게 씁니다.</p>
 </div>
 <div class="conclusion-sidegrid">
 <div class="conclusion-card cc-gray">
-<p><strong>개념</strong></p>
-<p>오늘 다룬 용어와 판단 기준</p>
+<p><strong>기초 문법</strong></p>
+<p>벡터, 조건 선택, ifelse, 함수, apply 계열</p>
 </div>
 <div class="conclusion-card cc-purple">
-<p><strong>코드</strong></p>
-<p>재실행 가능한 R 스크립트</p>
+<p><strong>변수 다루기</strong></p>
+<p><code>$</code>, <code>[ , ]</code>, <code>[[ ]]</code> 선택 · 범주형/연속형 지정 · factor → numeric 주의</p>
 </div>
 <div class="conclusion-card cc-green">
-<p><strong>결과</strong></p>
-<p>표, 그림, 문서 산출물</p>
+<p><strong>데이터 정리</strong></p>
+<p>Date, 결측치, subset, aggregate, order, melt/dcast, merge</p>
 </div>
 </div>
 </div>
+</section></section>
+<section id="감사합니다" class="title-slide slide level1 center" data-background-color="#2A3D21">
+<h1>감사합니다</h1>
 
 </section>
     </div>
@@ -559,6 +1541,44 @@
       Reveal.on('slidechanged', updateFooterVisibility);
     });
     </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
@@ -581,12 +1601,12 @@
           // flash "checked"
           button.classList.add('code-copy-button-checked');
           var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copied!");
+          button.setAttribute("title", "복사완료!");
           let tooltip;
           if (window.bootstrap) {
             button.setAttribute("data-bs-toggle", "tooltip");
             button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copied!");
+            button.setAttribute("data-bs-title", "복사완료!");
             tooltip = new bootstrap.Tooltip(button, 
               { trigger: "manual", 
                 customClass: "code-copy-button-tooltip",

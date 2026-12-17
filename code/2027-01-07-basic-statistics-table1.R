@@ -1,5 +1,5 @@
 library(data.table);library(magrittr);library(ggpubr)
-set.seed(222)
+set.seed(42)
 
 ## T-test
 data.t <- data.frame(sex = sample(c("Male", "Female"), 30, replace = T), tChol = round(rnorm(30, mean = 150, sd = 30)))
@@ -54,6 +54,7 @@ ggboxplot(data.aov, "group", "tChol", fill = "group", order = c("A", "B", "C")) 
 
 
 ## Categorical: Chisq test
+set.seed(222)
 data.chi <- data.frame(HTN_medi = round(rbinom(50, 1, 0.4)), DM_medi = round(rbinom(50, 1, 0.4)))
 rownames(data.chi) <- paste("person", 1:50)
 data.chi
@@ -62,6 +63,7 @@ tb.chi <- table(data.chi);tb.chi
 res.chi <- chisq.test(tb.chi);res.chi
 
 ## Fisher
+set.seed(222)
 data.fisher <- data.frame(HTN_medi = round(rbinom(50, 1, 0.2)), DM_medi = round(rbinom(50, 1, 0.2)))
 rownames(data.fisher) <- paste("person", 1:50)
 

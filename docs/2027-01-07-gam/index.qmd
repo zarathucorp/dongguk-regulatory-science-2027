@@ -2,14 +2,16 @@
 title: "Generalized Additive Model(GAM)"
 subtitle: "3일차 | 비선형모델"
 author: "김진섭"
-date: "2027.01.07"
+date: "2027-01-07"
+date-format: "YYYY.MM.DD"
+lang: ko
 format:
   revealjs:
     theme: ../slides_assets/zarathu_theme.scss
     css:
       - ../slides_assets/custom-style.css
       - ../slides_assets/custom-style-fullbg.css
-      - ../slides_assets/custom-xaringan-compat.css
+      - ../slides_assets/lecture.css
     title-slide-attributes:
       data-background-image: ../slides_assets/bg.png
       data-background-size: cover
@@ -27,75 +29,204 @@ format:
 execute:
   echo: true
   warning: false
+  message: false
+knitr:
+  opts_knit:
+    root.dir: "../.."
+editor: visual
 ---
 
-## Executive summary
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(fig.align = "center", dpi = 150)
+library(survival)
+data(colon, package = "survival")
+```
 
-GAM 은 비선형관계를 다루는 통계방법이다
+## 목차
 
--   LOWESS: 구간 촘촘하게 나눈 후 평균값
--   Cubic spline(cs): 구간 몇개로 나눈 후 각각 3차함수 fitting
--   Natural cubic spline(ns): cs 맨 처음과 끝구간만 선형 fitting
--   Smoothing spline(GAM default): 최적화때 smoothing penalty($\lambda$) 부여
+::: {style="padding: 10px 40px;"}
 
-종속변수 형태따라 여러종류
+::: {.highlight-box}
+**01. 비선형 모델의 개념** — LOWESS, cubic spline, natural cubic spline
+:::
+
+::: {.highlight-box-blue}
+**02. Smoothing spline** — penalty $\lambda$, effective df, mgcv 결과 읽기
+:::
+
+::: {.highlight-box-teal}
+**03. Basis function** — 곡선이 만들어지는 원리, basis·df·$\lambda$ 바꾸기
+:::
+
+::: {.highlight-box-purple}
+**04. 다른 분포의 GAM** — logistic, Cox, poisson, quasi-poisson
+:::
+
+:::
+
+## 오늘의 목표 {.intro-slide}
+
+::: spacer-xs
+:::
+
+::: accent-box
+GAM은 **비선형관계**를 다루는 통계방법입니다. 결과변수 형태에 따라 family만 바꿔서 씁니다.
+:::
+
+::: columns
+::: {.column width="55%"}
+[**비선형 방법**]{.section-title}
+
+-   **LOWESS**: 구간을 촘촘하게 나눈 후 평균값
+-   **Cubic spline(cs)**: 구간 몇 개로 나눈 후 각각 3차함수 fitting
+-   **Natural cubic spline(ns)**: cs에서 맨 처음과 끝 구간만 선형 fitting
+-   **Smoothing spline(GAM default)**: 최적화할 때 smoothing penalty($\lambda$) 부여
+:::
+
+::: {.column width="45%"}
+::: highlight-box-gray
+**종속변수 형태에 따른 family**
 
 -   Continuous: **normal**
 -   Binary: **logistic**
--   Count: **poisson, quasipoisson**(평균 $\neq$ 분산 일 때)
+-   Count: **poisson, quasipoisson** (평균 $\neq$ 분산일 때)
 -   Survival: **coxph**
+:::
+:::
+:::
 
 # GAM theory
 
 ## Non linear model
 
-\begin{align}
-Y=\beta_0+\beta_1 x_{1}+\beta_2 x_2+\cdots+\epsilon
-\end{align} \begin{align}
-Y=\beta_0+ f(x_1)+\beta_2 x_2 \cdots+\epsilon
-\end{align} $f(x_1,x_2)$꼴의 형태도 가능
+::: columns
+::: {.column width="50%"}
+[**선형 모델**]{.section-title}
+
+::: accent-box
+$$Y=\beta_0+\beta_1 x_{1}+\beta_2 x_2+\cdots+\epsilon$$
+:::
+:::
+
+::: {.column width="50%"}
+[**비선형(additive) 모델**]{.section-title}
+
+::: accent-box
+$$Y=\beta_0+ f(x_1)+\beta_2 x_2 \cdots+\epsilon$$
+:::
+:::
+:::
+
+::: highlight-box
+$x_1$의 효과를 직선 $\beta_1 x_1$ 대신 곡선 $f(x_1)$으로 추정합니다. $f(x_1,x_2)$ 꼴의 형태도 가능합니다.
+:::
 
 ## LOWESS
 
-Locally weighted scatterplot smoothing
+::: columns
+::: {.column width="40%"}
+**Lo**cally **we**ighted **s**catterplot **s**moothing
 
--   구간 나눠 regression
+-   구간을 나눠 regression
 -   각 점마다 그 점을 포함하는 구간 설정
 -   가까운 점에 weight
 
-<center><img src="https://www.researchgate.net/publication/342187654/figure/fig3/AS:902862171299841@1592270524905/Principles-of-LOWESS-locally-weighted-scatterplot-smoothing-method-for-a-1st-order.png" width="50%"/></center>
+::: highlight-box-gray
+오른쪽 그림: $x_0 = 60$ 주변 구간(span)의 점들에 거리 기반 weight(tricube)를 주고 국소 회귀선을 적합합니다.
+:::
+:::
+
+::: {.column width="60%"}
+```{r, echo=F, fig.width=8, fig.height=5.5}
+set.seed(1)
+x <- sort(runif(80, 20, 90)); y <- sin(x / 12) * 10 + rnorm(80, 0, 2.5)
+x0 <- 60; h <- 15
+w <- ifelse(abs(x - x0) < h, (1 - (abs(x - x0) / h)^3)^3, 0)
+fit0 <- lm(y ~ x, weights = w)
+plot(x, y, pch = 19, col = ifelse(w > 0, rgb(0.17, 0.24, 0.13, 0.3 + 0.7 * w), "grey80"),
+     cex = 1.1, xlab = "x", ylab = "y", main = "Local weighted regression at x0 = 60")
+rect(x0 - h, par("usr")[3], x0 + h, par("usr")[4], col = rgb(0.4, 0.6, 0.3, 0.12), border = NA)
+xs <- seq(x0 - h, x0 + h, length.out = 20)
+lines(xs, predict(fit0, data.frame(x = xs)), col = "#C0392B", lwd = 3)
+points(x0, predict(fit0, data.frame(x = x0)), pch = 21, bg = "#C0392B", cex = 2)
+lines(lowess(x, y, f = 0.4), col = "#2E6DA4", lwd = 2, lty = 2)
+legend("topright", c("local fit at x0", "LOWESS curve"), col = c("#C0392B", "#2E6DA4"), lwd = c(3, 2), lty = c(1, 2), bty = "n")
+```
+:::
+:::
 
 ## LOWESS in ggplot
 
-```{r}
+```{r, eval=F}
+library(ggplot2);library(survival)
+dd <- lapply(seq(0.1, 0.8, by = 0.2), function(span){
+  ggplot(colon, aes(age, nodes)) + geom_point() +
+    geom_smooth(method  = "loess", span = span) + ggtitle(paste0("Span =", span))
+})
+cowplot::plot_grid(plotlist = dd, nrow = 2)
+```
+
+::: columns
+::: {.column width="70%"}
+```{r, echo=F, fig.width=10, fig.height=5.2}
 library(ggplot2);library(survival)
 dd <- lapply(seq(0.1, 0.8, by = 0.2), function(span){
   ggplot(colon, aes(age, nodes)) + geom_point() + geom_smooth(method  = "loess", span = span) + ggtitle(paste0("Span =", span))
 })
-
 cowplot::plot_grid(plotlist = dd, nrow = 2)
 ```
+:::
+
+::: {.column width="30%"}
+::: highlight-box
+**span**이 작을수록 구간이 좁아져 곡선이 울퉁불퉁해지고, 클수록 부드러워집니다.
+:::
+:::
+:::
 
 ## Cubic spline
 
+::: columns
+::: {.column width="40%"}
 Cubic = 3차방정식
 
 -   구간을 몇 개로 나누고: **knot**
 -   각각을 3차함수로 fitting
--   구간 사이 부드럽게 연결되도록 제한조건
+-   구간 사이가 부드럽게 연결되도록 제한조건
 
-<center><a href="https://www.nature.com/articles/s41409-019-0679-x/figures/1"><img src="https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41409-019-0679-x/MediaObjects/41409_2019_679_Fig1_HTML.png" width="48%"/></a></center>
+::: highlight-box-blue
+**Natural cubic spline(ns)**: Cubic + 처음과 끝은 Linear
+:::
+:::
+
+::: {.column width="60%"}
+<a href="https://www.nature.com/articles/s41409-019-0679-x/figures/1"><img src="https://media.springernature.com/full/springer-static/image/art%3A10.1038%2Fs41409-019-0679-x/MediaObjects/41409_2019_679_Fig1_HTML.png" style="width: 100%;"/></a>
+:::
+:::
 
 ## Natural cubic spline(ns)
 
-Cubic + 처음과 끝은 Linear
+::: accent-box
+Cubic + **처음과 끝은 Linear**
+:::
 
--   처음보다 더 처음, 끝보다 더 끝(데이터에 없는 숫자)에 대한 보수적인 추정.
--   3차보다 1차가 변화량 적음.
+::: {.summary-grid-4 style="grid-template-columns: repeat(2, 1fr);"}
+::: {.summary-item .si-green}
+**보수적인 추정**
 
-## Cubic spline in R
+처음보다 더 처음, 끝보다 더 끝(데이터에 없는 숫자)에 대해 보수적으로 추정합니다.
+:::
 
-```{r}
+::: {.summary-item .si-blue}
+**변화량이 적음**
+
+3차보다 1차가 변화량이 적어, 양 끝에서 곡선이 튀지 않습니다.
+:::
+:::
+
+## Cubic spline in R: 코드
+
+```{r, eval=F}
 library(splines)
 cs1 <- glm(time ~ bs(age, knots = c(40, 50, 60, 70)) + sex, data = colon)
 cs2 <- glm(time ~ bs(age, df = 4) + sex, data = colon)
@@ -113,138 +244,294 @@ abline(v = c(40, 50, 60, 70), lty=2, col="black")
 legend("topleft", c("cs:knots" ,"cs:df", "ns:knots", "ns:df"), col = 1:4, lwd = 1:4)
 ```
 
+::: highlight-box
+`bs()`: cubic spline, `ns()`: natural cubic spline. knot 위치를 직접 주거나(`knots`) 자유도(`df`)만 줄 수 있습니다.
+:::
+
+## Cubic spline in R: 결과
+
+::: columns
+::: {.column width="65%"}
+```{r, echo=F, fig.width=9, fig.height=6}
+library(splines)
+cs1 <- glm(time ~ bs(age, knots = c(40, 50, 60, 70)) + sex, data = colon)
+cs2 <- glm(time ~ bs(age, df = 4) + sex, data = colon)
+ns1 <- glm(time ~ ns(age, knots = c(40, 50, 60, 70)) + sex, data = colon)
+ns2 <- glm(time ~ ns(age, df = 4) + sex, data = colon)
+
+age.grid <- seq(min(colon$age), max(colon$age), by = 1)
+with(colon, plot(age,time,col="grey",xlab="Age",ylab="Time"))
+points(age.grid, predict(cs1, newdata = data.frame(age=age.grid, sex = 1)), col=1, lwd=1, type="l")
+points(age.grid, predict(cs2, newdata = data.frame(age=age.grid, sex = 1)), col=2, lwd=2, type="l")
+points(age.grid, predict(ns1, newdata = data.frame(age=age.grid, sex = 1)), col=3, lwd=3, type="l")
+points(age.grid, predict(ns2, newdata = data.frame(age=age.grid, sex = 1)), col=4, lwd=4, type="l")
+abline(v = c(40, 50, 60, 70), lty=2, col="black")
+legend("topleft", c("cs:knots" ,"cs:df", "ns:knots", "ns:df"), col = 1:4, lwd = 1:4)
+```
+:::
+
+::: {.column width="35%"}
+::: highlight-box-gray
+점선은 knot(40, 50, 60, 70세) 위치입니다.
+
+cs는 양 끝에서 곡선이 크게 휘고, ns는 양 끝이 직선이라 덜 휩니다.
+:::
+:::
+:::
+
+# Smoothing spline
+
 ## Smoothing spline
 
-[mgcv](https://CRAN.R-project.org/package=mgcv) R 패키지의 기본옵션.
+::: columns
+::: {.column width="50%"}
+[mgcv](https://CRAN.R-project.org/package=mgcv) R 패키지의 기본 옵션입니다.
 
+::: highlight-box-gray
 **Loess, Cubic spline**
 
--   Span, knot를 미리 지정: local 구간을 미리 지정.
+Span, knot를 미리 지정합니다. local 구간을 미리 정합니다.
+:::
+:::
 
-Smoothing(penalized) spline
+::: {.column width="50%"}
+::: spacer-md
+:::
 
--   알아서.. 데이터가 말해주는 대로..
+::: highlight-box
+**Smoothing(penalized) spline**
+
+알아서.. 데이터가 말해주는 대로..
+:::
+:::
+:::
 
 ## Penalized regression: Smoothing
 
-```{=tex}
-\begin{align*}
-\text{Minimize} ||Y - X\beta||^2 + \lambda \int f''(x)^2dx
-\end{align*}
-```
--   $\lambda\rightarrow 0$: 울퉁불퉁.
+::: accent-box
+$$\text{Minimize} \;\; ||Y - X\beta||^2 + \lambda \int f''(x)^2dx$$
+:::
+
+::: columns
+::: {.column width="55%"}
+-   $\lambda\rightarrow 0$: 울퉁불퉁
 -   $\lambda$가 커질수록 smoothing
--   $f''$ 는 기울기의 변화율, 제곱하면 절대값 의미
+-   $f''$는 기울기의 변화율, 제곱하면 절대값 의미
+:::
 
-## $\lambda$
+::: {.column width="45%"}
+::: highlight-box-blue
+오차제곱합(적합도)과 곡선의 구불구불함(penalty) 사이의 균형을 $\lambda$가 정합니다.
+:::
+:::
+:::
 
-<center><img src="smoothing.png" width="70%"/></center>
+## $\lambda$에 따른 곡선
 
-## Show gam result
+<img src="smoothing.png" style="display: block; margin: 0 auto; width: 62%;"/>
 
--   edf(Effective df): 자유도 - shrinkage penalty
+## GAM 결과 보기
 
+::: columns
+::: {.column width="40%"}
 ```{r}
 library(mgcv)
 m1 <- gam(time ~ s(age) + sex, data = colon)
-summary(m1)
 
 ## Lambda
 m1$sp
 #m1 <- gam(time ~ s(age, sp = 0.04120719) + sex, data = colon)
 ```
 
+::: highlight-box
+**edf**(effective df): 자유도 - shrinkage penalty. edf가 1에 가까우면 직선에 가깝습니다.
+:::
+:::
+
+::: {.column width="60%"}
+```{r}
+summary(m1)
+```
+:::
+:::
+
 ## Plot
 
-```{r}
+::: columns
+::: {.column width="65%"}
+```{r, fig.width=8, fig.height=5.5}
 plot(m1, shade = T)   ## plot(m1, select = 1)
 ```
+:::
+
+::: {.column width="35%"}
+::: highlight-box
+`s(age)`의 추정 곡선과 95% 신뢰구간(음영)입니다. y축은 평균 대비 `time`의 차이입니다.
+:::
+:::
+:::
+
+# Basis function
 
 ## Basis function
 
-Smoothing spline: basis function 들의 합
+::: columns
+::: {.column width="40%"}
+Smoothing spline은 basis function들의 합입니다.
 
+::: accent-box
 $$s(x) = \sum_{k = 1}^K \beta_k b_k(x)$$
-
-<center><a href="https://geomoer.github.io/moer-bsc-project-seminar-SDM/unit99/student_tutorials-02b_GAM_Meyer.html"><img src="basis.gif" width="60%"/></a></center>
+:::
 
 [출처](https://geomoer.github.io/moer-bsc-project-seminar-SDM/unit99/student_tutorials-02b_GAM_Meyer.html)
+:::
+
+::: {.column width="60%"}
+<a href="https://geomoer.github.io/moer-bsc-project-seminar-SDM/unit99/student_tutorials-02b_GAM_Meyer.html"><img src="basis.gif" style="width: 100%;"/></a>
+:::
+:::
 
 ## Basis function: value
 
-```{r}
-model_matrix <- predict(m1, type = "lpmatrix", newdata = data.frame(age = sort(colon$age), sex = 1))
-
-DT::datatable(round(model_matrix, 2), rownames = F, options = list(scrollX = T,scrollCollapse = T))
+```{r, eval=F}
+model_matrix <- predict(m1, type = "lpmatrix",
+                        newdata = data.frame(age = sort(colon$age), sex = 1))
+DT::datatable(round(model_matrix, 2), rownames = F,
+              options = list(scrollX = T, scrollCollapse = T))
 ```
+
+```{r, echo=F}
+model_matrix <- predict(m1, type = "lpmatrix", newdata = data.frame(age = sort(colon$age), sex = 1))
+knitr::kable(head(round(model_matrix, 2), 8), caption = paste0("처음 8행 (전체 ", nrow(model_matrix), "행)"))
+```
+
+::: highlight-box
+`type = "lpmatrix"`: 각 나이에서 basis function 값을 열로 갖는 행렬입니다.
+:::
 
 ## Basis function: plot
 
-9개의 basis function
-
-```{r}
-matplot(sort(colon$age), model_matrix[,-c(1:2)], type = "l", lty = 1, xlab = "Age", ylab = "Basis function")
+::: columns
+::: {.column width="62%"}
+```{r, fig.width=8, fig.height=5.5}
+matplot(sort(colon$age), model_matrix[,-c(1:2)], type = "l", lty = 1,
+        xlab = "Age", ylab = "Basis function")
 ```
+:::
 
-## GAM result
+::: {.column width="38%"}
+::: highlight-box
+**9개의 basis function**
 
-model_matrix 에 계수를 곱하면 곡선의 y값
+`model_matrix`의 1, 2열(절편, sex)을 뺀 나머지 열이 `s(age)`의 basis입니다.
+:::
+:::
+:::
+
+## GAM 결과 = basis × 계수
 
 ```{r}
 coef(m1)
+```
 
+::: columns
+::: {.column width="60%"}
+```{r, fig.width=10, fig.height=4.2}
 par(mfrow = c(1, 2))
-plot(sort(colon$age), model_matrix[,-c(1:2)] %*% coef(m1)[-c(1:2)], type = "l")
+plot(sort(colon$age),
+     model_matrix[,-c(1:2)] %*% coef(m1)[-c(1:2)], type = "l")
 plot(m1, shade = T, se = F)   ## plot(m1, select = 1)
 ```
+:::
+
+::: {.column width="40%"}
+::: highlight-box
+`model_matrix`에 계수를 곱하면 곡선의 y값이 됩니다. 왼쪽(직접 계산)과 오른쪽(`plot(m1)`)이 같습니다.
+:::
+:::
+:::
 
 ## Change basis function
 
-```{r}
+::: columns
+::: {.column width="55%"}
+```{r, fig.width=7.5, fig.height=4.8}
 m2 <- gam(time ~ s(age, bs = "cr") + sex, data = colon)
-model_matrix2 <- predict(m2, type = "lpmatrix", newdata = data.frame(age = sort(colon$age), sex = 1))
-matplot(sort(colon$age), model_matrix2[,-c(1:2)], type = "l", lty = 1, xlab = "Age", ylab = "Basis function")
+model_matrix2 <- predict(m2, type = "lpmatrix",
+  newdata = data.frame(age = sort(colon$age), sex = 1))
+matplot(sort(colon$age), model_matrix2[,-c(1:2)],
+        type = "l", lty = 1,
+        xlab = "Age", ylab = "Basis function")
 ```
+:::
+
+::: {.column width="45%"}
+::: highlight-box-blue
+`bs = "cr"`: cubic regression spline basis로 바꿉니다. 기본값은 thin plate regression spline(`"tp"`)입니다.
+:::
+:::
+:::
 
 ## Restricted df
 
-$k = 6$: df의 최대값을 6으로 제한
-
-```{r}
-m3 <- gam(time ~ s(age, bs = "cr", k = 6) + sex, data = colon)
-model_matrix3 <- predict(m3, type = "lpmatrix", newdata = data.frame(age = sort(colon$age), sex = 1))
-matplot(sort(colon$age), model_matrix3[,-c(1:2)], type = "l", lty = 1, xlab = "Age", ylab = "Basis function")
+::: columns
+::: {.column width="55%"}
+```{r, fig.width=7.5, fig.height=4.8}
+m3 <- gam(time ~ s(age, bs = "cr", k = 6) + sex,
+          data = colon)
+model_matrix3 <- predict(m3, type = "lpmatrix",
+  newdata = data.frame(age = sort(colon$age), sex = 1))
+matplot(sort(colon$age), model_matrix3[,-c(1:2)],
+        type = "l", lty = 1,
+        xlab = "Age", ylab = "Basis function")
 ```
+:::
+
+::: {.column width="45%"}
+::: highlight-box-teal
+$k = 6$: df의 최대값을 6으로 제한합니다. basis function 수가 줄어듭니다.
+:::
+:::
+:::
 
 ## Fix $\lambda$
 
-sp = 1000: $\lambda$ 1000으로 고정, 거의 직선을 의미
-
-```{r}
+::: columns
+::: {.column width="55%"}
+```{r, fig.width=7.5, fig.height=5}
 m4 <- gam(time ~ s(age, sp = 1000) + sex, data = colon)
 plot(m4)
 ```
+:::
+
+::: {.column width="45%"}
+::: highlight-box-purple
+`sp = 1000`: $\lambda$를 1000으로 고정합니다. penalty가 커서 거의 직선이 됩니다.
+:::
+:::
+:::
 
 # Other distribution
 
 ## Logistic
 
-`family = binomial`
-
--   해석에 주의: **log Odds**\
--   **exponential** transformation, **reference(OR =1) 설정** 필요
+::: highlight-box
+`family = binomial` — 해석에 주의: y축은 **log Odds**입니다. **exponential** transformation과 **reference(OR = 1) 설정**이 필요합니다.
+:::
 
 ::: columns
 ::: {.column width="50%"}
-```{r}
-m5 <- gam(status ~ s(age) + sex, data = colon, family = binomial)
+```{r, fig.width=6.5, fig.height=4.3}
+m5 <- gam(status ~ s(age) + sex, data = colon,
+          family = binomial)
 zz <- plot(m5, ylab = "Log Odds")
 ```
 :::
 
 ::: {.column width="50%"}
-```{r}
-plot(m5, trans = exp, ylab = "Odds Ratio", shade = T, shift = -min(zz[[1]]$fit))
+```{r, fig.width=6.5, fig.height=4.3}
+plot(m5, trans = exp, ylab = "Odds Ratio", shade = T,
+     shift = -min(zz[[1]]$fit))
 abline(h = 1, lty = 3)
 ```
 :::
@@ -252,19 +539,23 @@ abline(h = 1, lty = 3)
 
 ## Coxph
 
-`family = cox.ph` - `weights = status`
+::: highlight-box
+`family = cox.ph`, `weights = status` — 결과변수 자리에 `time`을 넣고 사건 여부는 weights로 줍니다.
+:::
 
 ::: columns
 ::: {.column width="50%"}
-```{r}
-m6 <-  gam(time ~ s(age) + sex + s(nodes), family=cox.ph, data= colon, weights = status)
+```{r, fig.width=6.5, fig.height=4.3}
+m6 <-  gam(time ~ s(age) + sex + s(nodes),
+           family=cox.ph, data= colon, weights = status)
 zz <- plot(m6, select = 1, ylab = "Log Hazard")
 ```
 :::
 
 ::: {.column width="50%"}
-```{r}
-plot(m6, select = 1, trans = exp, ylab = "Hazard Ratio", shade = T, shift = -min(zz[[1]]$fit))
+```{r, fig.width=6.5, fig.height=4.3}
+plot(m6, select = 1, trans = exp, ylab = "Hazard Ratio",
+     shade = T, shift = -min(zz[[1]]$fit))
 abline(h = 1, lty = 3)
 ```
 :::
@@ -272,52 +563,105 @@ abline(h = 1, lty = 3)
 
 ## Poisson
 
-`family = poisson` - exp trans
+::: highlight-box
+`family = poisson` — exp transformation으로 Risk Ratio를 그립니다. 예제: 일별 사망자 수(`nonacc`)와 미세먼지(`meanpm10`)
+:::
 
 ::: columns
 ::: {.column width="50%"}
-```{r}
-mort <- read.csv("https://raw.githubusercontent.com/zarathucorp/dongguk-regulatory-science-2027/main/docs/2027-01-07-gam/mort.csv")
-m7 <- gam(nonacc ~ s(meanpm10) + s(meantemp), data = mort, family = poisson)
+```{r, fig.width=6.5, fig.height=4}
+mort <- read.csv("docs/2027-01-07-gam/mort.csv")
+m7 <- gam(nonacc ~ s(meanpm10) + s(meantemp),
+          data = mort, family = poisson)
 zz <- plot(m7, select = 1, ylab = "Log RR")
 ```
 :::
 
 ::: {.column width="50%"}
-```{r}
-plot(m7, select = 1, trans = exp, ylab = "Risk Ratio", shade = T, shift = -min(zz[[1]]$fit))
+```{r, fig.width=6.5, fig.height=4}
+plot(m7, select = 1, trans = exp, ylab = "Risk Ratio",
+     shade = T, shift = -min(zz[[1]]$fit))
 abline(h = 1, lty = 3)
 ```
 :::
 :::
 
-## Quasi-poisson
+## Quasi-poisson: 언제 쓰나
 
-Poisson 분포의 가정 `평균=분산` 이 만족하지 않을 때.
+::: columns
+::: {.column width="50%"}
+Poisson 분포의 가정 `평균 = 분산`이 만족하지 않을 때 사용합니다.
 
 -   `family = quasipoisson`
--   $평균 = \phi * 분산$
--   곡선 자체는 그대로, 신뢰구간만 넓어짐(보수적 추정)
+-   $분산 = \phi \times 평균$
+-   곡선 자체는 그대로, 신뢰구간만 넓어집니다 (보수적 추정).
+:::
 
+::: {.column width="50%"}
 ```{r}
 c(mean(mort$nonacc), var(mort$nonacc))
 m7$scale.estimated
 ```
 
+::: highlight-box
+분산이 평균보다 크면(overdispersion) poisson의 신뢰구간은 지나치게 좁습니다.
+:::
+:::
+:::
+
+## Quasi-poisson: 결과
+
 ::: columns
 ::: {.column width="50%"}
-```{r}
-m8 <- gam(nonacc ~ s(meanpm10) + s(meantemp), data = mort, family = quasipoisson)
+```{r, fig.width=6.5, fig.height=4.3}
+m8 <- gam(nonacc ~ s(meanpm10) + s(meantemp),
+          data = mort, family = quasipoisson)
 zz <- plot(m8, select = 1, ylab = "Log RR")
 ```
 :::
 
 ::: {.column width="50%"}
-```{r}
-plot(m8, select = 1, trans = exp, ylab = "Risk Ratio", shade = T, shift = -min(zz[[1]]$fit))
+```{r, fig.width=6.5, fig.height=4.3}
+plot(m8, select = 1, trans = exp, ylab = "Risk Ratio",
+     shade = T, shift = -min(zz[[1]]$fit))
 abline(h = 1, lty = 3)
 ```
 :::
 :::
 
-# Thank you for your time
+## 정리 {.conclusion-slide}
+
+::: spacer-xs
+:::
+
+::: {.conclusion-layout}
+::: {.conclusion-hero}
+<div class="conclusion-kicker">핵심</div>
+<div class="conclusion-big">s(x)</div>
+<div class="conclusion-formula">gam(y ~ s(x) + covariates, family = ...)</div>
+
+GAM은 직선 대신 smoothing spline 곡선으로 비선형관계를 추정하고, $\lambda$는 데이터가 정합니다.
+:::
+
+::: {.conclusion-sidegrid}
+::: {.conclusion-card .cc-gray}
+**Spline 종류**
+
+LOWESS·cs·ns는 구간을 미리 정하고, smoothing spline은 penalty $\lambda$로 자동 조절합니다.
+:::
+
+::: {.conclusion-card .cc-purple}
+**결과 해석**
+
+edf로 비선형 정도를 보고, basis × 계수가 곡선이 됩니다. `bs`, `k`, `sp`로 조절할 수 있습니다.
+:::
+
+::: {.conclusion-card .cc-green}
+**family**
+
+normal, binomial, cox.ph, poisson, quasipoisson. 비율 척도는 `trans = exp`와 reference 1로 그립니다.
+:::
+:::
+:::
+
+# 감사합니다 {background-color="#2A3D21"}

@@ -46,12 +46,12 @@ a %>%
 
 
 
-b <- subset(a, Age >= 50) 
+b <- subset(a, Age >= 50, select = -STRESS_EXIST)   ## 문자 변수는 빼야 평균이 NA가 안 됨
 aggregate(. ~ Sex + Smoking, data = b, 
           FUN = function(x){c(mean = mean(x), sd = sd(x))})
 
 a %>% 
-  subset(Age >= 50) %>% 
+  subset(Age >= 50, select = -STRESS_EXIST) %>% 
   aggregate(. ~ Sex + Smoking, data = ., 
             FUN = function(x){c(mean = mean(x), sd = sd(x))})
 

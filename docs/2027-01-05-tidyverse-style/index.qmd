@@ -2,14 +2,16 @@
 title: "R 데이터 매니지먼트: tidyverse"
 subtitle: "1일차 | R 데이터 매니지먼트"
 author: "김진섭"
-date: "2027.01.05"
+date: "2027-01-05"
+date-format: "YYYY.MM.DD"
+lang: ko
 format:
   revealjs:
     theme: ../slides_assets/zarathu_theme.scss
     css:
       - ../slides_assets/custom-style.css
       - ../slides_assets/custom-style-fullbg.css
-      - ../slides_assets/custom-xaringan-compat.css
+      - ../slides_assets/lecture.css
     title-slide-attributes:
       data-background-image: ../slides_assets/bg.png
       data-background-size: cover
@@ -26,260 +28,431 @@ format:
     height: 900
 execute:
   echo: true
-  eval: false
+  eval: true
   warning: false
   message: false
+knitr:
+  opts_knit:
+    root.dir: "../.."
 editor: visual
 ---
 
 ```{r}
 #| include: false
-#| eval: true
-library(magrittr); library(dplyr); library(rmarkdown); library(knitr)
-a <- read.csv("https://raw.githubusercontent.com/jinseob2kim/R-skku-biohrs/main/data/smc_example1.csv")
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 118, pillar.print_min = 6, pillar.print_max = 6, dplyr.summarise.inform = FALSE)
+library(magrittr); library(dplyr)
+a <- read.csv("data/smc_example1.csv")
 ```
 
-## Executive Summary
+## 목차
 
-::: large
-[tidyverse](https://www.tidyverse.org/)는 직관적인 코드를 장점으로 원래의 R 문법을 빠르게 대체하고 있다.
+::: {style="padding: 10px 40px;"}
 
-- [magrittr](https://magrittr.tidyverse.org/) 패키지의 `%>%` 연산자로 의식의 흐름대로 코딩한다.
-
-- [dplyr](https://dplyr.tidyverse.org/) 패키지의 `select`, `mutate`, `filter`, `group_by`, `summarize` 함수는 `%>%` 와 찰떡궁합이다.
+::: {.highlight-box}
+**01. magrittr: `%>%`** — 의식의 흐름대로 코딩하는 pipe 연산자
 :::
 
-## 강의록
-
-::: large
-전체 강의록은 아래에서 볼 수 있다.
+::: {.highlight-box-blue}
+**02. dplyr: 행과 열 다루기** — `filter`, `arrange`, `select`
 :::
 
-<https://blog.zarathu.com/posts/2019-01-03-rdatamanagement/>
+::: {.highlight-box-teal}
+**03. dplyr: 변수 생성과 그룹 요약** — `mutate`, `transmute`, `group_by`, `summarize`
+:::
+
+::: {.highlight-box-purple}
+**04. 기본 R과 비교** — 같은 실습을 두 방식으로 풀어보기
+:::
+
+:::
+
+## 오늘의 목표 {.intro-slide}
+
+::: spacer-xs
+:::
+
+::: accent-box
+[tidyverse](https://www.tidyverse.org/)는 직관적인 코드를 장점으로 기존 R 문법을 빠르게 대체하고 있습니다.
+:::
+
+::: columns
+::: {.column width="58%"}
+[**학습 목표**]{.section-title}
+
+-   [magrittr](https://magrittr.tidyverse.org/)의 `%>%` 연산자로 의식의 흐름대로 코딩합니다.
+-   [dplyr](https://dplyr.tidyverse.org/)의 `select`, `mutate`, `filter`, `group_by`, `summarize`를 `%>%`와 함께 씁니다.
+-   기본 R 코드(`subset`, `order`, `aggregate`)와 dplyr 코드를 비교합니다.
+:::
+
+::: {.column width="42%"}
+::: highlight-box-gray
+**사용 데이터 · 자료**
+
+-   `data/smc_example1.csv`: 심혈관 코호트 예시 데이터 (1,000명 × 14개 변수)
+-   패키지: `magrittr`, `dplyr`
+-   코드: `code/2027-01-05-tidyverse-style.R`
+-   전체 강의록: <https://blog.zarathu.com/posts/2019-01-03-rdatamanagement/>
+:::
+:::
+:::
 
 # magrittr: `%>%`
 
 ## 하나만 기억해야 한다면 `%>%`
 
-::: large
-- 단축키 Ctrl + Shift + M (**OS X**: Cmd + Shift + M)
+::: columns
+::: {.column width="40%"}
+::: highlight-box
+**단축키**
 
-- 의식 흐름대로 코딩 가능.
+Ctrl + Shift + M (macOS: Cmd + Shift + M)
 :::
 
+::: highlight-box-blue
+**의식의 흐름대로**
+
+"`a`를 가져와서 → `head`를 보여줘" 순서로 코드를 씁니다.
+:::
+:::
+
+::: {.column width="60%"}
 ```{r}
+#| eval: false
 a <- read.csv("https://raw.githubusercontent.com/jinseob2kim/R-skku-biohrs/main/data/smc_example1.csv")
-library(magrittr)
-a %>% head
 ```
 
 ```{r}
-#| echo: false
-#| eval: true
-a %>% head %>% paged_table
+a <- read.csv("data/smc_example1.csv")   ## 저장소의 로컬 파일
+library(magrittr)
+```
+:::
+:::
+
+```{r}
+a %>% head
 ```
 
 ## `a`의 `head`를 보여줘
 
-::: large
-- `head(a)` 와 `a %>% head` 는 동일한 코드.
-
-- 후자가 생각의 흐름을 그대로 반영.
+::: highlight-box
+`head(a)`와 `a %>% head`는 같은 코드입니다. 후자가 생각의 흐름을 그대로 반영합니다.
 :::
 
 ```{r}
+#| eval: false
 head(a)
 a %>% head                ## 동일
 a %>% head()              ## 동일
 ```
 
-## `%>%`: 함수 입력값을 앞으로 빼옴.
-
-::: large
-첫 입력값은 그냥 빼오면 됨
-
-- `f(x, y)` = `x %>% f(y)`
-
-첫 입력값이 아니라면 `.` 으로 흔적을 남겨야
+::: spacer-sm
 :::
 
+::: highlight-box-gray
+함수의 입력값이 하나뿐이면 괄호 `()`를 생략해도 됩니다.
+:::
+
+## `%>%`: 함수 입력값을 앞으로 빼옵니다
+
+::: columns
+::: {.column width="45%"}
+::: highlight-box
+**첫 입력값**은 그냥 앞으로 빼면 됩니다.
+
+`f(x, y)` = `x %>% f(y)`
+:::
+
+::: highlight-box-purple
+첫 입력값이 **아니라면** `.`으로 흔적을 남겨야 합니다.
+:::
+:::
+
+::: {.column width="55%"}
 ```{r}
+#| eval: false
 a %>% head(n = 10)
 10 %>% head(a, .)
 10 %>% head(a, n = .)
 ```
 
+```{r}
+#| echo: false
+options(width = 64)
+10 %>% head(a[, 1:7], .)
+options(width = 118)
+```
+:::
+:::
+
 ## 실습 1: `%>%` 써보기
 
-::: large
-데이터셋 `a` 에서 **남자만** 뽑고, 기본 R 방법과 비교하기.
+::: accent-box
+데이터셋 `a`에서 **남자만** 뽑고, 기본 R 방법과 비교하십시오.
 :::
 
 ```{r}
+#| eval: false
 subset(a, Sex == "M")
 a %>% subset(Sex == "M")
 ```
 
 ```{r}
 #| echo: false
-#| eval: true
-a %>% subset(Sex == "M") %>% paged_table
+a %>% subset(Sex == "M") %>% head
 ```
 
 ## 실습 2: 변수 선택
 
-::: large
-**Sex** 변수만 고르기
+::: accent-box
+**Sex** 변수만 고르십시오.
 :::
 
+::: columns
+::: {.column width="50%"}
+[**기본 R**]{.section-title}
+
 ```{r}
-## original
+#| eval: false
 a$Sex                  ## data.frame style
 a[, "Sex"]             ## matrix style
 a[["Sex"]]             ## list style
+```
+:::
 
-## tidyverse style
+::: {.column width="50%"}
+[**tidyverse style**]{.section-title}
+
+```{r}
+#| eval: false
 a %>% .$Sex
 a %>% .[, "Sex"]
 a %>% .[["Sex"]]
 ```
+:::
+:::
 
-## 여러 함수 같이 쓸 때
+```{r}
+a %>% .$Sex %>% head(20)
+```
 
-::: large
+## 여러 함수를 같이 쓸 때
+
+::: accent-box
 `a`에서 **남자만** 뽑아서 **`head`**를 보여줘
 :::
 
 ```{r}
+#| eval: false
 head(subset(a, Sex == "M"))
+```
+
+```{r}
 a %>% subset(Sex == "M") %>% head
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% subset(Sex == "M") %>% head %>% paged_table
-```
+::: highlight-box-gray
+함수를 겹쳐 쓰면 안쪽부터 읽어야 하지만, `%>%`로 이으면 왼쪽에서 오른쪽으로 읽힙니다.
+:::
 
 ## 예: 회귀분석
 
-::: large
-**남자만** 뽑아 **회귀분석**을 수행하고 그 **계수와 p-value** 보여주기
+::: accent-box
+**남자만** 뽑아 **회귀분석**을 하고 그 **계수와 p-value**를 보여주십시오.
 :::
 
+::: columns
+::: {.column width="50%"}
 ```{r}
+#| results: hide
 b <- subset(a, Sex == "M")
-model <- glm(DM ~ Age + Weight + BMI, data = b, family = binomial)
+model <- glm(DM ~ Age + Weight + BMI,
+             data = b, family = binomial)
 summ.model <- summary(model)
 summ.model$coefficients
 ```
 
+::: highlight-box-purple
+중간 결과물 **b, model, summ.model**이 필요합니다.
+:::
+:::
+
+::: {.column width="50%"}
 ```{r}
 #| echo: false
-#| eval: true
-b <- subset(a, Sex == "M")
-model <- glm(DM ~ Age + Weight + BMI, data = b, family = binomial)
-summ.model <- summary(model)
-summ.model$coefficients %>% round(3) %>% as.data.frame %>% paged_table
+options(width = 64)
+summ.model$coefficients %>% round(3)
+options(width = 118)
 ```
-
-중간 결과물인 **b, model, summ.model** 필요
+:::
+:::
 
 ## 회귀분석 with `%>%`
 
+::: columns
+::: {.column width="50%"}
 ```{r}
+#| results: hide
 a %>%
   subset(Sex == "M") %>%
-  glm(DM ~ Age + Weight + BMI, data = ., family = binomial) %>%
+  glm(DM ~ Age + Weight + BMI,
+      data = ., family = binomial) %>%
   summary %>%
   .$coefficients
 ```
 
+::: highlight-box
+읽기 쉽고, 중간 결과물이 필요 없습니다.
+:::
+:::
+
+::: {.column width="50%"}
 ```{r}
 #| echo: false
-#| eval: true
+options(width = 64)
 a %>%
   subset(Sex == "M") %>%
   glm(DM ~ Age + Weight + BMI, data = ., family = binomial) %>%
   summary %>%
-  .$coefficients %>% round(3) %>% as.data.frame %>% paged_table
+  .$coefficients %>% round(3)
+options(width = 118)
 ```
+:::
+:::
 
-읽기 쉬움, 중간결과물 필요없음
+## 각 줄은 꼭 `%>%`로 끝나야 합니다
 
-## 각 줄은 꼭 `%>%` 로 끝나야 한다
+::: columns
+::: {.column width="50%"}
+[**틀림 (X)**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>% subset(Sex == "M")
   %>% head
 ```
+:::
 
-**(X)**
+::: {.column width="50%"}
+[**맞음 (O)**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>% subset(Sex == "M") %>%
   head
 ```
-
-**(O)**
-
-::: large
-오늘 강의에서 **`%>%` 만 익숙해지면 성공**
+:::
 :::
 
-## 실습 3
-
-::: large
-**50세 이상**만 뽑아서, **성별과 흡연력** 에 따른 **모든 변수**들의 **평균, 표준편차**를 구하라. (`aggregate`)
+::: spacer-md
 :::
+
+::: key-message-bar
+**오늘 강의에서 `%>%`만 익숙해지면 성공입니다.**
+
+줄이 `%>%`로 끝나지 않으면 R은 그 줄에서 명령이 끝났다고 판단합니다.
+:::
+
+## 실습 3: `aggregate`
+
+::: accent-box
+**50세 이상**만 뽑아서, **성별과 흡연력**에 따른 **모든 변수**의 **평균, 표준편차**를 구하십시오. (`aggregate`)
+:::
+
+::: columns
+::: {.column width="50%"}
+[**기본 R**]{.section-title}
 
 ```{r}
-b <- subset(a, Age >= 50)
+#| eval: false
+b <- subset(a, Age >= 50, select = -STRESS_EXIST)
 aggregate(. ~ Sex + Smoking, data = b,
-          FUN = function(x){c(mean = mean(x), sd = sd(x))})
+          FUN = function(x){
+            c(mean = mean(x), sd = sd(x))
+          })
 ```
 
-`aggregate` 는 범주형 변수를 알아서 제외해줌.
+::: highlight-box-purple
+문자 변수(`STRESS_EXIST`)가 섞이면 평균이 `NA`가 되므로 `select =`로 미리 뺍니다.
+:::
+:::
 
-`%>%` : 중간결과물인 **b** 필요없음
+::: {.column width="50%"}
+[**`%>%`: 중간 결과물 b가 필요 없음**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>%
-  subset(Age >= 50) %>%
+  subset(Age >= 50, select = -STRESS_EXIST) %>%
   aggregate(. ~ Sex + Smoking, data = .,
-            FUN = function(x){c(mean = mean(x), sd = sd(x))})
+            FUN = function(x){
+              c(mean = mean(x), sd = sd(x))
+            })
 ```
+:::
+:::
+
+## 실습 3: 결과
+
+```{r}
+#| echo: false
+a %>%
+  subset(Age >= 50, select = -STRESS_EXIST) %>%
+  aggregate(. ~ Sex + Smoking, data = .,
+            FUN = function(x){c(mean = mean(x), sd = sd(x))}) %>%
+  .[, 1:6]
+```
+
+::: highlight-box-gray
+결과의 앞 6개 열만 표시했습니다. 각 변수마다 `mean`, `sd` 두 열이 만들어집니다.
+:::
 
 ## 실습 3: 결과 저장
 
-결과를 **out** 에 저장
+::: columns
+::: {.column width="50%"}
+[**`<-`로 out에 저장**]{.section-title}
 
 ```{r}
+#| eval: false
 out <- a %>%
-  subset(Age >= 50) %>%
+  subset(Age >= 50, select = -STRESS_EXIST) %>%
   aggregate(. ~ Sex + Smoking, data = .,
-            FUN = function(x){c(mean = mean(x), sd = sd(x))})
+            FUN = function(x){
+              c(mean = mean(x), sd = sd(x))
+            })
 ```
+:::
 
-`->` 도 가능하지만 잘 쓰지 않는다.
+::: {.column width="50%"}
+[**`->`도 가능**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>%
-  subset(Age >= 50) %>%
+  subset(Age >= 50, select = -STRESS_EXIST) %>%
   aggregate(. ~ Sex + Smoking, data = .,
-            FUN = function(x){c(mean = mean(x), sd = sd(x))}) -> out
+            FUN = function(x){
+              c(mean = mean(x), sd = sd(x))
+            }) -> out
 ```
+:::
+:::
 
-# dplyr
+::: highlight-box-gray
+`->`도 쓸 수 있지만 잘 쓰지 않습니다. 결과 이름이 맨 앞에 오는 `<-`가 읽기 편합니다.
+:::
 
-## 데이터 다루는 함수들 모음
+# dplyr: 행과 열 다루기
 
-::: large
-- 기본 R 함수보다 깔끔
+## 데이터 다루는 함수 모음
+
+::: highlight-box
+dplyr 함수는 기본 R 함수보다 깔끔합니다. `library(dplyr)`만 불러오면 `%>%`도 같이 쓸 수 있습니다.
 :::
 
 ```{r}
-library(dplyr)                                  ## 따로 magrittr 불러올 필요 없음.
+library(dplyr)                    ## 따로 magrittr 불러올 필요 없음
 a %>%
   filter(Age >= 50) %>%
   select(-STRESS_EXIST) %>%       ## 범주형 변수 제외
@@ -287,250 +460,322 @@ a %>%
   summarize_all(list(mean = mean, sd = sd))
 ```
 
+## `filter`: `subset`과 비슷
+
+::: columns
+::: {.column width="45%"}
 ```{r}
-#| echo: false
-#| eval: true
-a %>%
-  filter(Age >= 50) %>%
-  select(-STRESS_EXIST) %>%
-  group_by(Sex, Smoking) %>%
-  summarize_all(list(mean = mean, sd = sd)) %>% paged_table()
-```
-
-## `filter`: `subset` 과 비슷
-
-::: large
-`subset` 과 거의 동일
-:::
-
-```{r}
+#| eval: false
 subset(a, Sex == "M")
 a %>% subset(Sex == "M")
 filter(a, Sex == "M")
 a %>% filter(Sex == "M")
 ```
+:::
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% filter(Sex == "M") %>% paged_table
-```
-
-## 여러 조건일 때 편함
-
-::: large
-- `&` 대신 `,` 가능
-- `between`: 범위 설정
+::: {.column width="55%"}
+::: highlight-box
+`filter`는 `subset`과 거의 같습니다. 네 줄 모두 같은 결과입니다.
+:::
+:::
 :::
 
 ```{r}
-a %>% subset(Age >= 50 & Age <= 60)
-a %>% filter(Age >= 50, Age <= 60)   # ,
-a %>% filter(between(Age, 50, 60))   # between 50 and 60
+a %>% filter(Sex == "M") %>% head
 ```
 
+## 여러 조건일 때 편합니다
+
+::: columns
+::: {.column width="55%"}
 ```{r}
-#| echo: false
-#| eval: true
-a %>% filter(between(Age, 50, 60)) %>% paged_table
+#| eval: false
+a %>% subset(Age >= 50 & Age <= 60)
+a %>% filter(Age >= 50, Age <= 60)   ## ,
+a %>% filter(between(Age, 50, 60))   ## 50–60 사이
+```
+:::
+
+::: {.column width="45%"}
+::: highlight-box
+-   `&` 대신 `,`를 쓸 수 있습니다.
+-   `between`으로 범위를 지정합니다.
+:::
+:::
+:::
+
+```{r}
+a %>% filter(between(Age, 50, 60)) %>% head
 ```
 
 ## `arrange`: 정렬
 
-::: large
-- `order` 는 순서만 보여줌. `arrange` 는 바로 정렬까지.
-:::
-
+::: columns
+::: {.column width="45%"}
 ```{r}
+#| eval: false
 a[order(a$Age), ]
 a %>% .[order(.$Age), ]
 a %>% arrange(Age)
 ```
+:::
+
+::: {.column width="55%"}
+::: highlight-box
+`order`는 순서만 알려주고, `arrange`는 바로 정렬까지 합니다.
+:::
+:::
+:::
 
 ```{r}
-#| echo: false
-#| eval: true
-a %>% arrange(Age) %>% paged_table
+a %>% arrange(Age) %>% head
 ```
 
-## `desc` 내림차순
+## `desc`: 내림차순
 
+::: columns
+::: {.column width="45%"}
 ```{r}
+#| eval: false
 a[order(a$Age, -a$BMI), ]
 a %>% .[order(.$Age, -.$BMI), ]
 a %>% arrange(Age, desc(BMI))
 ```
+:::
+
+::: {.column width="55%"}
+::: highlight-box
+나이는 오름차순, 같은 나이 안에서는 BMI 내림차순으로 정렬합니다.
+:::
+:::
+:::
 
 ```{r}
-#| echo: false
-#| eval: true
-a %>% arrange(Age, desc(BMI)) %>% paged_table
+a %>% arrange(Age, desc(BMI)) %>% head
 ```
 
 ## `select`: 변수 선택
 
+::: columns
+::: {.column width="55%"}
 ```{r}
+#| eval: false
 a[, c("Sex", "Age", "Height")]
 a %>% .[, c("Sex", "Age", "Height")]
 a %>% select(Sex, Age, Height)
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% select(Sex, Age, Height) %>% paged_table
-```
-
-## 여러 표현방법
+[**여러 표현 방법**]{.section-title}
 
 ```{r}
-a %>% select(Sex:Height)          ## Sex 부터 Height 사이의 모든 변수
+#| eval: false
+a %>% select(Sex:Height)   ## Sex부터 Height 사이 모든 변수
 a %>% select(2, 3, 4)
 a %>% select(c(2, 3, 4))
 a %>% select(2:4)
 ```
+:::
+
+::: {.column width="45%"}
+::: highlight-box
+변수 이름에 따옴표가 필요 없고, `:`로 범위를 지정할 수 있습니다.
+:::
+
+```{r}
+a %>% select(Sex, Age, Height) %>% head
+```
+:::
+:::
 
 ## 특정 변수 제외
 
+::: columns
+::: {.column width="55%"}
 ```{r}
+#| eval: false
 a[, setdiff(names(a), c("Sex", "Age", "Height"))]
 a %>% select(-Sex, -Age, -Height)
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% select(-Sex, -Age, -Height) %>% paged_table
-```
-
-## 여러 표현방법
+[**여러 표현 방법**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>% select(-2, -3, -4)
 a %>% select(-(2:4))
 a %>% select(-c(2, 3, 4))
-
 a %>% select(-(Sex:Height))
 ```
+:::
 
-## 특정 조건
-
-::: large
-**\_date** 로 끝나는 변수들만 고르고 싶다면?
+::: {.column width="45%"}
+::: highlight-box
+`-`를 붙이면 그 변수를 뺍니다.
+:::
+:::
 :::
 
 ```{r}
-a[, grep("_date", names(a))]          ## "_date" 포함
-a %>% .[, grep("_date", names(.))]
-a %>% select(ends_with("date"))       ## "_date" 로 끝남
+a %>% select(-Sex, -Age, -Height) %>% head
 ```
 
+## 특정 조건으로 변수 고르기
+
+::: accent-box
+**\_date**로 끝나는 변수만 고르고 싶다면?
+:::
+
+::: columns
+::: {.column width="55%"}
 ```{r}
-#| echo: false
-#| eval: true
-a %>% select(ends_with("date")) %>% paged_table
+#| eval: false
+a[, grep("_date", names(a))]           ## "_date" 포함
+a %>% .[, grep("_date", names(.))]
+a %>% select(ends_with("date"))        ## "date"로 끝남
 ```
+:::
 
-## `select` 와 함께하는 함수들
+::: {.column width="45%"}
+```{r}
+a %>% select(ends_with("date")) %>% head
+```
+:::
+:::
 
-::: large
-`starts_with("abc")`: "abc"로 시작하는 이름
+## `select`와 함께 쓰는 함수
 
-`ends_with("xyz")`: "xyz"로 끝나는 이름
+::: columns
+::: {.column width="50%"}
+::: highlight-box
+**`starts_with("abc")`** — "abc"로 시작하는 이름
+:::
 
-`contains("ijk")`: "ijk"를 포함하는 이름
+::: highlight-box-blue
+**`ends_with("xyz")`** — "xyz"로 끝나는 이름
+:::
 
-`one_of(c("a", "b", "c"))`: 변수명이 a, b, c 중 하나
+::: highlight-box-teal
+**`contains("ijk")`** — "ijk"를 포함하는 이름
+:::
+:::
 
-`num_range("x", 1:3)`: x1, x2, x3
+::: {.column width="50%"}
+::: highlight-box-purple
+**`one_of(c("a", "b", "c"))`** — 변수명이 a, b, c 중 하나
+:::
+
+::: highlight-box-gray
+**`num_range("x", 1:3)`** — x1, x2, x3
+:::
+:::
 :::
 
 ## 실습 4
 
-::: large
-**남자** 만 골라, **Sex:HTN** 사이의 변수들만 뽑고, 나이로 정렬하라.
+::: accent-box
+**남자**만 골라, **Sex:HTN** 사이의 변수만 뽑고, 나이로 정렬하십시오.
 :::
 
+[**dplyr**]{.section-title}
+
 ```{r}
+#| eval: false
 a %>% filter(Sex == "M") %>% select(Sex:HTN) %>% arrange(Age)
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% filter(Sex == "M") %>% select(Sex:HTN) %>% arrange(Age) %>% paged_table
-```
-
-## 실습 4: 기본 R 스타일
+[**기본 R 스타일**]{.section-title}
 
 ```{r}
+#| eval: false
 a %>% subset(Sex == "M") %>% .[, c("Sex", "Age", "Height", "Weight", "BMI", "DM", "HTN")] %>% .[order(.$Age), ]
 a %>% subset(Sex == "M") %>% .[, 2:8] %>% .[order(.$Age), ]
 ```
 
 ```{r}
 #| echo: false
-#| eval: true
-a %>% filter(Sex == "M") %>% select(Sex:HTN) %>% arrange(Age) %>% paged_table
+a %>% filter(Sex == "M") %>% select(Sex:HTN) %>% arrange(Age) %>% head
 ```
+
+# dplyr: 변수 생성과 그룹 요약
 
 ## `mutate`: 변수 생성
 
-::: large
-**Old**, **Overweight** 변수 만들기
+::: accent-box
+**Old**, **Overweight** 변수를 만드십시오.
 :::
 
 ```{r}
-a$old <- as.integer(a$Age >= 65)
+#| eval: false
+a$old <- as.integer(a$Age >= 65)                ## 기본 R
 a$overweight <- as.integer(a$BMI >= 27)
+```
+
+```{r}
+#| eval: false
 a %>% mutate(Old = as.integer(Age >= 65), Overweight = as.integer(BMI >= 27))
 ```
 
 ```{r}
 #| echo: false
-#| eval: true
-a %>% mutate(Old = as.integer(Age >= 65), Overweight = as.integer(BMI >= 27)) %>% paged_table
+a %>% mutate(Old = as.integer(Age >= 65), Overweight = as.integer(BMI >= 27)) %>%
+  select(Sex:BMI, Old, Overweight) %>% head
 ```
+
+::: highlight-box-gray
+결과에서 일부 변수만 표시했습니다. 새 변수는 데이터의 맨 뒤에 붙습니다.
+:::
 
 ## `transmute`: 만든 변수만 보여주기
 
+::: columns
+::: {.column width="60%"}
 ```{r}
 a %>% transmute(Old = as.integer(Age >= 65),
-                Overweight = as.integer(BMI >= 27))
+                Overweight = as.integer(BMI >= 27)) %>%
+  head
 ```
+:::
 
-```{r}
-#| echo: false
-#| eval: true
-a %>% transmute(Old = as.integer(Age >= 65),
-                Overweight = as.integer(BMI >= 27)) %>% paged_table
-```
+::: {.column width="40%"}
+::: highlight-box
+`mutate`는 기존 변수에 새 변수를 붙이고, `transmute`는 새로 만든 변수만 남깁니다.
+:::
+:::
+:::
 
 ## `group_by` & `summarize`
 
-::: large
-**그룹**으로 나누고, **요약통계량**을 구한다
+::: highlight-box
+**그룹**으로 나누고, **요약통계량**을 구합니다.
 :::
 
+::: columns
+::: {.column width="50%"}
 ```{r}
+#| results: hide
 a %>%
   group_by(Sex, Smoking) %>%
-  summarize(count = n(),              ## n()는 샘플수
+  summarize(count = n(),        ## n()은 샘플수
             meanBMI = mean(BMI),
             sdBMI = sd(BMI))
 ```
+:::
 
+::: {.column width="50%"}
 ```{r}
 #| echo: false
-#| eval: true
+options(width = 64)
 a %>%
   group_by(Sex, Smoking) %>%
   summarize(count = n(),
             meanBMI = mean(BMI),
-            sdBMI = sd(BMI)) %>% paged_table
+            sdBMI = sd(BMI))
+options(width = 118)
 ```
+:::
+:::
 
-## `summarize_all` 모든 변수에 적용
+## `summarize_all`: 모든 변수에 적용
 
 ```{r}
 a %>%
@@ -539,18 +784,11 @@ a %>%
   summarize_all(mean)
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>%
-  filter(Age >= 50) %>%
-  group_by(Sex, Smoking) %>%
-  summarize_all(mean) %>% paged_table
-```
+::: highlight-box-purple
+범주형 변수(`STRESS_EXIST`)의 평균은 `NA`로 나옵니다.
+:::
 
-범주형 변수의 평균은 `NA` 로 나온다.
-
-## `summarize_all` with 여러 함수
+## `summarize_all`: 여러 함수
 
 ```{r}
 a %>%
@@ -560,53 +798,106 @@ a %>%
   summarize_all(list(mean = mean, sd = sd))
 ```
 
-```{r}
-#| echo: false
-#| eval: true
-a %>%
-  filter(Age >= 50) %>%
-  select(-STRESS_EXIST) %>%
-  group_by(Sex, Smoking) %>%
-  summarize_all(list(mean = mean, sd = sd)) %>% paged_table
-```
+::: highlight-box-gray
+함수 이름이 변수명 뒤에 붙어 `Age_mean`, `Age_sd`처럼 열이 만들어집니다.
+:::
+
+# 기본 R과 비교
 
 ## 실습 5: 실습 3과 비교
 
-::: large
-**50세 이상**만 뽑아서, **성별과 흡연력** 에 따른 **모든 변수**들의 **평균, 표준편차**를 구하라.
+::: accent-box
+**50세 이상**만 뽑아서, **성별과 흡연력**에 따른 **모든 변수**의 **평균, 표준편차**를 구하십시오.
 :::
 
-```{r}
-a %>%
-  subset(Age >= 50) %>%
-  aggregate(. ~ Sex + Smoking, data = .,
-            FUN = function(x){c(mean = mean(x), sd = sd(x))})
-```
+::: columns
+::: {.column width="50%"}
+[**기본 R: aggregate**]{.section-title}
 
 ```{r}
+#| eval: false
+a %>%
+  subset(Age >= 50, select = -STRESS_EXIST) %>%
+  aggregate(. ~ Sex + Smoking, data = .,
+            FUN = function(x){
+              c(mean = mean(x), sd = sd(x))
+            })
+```
+:::
+
+::: {.column width="50%"}
+[**dplyr**]{.section-title}
+
+```{r}
+#| eval: false
 a %>%
   filter(Age >= 50) %>%
-  select(-STRESS_EXIST) %>%       ## 범주형 변수 제외
+  select(-STRESS_EXIST) %>%   ## 범주형 변수 제외
   group_by(Sex, Smoking) %>%
   summarize_all(list(mean = mean, sd = sd))
 ```
+:::
+:::
+
+::: highlight-box-gray
+두 방법 모두 범주형 변수를 먼저 빼야 합니다. dplyr는 각 단계가 무엇을 하는지 함수 이름으로 바로 읽힙니다.
+:::
 
 ## dplyr 치트시트
 
-::: large
-데이터 변형(data transformation) 치트시트 한 장이면 오늘 배운 함수를 모두 정리할 수 있다.
+::: columns
+::: {.column width="55%"}
+::: highlight-box
+데이터 변형(data transformation) 치트시트 한 장이면 오늘 배운 함수를 모두 정리할 수 있습니다.
 :::
 
 <https://github.com/rstudio/cheatsheets/raw/master/data-transformation.pdf>
-
-## Executive Summary
-
-::: large
-[tidyverse](https://www.tidyverse.org/)는 직관적인 코드를 장점으로 원래의 R 문법을 빠르게 대체하고 있다.
-
-- [magrittr](https://magrittr.tidyverse.org/) 패키지의 `%>%` 연산자로 의식의 흐름대로 코딩한다.
-
-- [dplyr](https://dplyr.tidyverse.org/) 패키지의 `select`, `mutate`, `filter`, `group_by`, `summarize` 함수는 `%>%` 와 찰떡궁합이다.
 :::
 
-# 감사합니다
+::: {.column width="45%"}
+::: highlight-box-gray
+**오늘 다룬 함수**
+
+-   행: `filter`, `arrange`
+-   열: `select`, `mutate`, `transmute`
+-   요약: `group_by`, `summarize`, `summarize_all`
+:::
+:::
+:::
+
+## 정리 {.conclusion-slide}
+
+::: spacer-xs
+:::
+
+::: {.conclusion-layout}
+::: {.conclusion-hero}
+<div class="conclusion-kicker">tidyverse</div>
+<div class="conclusion-big">%>% 하나면 됩니다</div>
+<div class="conclusion-formula">a %>% filter() %>% select() %>% group_by() %>% summarize()</div>
+
+의식의 흐름대로 코드를 쓰고, 중간 결과물 없이 한 번에 분석합니다.
+:::
+
+::: {.conclusion-sidegrid}
+::: {.conclusion-card .cc-gray}
+**magrittr**
+
+`%>%`로 함수 입력값을 앞으로 빼고, 첫 입력값이 아니면 `.`으로 표시
+:::
+
+::: {.conclusion-card .cc-purple}
+**dplyr: 행과 열**
+
+`filter`, `arrange`, `desc`, `select`, `ends_with` 등
+:::
+
+::: {.conclusion-card .cc-green}
+**dplyr: 변수와 요약**
+
+`mutate`, `transmute`, `group_by`, `summarize`, `summarize_all`
+:::
+:::
+:::
+
+# 감사합니다 {background-color="#2A3D21"}

@@ -1,13 +1,13 @@
 ## Calculate CCI: based previous records
 library(parallel)
 
-source("code/datatable-2-inclusion.R")
+source("code/2027-01-06-nhis-cohort/datatable-2-inclusion.R") ## 2단계 결과 불러오기
 data.asd  ## Inclusion data
 
 code.cci <- list(
   MI = c("I21", "I22", "I252"),
   CHF = c(paste0("I", c("099", 110, 130, 132, 255, 420, 425:429, 43, 50)), "P290"),
-  Peripheral_VD = c(paste0("I", 70, 71, 731, 738, 739, 771, 790, 792), paste0("K", c(551, 558, 559)), "Z958", "Z959"),
+  Peripheral_VD = c(paste0("I", c(70, 71, 731, 738, 739, 771, 790, 792)), paste0("K", c(551, 558, 559)), "Z958", "Z959"),
   Cerebro_VD = c("G45", "G46", "H340", paste0("I", 60:69)),
   Dementia = c(paste0("F0", c(0:3, 51)), "G30", "G311"),
   Chronic_pulmonary_dz = c("I278", "I279", paste0("J", c(40:47, 60:67, 684, 701, 703))),

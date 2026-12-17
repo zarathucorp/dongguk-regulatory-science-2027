@@ -1,15 +1,17 @@
 ---
-title: "R 기본 스타일"
+title: "R 데이터 매니지먼트: 기본 R"
 subtitle: "1일차 | R 데이터 매니지먼트"
 author: "김진섭"
-date: "2027.01.05"
+date: "2027-01-05"
+date-format: "YYYY.MM.DD"
+lang: ko
 format:
   revealjs:
     theme: ../slides_assets/zarathu_theme.scss
     css:
       - ../slides_assets/custom-style.css
       - ../slides_assets/custom-style-fullbg.css
-      - ../slides_assets/custom-xaringan-compat.css
+      - ../slides_assets/lecture.css
     title-slide-attributes:
       data-background-image: ../slides_assets/bg.png
       data-background-size: cover
@@ -25,80 +27,901 @@ format:
     width: 1600
     height: 900
 execute:
-  echo: false
+  echo: true
+  eval: true
   warning: false
   message: false
-  eval: false
+knitr:
+  opts_knit:
+    root.dir: "../.."
 editor: visual
 ---
 
-## 오늘의 목표
+```{r}
+#| include: false
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 56)
+```
 
-::: {.large}
-- R 객체, 벡터, 데이터프레임의 기본 문법을 확인합니다.
-- 데이터를 읽고 필요한 행과 열을 선택합니다.
-- 기초 정리 코드를 스크립트로 남깁니다.
-:::
-
-::: {.highlight-box}
-수업에서는 예시 데이터, 코드, 결과물을 한 흐름으로 정리합니다.
-:::
-
-## 강의 흐름
+## 목차
 
 ::: {style="padding: 10px 40px;"}
 
-::: .{highlight-box}
-**01. 배경** — 왜 이 주제가 필요한지 정리
+::: {.highlight-box}
+**01. R 기초 문법** — 벡터, 반복문·조건문, 함수, apply
 :::
 
-::: .{highlight-box-blue}
-**02. 핵심 개념** — 수업에서 꼭 잡아야 할 용어와 구조
+::: {.highlight-box-blue}
+**02. 데이터 불러오기** — CSV, Excel, SAS, SPSS 파일 읽고 저장하기
 :::
 
-::: .{highlight-box-teal}
-**03. 실습** — 예시 데이터, 코드, 결과 확인
+::: {.highlight-box-teal}
+**03. 데이터 살펴보기** — 구조 확인, 변수 선택, 새 변수, 변수 형식 지정
 :::
 
-::: .{highlight-box-purple}
-**04. 정리** — 수업 후 남겨야 할 파일과 다음 단계
+::: {.highlight-box-purple}
+**04. 데이터 정리** — 날짜, 결측치, subset, 그룹 요약, 정렬, reshape, merge
 :::
 
 :::
 
-## 핵심 개념 {.intro-slide}
+## 오늘의 목표 {.intro-slide}
 
 ::: spacer-xs
 :::
 
 ::: accent-box
-이 차시의 핵심 질문을 먼저 정하고, 분석 과정에서 반복해서 확인할 기준을 세웁니다.
+패키지 없이 기본 R 함수만으로 건강검진 데이터를 읽고, 살펴보고, 분석할 수 있는 형태로 정리합니다.
 :::
 
 ::: columns
 ::: {.column width="58%"}
-[**내용 메모**]{.section-title}
+[**학습 목표**]{.section-title}
 
-- 수업에서 다룰 개념을 짧은 문장으로 정리합니다.
-- 예시 데이터와 코드가 필요한 부분은 실습 슬라이드에서 분리합니다.
-- 결과 표와 그림은 재실행 가능한 파일로 남깁니다.
+-   벡터·함수·apply 등 R의 기본 문법을 익힙니다.
+-   CSV, Excel, SAS, SPSS 데이터를 읽고 저장합니다.
+-   변수를 선택하고, 새 변수를 만들고, 형식(class)을 지정합니다.
+-   결측치 처리, 그룹별 요약, 정렬, reshape, merge를 실행합니다.
 :::
 
 ::: {.column width="42%"}
 ::: highlight-box-gray
-**수업 정보**
+**사용 데이터 · 준비물**
 
-2027.01.05 | 김진섭
+-   `data/example_g1e.csv`: 공단 건강검진 예시 데이터 (1,644행 × 32열)
+-   같은 데이터의 `.xlsx`, `.sas7bdat`, `.sav` 파일
+-   패키지: `readxl`, `haven`, `reshape2`
+-   코드: `code/2027-01-05-r-basic-style.R`
 :::
 :::
 :::
 
-## 실습 자리
+# R 기초 문법
 
-::: {.large}
-- 예시 데이터 경로를 확인합니다.
-- 코드를 실행하고 중간 결과를 점검합니다.
-- `results/`와 `figures/`에 저장되는 산출물을 확인합니다.
+## 벡터 (Vector)
+
+::: highlight-box
+R의 기본 단위는 **벡터**입니다. `c()`로 만들고, 덧셈·곱셈은 원소끼리 계산됩니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+x <- c(1, 2, 3, 4, 5, 6)   ## 벡터
+y <- c(7, 8, 9, 10, 11, 12)
+x + y
+x * y
+sqrt(x)                    ## 제곱근
+sum(x)
+diff(x)                    ## 차이
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+mean(x)                    ## 평균
+var(x)                     ## 분산
+sd(x)                      ## 표준편차
+median(x)                  ## 중앙값
+IQR(x)                     ## 사분위범위
+max(x)                     ## 최대값
+which.max(x)               ## 최대값의 위치
+max(x, y)                  ## x, y 중 최대값
+length(x)                  ## 길이
+```
+:::
+:::
+
+## 벡터 선택 (Slice)
+
+::: highlight-box
+위치(번호)나 **조건(TRUE/FALSE)** 으로 원하는 원소만 고릅니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+x[2]                 ## 2번째
+x[-2]                ## 2번째만 빼고
+x[1:3]               ## 1–3번째
+x[c(1, 2, 3)]        ## 동일
+x[c(1, 3, 4, 5, 6)]  ## 1, 3, 4, 5, 6번째
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+x >= 4               ## 4 이상인지 TRUE/FALSE
+sum(x >= 4)          ## TRUE는 1, FALSE는 0
+x[x >= 4]            ## 4 이상인 것만
+sum(x[x >= 4])       ## 4 이상인 것만 더하기
+x %in% c(1, 3, 5)    ## 1, 3, 5 중 하나인지
+x[x %in% c(1, 3, 5)]
+```
+:::
+:::
+
+## 벡터 만들기: `seq`, `rep`
+
+::: highlight-box
+규칙이 있는 벡터는 `seq()`(수열)와 `rep()`(반복)로 만듭니다.
+:::
+
+```{r}
+v1 <- seq(-5, 5, by = .2); v1          ## 수열
+v2 <- rep(1, 3); v2                    ## 반복
+v3 <- rep(c(1, 2, 3), 2); v3           ## 벡터 반복
+v4 <- rep(c(1, 2, 3), each = 2); v4    ## 원소별 반복: each
+```
+
+## 반복문 `for` 와 조건문 `if`
+
+::: columns
+::: {.column width="50%"}
+[**for: 같은 작업 반복**]{.section-title}
+
+```{r}
+for (i in 1:3){
+  print(i)
+}
+
+i <- 0
+for (j in c(1, 2, 4, 5, 6)){
+  i <- i + j
+}
+i
+```
+:::
+
+::: {.column width="50%"}
+[**if / else**]{.section-title}
+
+```{r}
+x <- 5
+if (x >= 3){
+  x <- x + 3
+}
+x
+
+x <- 5
+if (x >= 10){
+  print("High")
+} else if (x >= 5){
+  print("Medium")
+} else {
+  print("Low")
+}
+```
+:::
+:::
+
+::: highlight-box-gray
+`else`는 앞 `if`의 닫는 중괄호 `}`와 **같은 줄**에 써야 합니다.
+:::
+
+## `ifelse`: 벡터용 조건문
+
+::: highlight-box
+`ifelse(조건, 참일 때, 거짓일 때)` — 엑셀의 `IF` 함수와 같은 역할로, 벡터 전체에 한 번에 적용됩니다.
+:::
+
+```{r}
+x <- 1:6
+y <- ifelse(x >= 4, "Yes", "No")
+y
+```
+
+::: spacer-md
+:::
+
+::: highlight-box-gray
+`if`는 값 하나만 판단하고, `ifelse`는 벡터의 원소마다 판단합니다. 데이터 변수(열)를 다룰 때는 주로 `ifelse`를 씁니다.
+:::
+
+## 함수 만들기
+
+::: highlight-box
+결측치(`NA`)가 있으면 `mean()`은 `NA`를 돌려줍니다. 자주 쓰는 옵션은 함수로 만들어 두면 편합니다.
+:::
+
+::: columns
+::: {.column width="55%"}
+```{r}
+x <- c(1:10, 12, 13, NA, NA, 15, 17)
+mean(x)
+
+mean0 <- function(x){
+  mean(x, na.rm = T)
+}
+## 한 줄로 써도 같음
+mean0 <- function(x){mean(x, na.rm = T)}
+mean0(x)
+```
+:::
+
+::: {.column width="45%"}
+```{r}
+twomean <- function(x1, x2){
+  a <- (x1 + x2)/2
+  a
+}
+twomean(4, 6)
+```
+
+::: highlight-box-gray
+`na.rm`의 기본값은 `FALSE`이므로 `mean0`에서 `TRUE`로 바꿨습니다.
+:::
+:::
+:::
+
+## Apply: for문 대신 쓰기 (1)
+
+::: highlight-box
+행렬의 행별 평균을 for문으로 구하면 빈 벡터에 결과를 하나씩 붙여야 합니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+## 4행 5열, byrow = T: 행부터 채움
+mat <- matrix(1:20, nrow = 4, byrow = T)
+mat
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+out <- NULL        ## 빈 벡터
+for (i in 1:nrow(mat)){
+  out <- c(out, mean(mat[i, ]))
+}
+out
+```
+:::
+:::
+
+## Apply: for문 대신 쓰기 (2)
+
+::: columns
+::: {.column width="50%"}
+[**sapply / lapply**]{.section-title}
+
+```{r}
+## 벡터로 반환
+sapply(1:nrow(mat), function(x){mean(mat[x, ])})
+## 리스트로 반환
+lapply(1:nrow(mat), function(x){mean(mat[x, ])})
+```
+:::
+
+::: {.column width="50%"}
+[**apply / rowMeans**]{.section-title}
+
+```{r}
+## sapply와 동일
+unlist(lapply(1:nrow(mat),
+              function(x){mean(mat[x, ])}))
+apply(mat, 1, mean)      ## 1: 행
+rowMeans(mat)            ## 동일
+rowSums(mat)             ## 행별 합
+apply(mat, 2, mean)      ## 2: 열
+colMeans(mat)            ## 열별 평균
+```
+:::
+:::
+
+## 연습문제 1
+
+::: accent-box
+`sapply` 또는 `lapply`를 이용해 `x <- 1:6`, `y <- 7:12` 두 벡터의 최대값을 각각 구하십시오.
+:::
+
+::: spacer-sm
+:::
+
+```{r}
+x <- 1:6
+y <- 7:12
+```
+
+::: columns
+::: {.column width="50%"}
+[**정답**]{.section-title}
+
+```{r}
+lapply(list(x, y), max)   ## 리스트
+sapply(list(x, y), max)   ## 벡터
+```
+:::
+
+::: {.column width="50%"}
+::: highlight-box-gray
+여러 벡터를 `list()`로 묶으면 같은 함수를 한 번에 적용할 수 있습니다. 병렬 계산이 필요하면 `parallel::mclapply()`도 같은 방식으로 씁니다.
+:::
+:::
+:::
+
+# 데이터 불러오기
+
+## 작업 디렉토리와 CSV 읽기
+
+::: highlight-box
+데이터는 **CSV**로 받는 게 좋습니다. Excel·SAS·SPSS 파일은 한글 이름이나 값에서 인코딩 문제가 생길 수 있습니다.
+:::
+
+```{r}
+#| eval: false
+getwd()                                  ## 현재 디렉토리
+setwd("data")                            ## 디렉토리 설정
+setwd("C:/Users/USER/Documents/dongguk-regulatory-science-2027/data")  ## 절대경로도 가능
+```
+
+```{r}
+#| eval: false
+ex <- read.csv("example_g1e.csv")
+## 웹 주소에서 바로 읽기
+ex <- read.csv("https://raw.githubusercontent.com/jinseob2kim/lecture-snuhlab/master/data/example_g1e.csv")
+```
+
+::: highlight-box-gray
+이 슬라이드에서는 저장소 최상위 폴더 기준 경로 `data/example_g1e.csv`로 읽습니다.
+:::
+
+```{r}
+ex <- read.csv("data/example_g1e.csv")
+```
+
+## Excel · SAS · SPSS 읽기, 저장하기
+
+::: columns
+::: {.column width="55%"}
+```{r}
+#| eval: false
+#install.packages(c("readxl", "haven"))
+library(readxl)                     ## xlsx
+ex.excel <- read_excel("example_g1e.xlsx", sheet = 1)
+
+library(haven)                      ## SAS/SPSS/STATA
+ex.sas <- read_sas("example_g1e.sas7bdat")   ## SAS
+ex.spss <- read_sav("example_g1e.sav")       ## SPSS
+
+write.csv(ex, "example_g1e_ex.csv", row.names = F)
+#write_sas(ex.sas, "example_g1e_ex.sas7bdat")
+#write_sav(ex.spss, "example_g1e_ex.sav")
+```
+:::
+
+::: {.column width="45%"}
+::: highlight-box-blue
+**readxl**
+
+`read_excel()` — 시트 번호나 이름을 `sheet`로 지정합니다.
+:::
+
+::: highlight-box-teal
+**haven**
+
+`read_sas()`, `read_sav()`, `read_dta()` — SAS, SPSS, STATA 파일을 읽고, `write_*()`로 저장합니다.
+:::
+
+::: highlight-box-gray
+`write.csv()`에서 `row.names = F`를 빼면 행 번호 열이 추가로 저장됩니다.
+:::
+:::
+:::
+
+```{r}
+#| include: false
+library(readxl); library(haven)
+ex.spss <- read_sav("data/example_g1e.sav")
+```
+
+# 데이터 살펴보기
+
+## 처음 보는 데이터 확인하기 (1)
+
+::: highlight-box
+`head`, `tail`, `str`, `names`, `dim`으로 데이터의 모양을 먼저 확인합니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+#| eval: false
+head(ex)           ## 처음 6행
+tail(ex)           ## 마지막 6행
+head(ex, 10)       ## 처음 10행
+str(ex)            ## 변수별 형식
+summary(ex)        ## 요약통계
+```
+
+::: highlight-box-gray
+`class(ex.spss)`처럼 haven으로 읽은 데이터는 `data.frame`을 확장한 `tbl_df` 형식입니다.
+:::
+:::
+
+::: {.column width="50%"}
+```{r}
+names(ex)[1:6]     ## 변수 이름
+dim(ex)            ## 행, 열
+nrow(ex); ncol(ex)
+class(ex)
+class(ex.spss)
+```
+:::
+:::
+
+## 처음 보는 데이터 확인하기 (2)
+
+```{r}
+#| include: false
+options(width = 110)
+```
+
+```{r}
+head(ex[, 1:8])
+str(ex[, 13:20])
+```
+
+```{r}
+#| include: false
+options(width = 56)
+```
+
+## 변수 하나 고르기
+
+::: highlight-box
+`$` (data.frame), `[, "이름"]` (matrix), `[["이름"]]` (list) 세 가지 방법이 모두 같은 결과를 냅니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+#| eval: false
+ex$EXMD_BZ_YYYY            ## data.frame style
+ex[, "EXMD_BZ_YYYY"]       ## matrix style
+ex[["EXMD_BZ_YYYY"]]       ## list style
+ex[, 1]                    ## matrix style, 순서
+ex[[1]]                    ## list style, 순서
+```
+
+```{r}
+#| eval: false
+ex$EXMD_BZ_YYYY[1:50]      ## 앞 50개
+ex[1:50, 1]
+ex[[1]][1:50]
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+unique(ex$EXMD_BZ_YYYY)          ## 고유값
+length(unique(ex$EXMD_BZ_YYYY))  ## 고유값 개수
+table(ex$EXMD_BZ_YYYY)           ## 빈도표
+```
+:::
+:::
+
+## 여러 변수 고르기
+
+::: highlight-box
+여러 변수는 **matrix style**로 고릅니다. 이름 벡터나 열 번호 벡터를 넣습니다.
+:::
+
+```{r}
+#| eval: false
+ex[, c("EXMD_BZ_YYYY", "RN_INDI", "BMI")]     ## 이름으로
+ex[, c(1, 2, 16)]                             ## 번호로
+ex[, names(ex)[c(1, 2, 16)]]                  ## 동일
+```
+
+```{r}
+head(ex[, c("EXMD_BZ_YYYY", "RN_INDI", "BMI")])
+```
+
+## 조건으로 새 변수 만들기 (1)
+
+::: columns
+::: {.column width="50%"}
+```{r}
+mean(ex$BMI)
+BMI_cat <- (ex$BMI >= 25)        ## TRUE/FALSE
+table(BMI_cat)
+rows <- which(ex$BMI >= 25)      ## 행 번호
+head(rows)
+values <- ex$BMI[ex$BMI >= 25]   ## 값
+head(values)
+length(values)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+## 그리고(and)
+BMI_HGHT_and <- (ex$BMI >= 25 & ex$HGHT >= 175)
+## 또는(or)
+BMI_HGHT_or <- (ex$BMI >= 25 | ex$HGHT >= 175)
+table(BMI_HGHT_and)
+table(BMI_HGHT_or)
+```
+
+::: highlight-box-gray
+`&`는 두 조건 모두, `|`는 둘 중 하나만 만족해도 `TRUE`입니다.
+:::
+:::
+:::
+
+## 조건으로 새 변수 만들기 (2)
+
+::: highlight-box
+데이터에 새 변수를 붙이는 방법도 변수 고르기와 같은 세 가지 스타일입니다.
+:::
+
+```{r}
+ex$zero <- 0                                  ## 0으로 채운 변수
+ex$BMI_cat <- (ex$BMI >= 25)                  ## TRUE/FALSE
+ex$BMI_cat <- as.integer(ex$BMI >= 25)        ## 0, 1
+ex$BMI_cat <- as.character(ex$BMI >= 25)      ## "FALSE", "TRUE"
+ex$BMI_cat <- ifelse(ex$BMI >= 25, "1", "0")  ## "0", "1"
+table(ex$BMI_cat)
+ex[, "BMI_cat"] <- (ex$BMI >= 25)             ## matrix style
+ex[["BMI_cat"]] <- (ex$BMI >= 25)             ## list style
+```
+
+## 변수 형식(class) 지정: 범주형·연속형 나누기
+
+::: highlight-box
+데이터를 읽은 직후 **범주형/연속형 변수 목록**부터 정합니다. 아래 세 줄은 모두 같은 결과입니다.
+:::
+
+```{r}
+vars.cat <- c("RN_INDI", "Q_PHX_DX_STK", "Q_PHX_DX_HTDZ", "Q_PHX_DX_HTN", "Q_PHX_DX_DM",
+              "Q_PHX_DX_DLD", "Q_PHX_DX_PTB", "Q_HBV_AG", "Q_SMK_YN", "Q_DRK_FRQ_V09N")
+vars.cat <- names(ex)[c(2, 4:12)]                          ## 동일
+vars.cat <- c("RN_INDI", grep("Q_", names(ex), value = T)) ## 동일: "Q_"로 시작하는 변수
+
+vars.conti <- setdiff(names(ex), vars.cat)                 ## 범주형 제외
+vars.conti <- names(ex)[!(names(ex) %in% vars.cat)]        ## 동일: !는 not
+```
+
+## 변수 형식(class) 지정: factor / numeric
+
+::: columns
+::: {.column width="50%"}
+```{r}
+for (vn in vars.cat){        ## 범주형: factor
+  ex[, vn] <- as.factor(ex[, vn])
+}
+for (vn in vars.conti){      ## 연속형: numeric
+  ex[, vn] <- as.numeric(ex[, vn])
+}
+```
+
+```{r}
+#| eval: false
+summary(ex)
+```
+
+```{r}
+summary(ex[, c("Q_PHX_DX_STK", "Q_SMK_YN", "HGHT", "BMI")])
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+table(as.numeric(ex$Q_PHX_DX_STK))
+table(as.numeric(as.character(ex$Q_PHX_DX_STK)))
+```
+
+::: highlight-box-purple
+**주의**: factor를 바로 `as.numeric()`하면 원래 값이 아니라 **level 순서(1, 2, …)** 가 나옵니다. `as.character()`를 거쳐서 바꿔야 원래 값(0, 1)이 유지됩니다.
+:::
+:::
+:::
+
+# 데이터 정리
+
+## 날짜(Date) 변수
+
+::: highlight-box
+Date 형식은 연·월·일이 모두 필요합니다. `HME_YYYYMM`(연월)에 `"01"`을 붙여 날짜로 바꿉니다.
+:::
+
+```{r}
+addDate <- paste(ex$HME_YYYYMM, "01", sep = "")       ## 일(day) 붙이기
+ex$HME_YYYYMM <- as.Date(addDate, format = "%Y%m%d")  ## 형식 지정
+head(ex$HME_YYYYMM)
+class(ex$HME_YYYYMM)
+```
+
+::: highlight-box-gray
+`format`에서 `%Y`는 4자리 연도, `%m`은 월, `%d`는 일입니다.
+:::
+
+## 결측치(NA)와 그룹별 계산
+
+::: columns
+::: {.column width="56%"}
+[**tapply: 값 / 그룹 / 함수**]{.section-title}
+
+```{r}
+tapply(ex$LDL, ex$EXMD_BZ_YYYY, mean)
+
+tapply(ex$LDL, ex$EXMD_BZ_YYYY,
+       function(x){
+         mean(x, na.rm = T)
+       })
+```
+
+::: highlight-box-gray
+`NA`가 있는 그룹은 평균이 `NA`가 됩니다. `na.rm = T`를 함수 안에 넣어야 합니다.
+:::
+:::
+
+::: {.column width="44%"}
+[**lm: 결측치는 자동 제외**]{.section-title}
+
+```{r}
+#| eval: false
+summary(lm(LDL ~ HDL, data = ex))
+```
+
+```{r}
+#| echo: false
+fit <- summary(lm(LDL ~ HDL, data = ex))
+round(fit$coefficients, 3)
+cat(paste0("  (", length(fit$na.action), " observations deleted due to missingness)"))
+```
+
+::: highlight-box-blue
+회귀분석은 결측치가 있는 행을 빼고 계산합니다. 몇 명이 빠졌는지 결과에서 꼭 확인합니다.
+:::
+:::
+:::
+
+## 연습문제 2: 결측치 처리
+
+::: accent-box
+`ex`에서 (1) 결측치가 10% 이상인 변수는 제외하고, (2) 연속형 변수는 **중앙값**, (3) 범주형 변수는 **최빈값**으로 채운 `ex.impute`를 만드십시오.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+## 결측치가 하나라도 있는 행 제외
+ex.naomit <- na.omit(ex)
+nrow(ex.naomit)
+
+## 최빈값 함수
+getmode <- function(v){
+  uniqv <- unique(v)
+  uniqv[which.max(tabulate(match(v, uniqv)))]
+}
+getmode(ex$Q_PHX_DX_STK)
+```
+:::
+
+::: {.column width="50%"}
+::: highlight-box-gray
+**힌트**
+
+-   변수별 결측치 개수: `colSums(is.na(ex))`
+-   변수 형식 확인: `is.factor()`, `is.numeric()`
+-   R에는 최빈값 함수가 없어서 `getmode()`를 직접 만듭니다.
+:::
+:::
+:::
+
+## 연습문제 2: 정답 예시
+
+```{r}
+vars.ok <- names(ex)[colSums(is.na(ex)) < nrow(ex)/10]     ## 결측 10% 미만 변수
+ex.impute <- ex[, vars.ok]
+for (v in vars.ok){
+  if (is.factor(ex.impute[, v])){                            ## 범주형: 최빈값
+    ex.impute[is.na(ex.impute[, v]), v] <- getmode(ex.impute[, v])
+  } else if (is.numeric(ex.impute[, v])){                    ## 연속형: 중앙값
+    ex.impute[is.na(ex.impute[, v]), v] <- median(ex.impute[, v], na.rm = T)
+  }
+}
+setdiff(names(ex), vars.ok)                                  ## 제외된 변수
+sum(is.na(ex.impute))
+```
+
+## Subset: 조건에 맞는 행 고르기
+
+::: highlight-box
+이후 실습은 결측치가 없는 데이터 `ex.naomit`를 `ex1`로 줄여 씁니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+[**matrix style**]{.section-title}
+
+```{r}
+ex1 <- ex.naomit
+ex1.2012 <- ex1[ex1$EXMD_BZ_YYYY >= 2012, ]
+table(ex1.2012$EXMD_BZ_YYYY)
+```
+:::
+
+::: {.column width="50%"}
+[**subset 함수**]{.section-title}
+
+```{r}
+ex1.2012 <- subset(ex1, EXMD_BZ_YYYY >= 2012)
+table(ex1.2012$EXMD_BZ_YYYY)
+```
+:::
+:::
+
+::: highlight-box-gray
+`subset()`은 데이터 이름을 반복해서 쓰지 않아도 되어 조건이 여러 개일 때 읽기 쉽습니다.
+:::
+
+## Group by: `aggregate` (1)
+
+::: highlight-box
+그룹별 요약은 `aggregate()`를 씁니다. 리스트 방식과 **formula 방식**(`~`)이 같은 결과를 냅니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+aggregate(ex1[, c("WSTC", "BMI")],
+          list(ex1$Q_PHX_DX_HTN), mean)
+## 동일
+aggregate(cbind(WSTC, BMI) ~ Q_PHX_DX_HTN,
+          data = ex1, mean)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+## 결측치 포함 데이터: formula는 NA 행 제외
+aggregate(cbind(WSTC, BMI) ~ Q_PHX_DX_HTN,
+          data = ex, mean)
+```
+:::
+:::
+
+## Group by: `aggregate` (2)
+
+::: columns
+::: {.column width="50%"}
+[**그룹 변수 2개**]{.section-title}
+
+```{r}
+aggregate(ex1[, c("WSTC", "BMI")],
+          list(ex1$Q_PHX_DX_HTN, ex1$Q_PHX_DX_DM),
+          mean)
+aggregate(cbind(WSTC, BMI) ~
+            Q_PHX_DX_HTN + Q_PHX_DX_DM,
+          data = ex1, mean)
+```
+:::
+
+::: {.column width="50%"}
+[**평균과 표준편차 함께**]{.section-title}
+
+```{r}
+aggregate(cbind(WSTC, BMI) ~
+            Q_PHX_DX_HTN + Q_PHX_DX_DM,
+          data = ex1,
+          function(x){c(mean = mean(x), sd = sd(x))})
+```
+
+```{r}
+#| eval: false
+## 모든 변수에 적용: .
+aggregate(. ~ Q_PHX_DX_HTN + Q_PHX_DX_DM,
+          data = ex1,
+          function(x){c(mean = mean(x), sd = sd(x))})
+```
+:::
+:::
+
+## 정렬: `order`
+
+::: highlight-box
+`order()`는 정렬된 **순서(행 번호)** 를 돌려줍니다. 이 순서로 행을 다시 고르면 정렬이 됩니다.
+:::
+
+::: columns
+::: {.column width="45%"}
+```{r}
+ord <- order(ex1$HGHT)       ## 작은 순서
+head(ord)
+head(ex1$HGHT[ord])          ## 정렬
+
+ord.desc <- order(-ex1$HGHT) ## 내림차순
+head(ex1$HGHT[ord.desc])
+```
+:::
+
+::: {.column width="55%"}
+```{r}
+ex1.sort <- ex1[ord, ]
+head(ex1.sort[, c(1:2, 13:15)])
+```
+:::
+:::
+
+## Wide ↔ Long: `melt`, `dcast`
+
+::: highlight-box
+`reshape2::melt()`는 wide → long, `dcast()`는 long → wide로 바꿉니다. 반복측정 자료를 다룰 때 자주 씁니다.
+:::
+
+::: columns
+::: {.column width="50%"}
+```{r}
+library(reshape2)
+long <- melt(ex1, id = c("EXMD_BZ_YYYY", "RN_INDI"),
+             measure.vars = c("BP_SYS", "BP_DIA"),
+             variable.name = "BP_type",
+             value.name = "BP")
+head(long)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+wide <- dcast(long, EXMD_BZ_YYYY + RN_INDI ~ BP_type,
+              value.var = "BP")
+head(wide)
+```
+:::
+:::
+
+## Merge: 데이터 합치기
+
+::: columns
+::: {.column width="50%"}
+```{r}
+ex1.Q <- ex1[, c(1:3, 4:12)]
+ex1.measure <- ex1[, c(1:3, 13:ncol(ex1))]
+head(ex1.Q[, 1:5], 3)
+head(ex1.measure[, 1:5], 3)
+```
+:::
+
+::: {.column width="50%"}
+```{r}
+ex1.merge <- merge(
+  ex1.Q, ex1.measure,
+  by = c("EXMD_BZ_YYYY", "RN_INDI",
+         "HME_YYYYMM"),
+  all = T)
+head(ex1.merge[, c(1:3, 13:14)], 3)
+```
+
+::: highlight-box-blue
+**`all` 옵션**
+
+`all = T`: full join · `all.x = T`: left join · `all.y = T`: right join · `all = F`: inner join
+:::
+:::
 :::
 
 ## 정리 {.conclusion-slide}
@@ -108,30 +931,32 @@ editor: visual
 
 ::: {.conclusion-layout}
 ::: {.conclusion-hero}
-<div class="conclusion-kicker">정리</div>
-<div class="conclusion-big">핵심 흐름</div>
-<div class="conclusion-formula">문제 정의 → 코드 실행 → 결과 확인 → 산출물 정리</div>
+<div class="conclusion-kicker">기본 R</div>
+<div class="conclusion-big">읽기 → 살펴보기 → 정리</div>
+<div class="conclusion-formula">read.csv → str / names → factor·numeric → subset / aggregate / merge</div>
 
-수업 후에는 같은 코드를 다시 실행해 같은 결과가 나오는지 확인합니다.
+패키지 없이도 데이터 정리의 전 과정을 할 수 있습니다. 다음 시간에는 같은 작업을 tidyverse와 data.table로 더 짧게 씁니다.
 :::
 
 ::: {.conclusion-sidegrid}
 ::: {.conclusion-card .cc-gray}
-**개념**
+**기초 문법**
 
-오늘 다룬 용어와 판단 기준
+벡터, 조건 선택, ifelse, 함수, apply 계열
 :::
 
 ::: {.conclusion-card .cc-purple}
-**코드**
+**변수 다루기**
 
-재실행 가능한 R 스크립트
+`$`, `[ , ]`, `[[ ]]` 선택 · 범주형/연속형 지정 · factor → numeric 주의
 :::
 
 ::: {.conclusion-card .cc-green}
-**결과**
+**데이터 정리**
 
-표, 그림, 문서 산출물
+Date, 결측치, subset, aggregate, order, melt/dcast, merge
 :::
 :::
 :::
+
+# 감사합니다 {background-color="#2A3D21"}

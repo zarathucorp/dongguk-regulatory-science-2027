@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ko"><head>
 <script src="index_files/libs/clipboard/clipboard.min.js"></script>
 <script src="index_files/libs/quarto-html/tabby.min.js"></script>
 <script src="index_files/libs/quarto-html/popper.min.js"></script>
@@ -10,7 +10,6 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="김진섭">
-  <meta name="dcterms.date" content="2027-01-07">
   <title>가능도와 정규분포</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -36,8 +35,7 @@
   <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-fa2d3e21028720e1b17fb35980df85e0.css">
   <link rel="stylesheet" href="../slides_assets/custom-style.css">
   <link rel="stylesheet" href="../slides_assets/custom-style-fullbg.css">
-  <link rel="stylesheet" href="../slides_assets/custom-xaringan-compat.css">
-  <link rel="stylesheet" href="likelihood-style.css">
+  <link rel="stylesheet" href="../slides_assets/lecture.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -148,534 +146,596 @@
 </div>
 </div>
 
-  <p class="date">2027-01-07</p>
+  <p class="date">2027.01.07</p>
+</section>
+<section id="목차" class="slide level2">
+<h2>목차</h2>
+<div style="padding: 10px 40px;">
+<div class="highlight-box">
+<p><strong>01. 가능도(Likelihood)</strong> — 이산사건과 연속사건에서 확률과 가능도의 차이</p>
+</div>
+<div class="highlight-box-blue">
+<p><strong>02. 최대가능도 추정량(MLE)</strong> — 일그러진 동전, 나의 실제 키</p>
+</div>
+<div class="highlight-box-teal">
+<p><strong>03. 정규분포의 당위성</strong> — 이항분포의 근사, 오차의 법칙</p>
+</div>
+<div class="highlight-box-purple">
+<p><strong>04. 중심극한정리</strong> — 표본평균의 분포와 p-value의 직관</p>
+</div>
+</div>
+</section>
+<section id="오늘의-목표" class="slide level2 intro-slide">
+<h2>오늘의 목표</h2>
+<div class="spacer-xs">
+
+</div>
+<div class="accent-box">
+<p>의학통계 책에서 흔히 생략하는 <strong>가능도</strong>를 직관적으로 이해하고, 연속변수를 대부분 <strong>정규분포</strong>로 가정하는 이유를 살펴봅니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:58%;">
+<p><span class="section-title"><strong>학습 목표</strong></span></p>
+<ul>
+<li><strong>확률(Probability)</strong>과 <strong>가능도(Likelihood)</strong>의 차이 이해</li>
+<li><strong>최대가능도 추정량(Maximum Likelihood Estimator, MLE)</strong> 이해</li>
+<li>정규분포의 근거 3가지: <strong>이항분포의 근사, 오차의 법칙, 중심극한정리</strong></li>
+<li>표본 수 <span class="math inline">\(n\)</span>과 표준오차, p-value의 관계</li>
+</ul>
+</div><div class="column" style="width:42%;">
+<div class="highlight-box-gray">
+<p><strong>기억해 둘 것</strong></p>
+<ul>
+<li>셀 수 있는 사건: <strong>확률 = 가능도</strong></li>
+<li>셀 수 없는 사건에서 특정 사건이 일어날 확률 = <strong>0</strong></li>
+<li>셀 수 없는 사건: <strong>PDF값 = 가능도</strong></li>
+<li>진실을 찾는 방법: <strong>MLE</strong></li>
+<li><span class="math inline">\(n\)</span>이 커질수록 표본평균 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다</li>
+</ul>
+</div>
+</div></div>
 </section>
 <section>
 <section id="가능도likelihood" class="title-slide slide level1 center">
 <h1>가능도(Likelihood)</h1>
 
 </section>
-<section id="headline" class="slide level2">
-<h2>HEADLINE</h2>
-<center>
-<p><strong>기억해 두자.</strong></p>
-<blockquote>
-<p>셀 수 있는 사건 : <strong>확률 = 가능도</strong></p>
-</blockquote>
-<blockquote>
-<p>셀 수 없는 사건 中 특정 사건이 일어날 확률 = <strong>0</strong></p>
-</blockquote>
-<blockquote>
-<p>셀 수 없는 사건 : <strong>PDF값 = 가능도</strong></p>
-</blockquote>
-<blockquote>
-<p>진실을 찾는 방법 : <strong>최대가능도 추정량(Maximum Likelihood Estimator, MLE)</strong></p>
-</blockquote>
-</center>
-</section>
-<section id="contents" class="slide level2">
-<h2>Contents</h2>
-<ol type="1">
-<li><p>Intro</p></li>
-<li><p>이산사건의 확률</p></li>
-<li><p>연속사건의 확률</p></li>
-<li><p>가능도(Likelihood) : 연속사건 中 특정 사건이 일어날 가능성</p></li>
-<li><p>사건이 여러번 일어날 경우의 가능도</p></li>
-<li><p>최대가능도 추정량(Maximum Likelihood Estimator, MLE) : 모양이 일그러진 동전</p></li>
-<li><p>최대가능도 추정량(Maximum Likelihood Estimator, MLE) : 나의 실제 키</p></li>
-<li><p>Conclusion</p></li>
-</ol>
-</section>
-<section id="intro" class="slide level2">
-<h2>Intro</h2>
-<ul>
-<li><strong>가능도(Likelihood)</strong> 의 직관적 이해가 목표</li>
-<li>중요한 개념 but 의학통계 책에서는 생략.</li>
-<li><strong>확률(Probability)</strong>과의 비교</li>
-<li><strong>최대가능도 추정량(Maximum Likelihood Estimator)</strong> 이해</li>
-</ul>
-</section>
 <section id="이산사건의-확률-주사위" class="slide level2">
 <h2>이산사건의 확률: 주사위</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <ul>
-<li>가능한 숫자는 1,2,3,4,5,6</li>
-<li>각 숫자가 나올 확률은 <span class="math inline">\(\frac{1}{6}\)</span> 동일.</li>
+<li>가능한 숫자는 1, 2, 3, 4, 5, 6</li>
+<li>각 숫자가 나올 확률은 <span class="math inline">\(\frac{1}{6}\)</span>로 동일</li>
 </ul>
-<center>
-<div class="likelihood-figure">
-<p><img data-src="figures/likelihood-01-dice.png" alt="주사위 눈의 확률분포"></p>
+<div class="highlight-box">
+<p>사건의 개수를 셀 수 있으면 각 사건의 확률을 바로 계산할 수 있습니다.</p>
 </div>
-</center>
+</div><div class="column" style="width:60%;">
+<p><img data-src="figures/likelihood-01-dice.png" style="width:100.0%" alt="주사위 눈의 확률분포"></p>
+</div></div>
 </section>
 <section id="이산사건의-확률-동전" class="slide level2">
 <h2>이산사건의 확률: 동전</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <ul>
-<li>10번 던질 때 앞면나오는 횟수 <span class="math inline">\(n\)</span></li>
-<li>확률은 <span class="math inline">\(p = _{10}C_{n}\frac{1}{2}^n\frac{1}{2}^{10-n} = _{10}C_{n}\frac{1}{2}^{10}=\frac{_{10}C_{n}}{1024}\)</span></li>
+<li>10번 던질 때 앞면이 나오는 횟수 <span class="math inline">\(n\)</span></li>
+<li>확률은</li>
 </ul>
-<center>
-<div class="likelihood-figure">
-<p><img data-src="figures/likelihood-02-coin.png" alt="동전 10번 던지기의 앞면 횟수 확률분포"></p>
-</div>
-</center>
+<p><span class="math display">\[p = {}_{10}C_{n}\left(\tfrac{1}{2}\right)^n\left(\tfrac{1}{2}\right)^{10-n} = \frac{{}_{10}C_{n}}{1024}\]</span></p>
+</div><div class="column" style="width:60%;">
+<p><img data-src="figures/likelihood-02-coin.png" style="width:100.0%" alt="동전 10번 던지기의 앞면 횟수 확률분포"></p>
+</div></div>
 </section>
 <section id="이산사건의-확률-가능도" class="slide level2">
 <h2>이산사건의 확률 = 가능도</h2>
 <ul>
-<li>총 사건의 갯수를 셀 수 있음(ex: 6, 11개).</li>
-<li>따라서 각 확률을 계산가능(합=1).</li>
-<li><strong>확률 = 가능도</strong> 로 정의.</li>
+<li>총 사건의 개수를 셀 수 있음(예: 6개, 11개)</li>
+<li>따라서 각 확률을 계산할 수 있음(합 = 1)</li>
 </ul>
-<center>
-<div class="likelihood-figure">
-<p><img data-src="figures/likelihood-03-discrete.png" alt="주사위와 동전의 이산 확률 비교"></p>
+<div class="highlight-box">
+<p>이산사건에서는 <strong>확률 = 가능도</strong>로 정의합니다.</p>
 </div>
-</center>
-</section>
+
+<img data-src="figures/likelihood-03-discrete.png" class="quarto-figure quarto-figure-center r-stretch" style="width:88.0%" alt="주사위와 동전의 이산 확률 비교"></section>
 <section id="연속사건의-확률-랜덤-숫자실수-뽑기" class="slide level2">
 <h2>연속사건의 확률: 랜덤 숫자(실수) 뽑기</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <ul>
-<li>1 ~ 6의 실수 랜덤으로 뽑기</li>
-<li>1 ~ 6 사이 무한히 많은 실수 존재</li>
+<li>1 ~ 6 사이의 실수를 랜덤으로 뽑기</li>
+<li>1 ~ 6 사이에는 무한히 많은 실수가 존재</li>
 <li>5가 뽑힐 확률 = <span class="math inline">\(\frac{1}{\infty}=0\)</span></li>
-<li>4가 뽑힐 확률도 마찬가지, 즉 <strong>특정 사건의 확률은 모두 0</strong>.</li>
-<li>끝?</li>
+<li>4가 뽑힐 확률도 마찬가지</li>
 </ul>
+</div><div class="column" style="width:45%;">
+<div class="accent-box">
+<p>연속사건에서는 <strong>특정 사건의 확률이 모두 0</strong>입니다.</p>
+<p>그럼 여기서 끝일까요?</p>
+</div>
+</div></div>
 </section>
-<section id="연속사건의-확률-특정구간의-확률" class="slide level2">
-<h2>연속사건의 확률: 특정구간의 확률</h2>
+<section id="연속사건의-확률-특정-구간의-확률" class="slide level2">
+<h2>연속사건의 확률: 특정 구간의 확률</h2>
 <ul>
-<li>5가 뽑힐 확률은 0 but, 4 ~ 5 가 뽑힐 확률은 <span class="math inline">\(\frac{5-4}{6-1}=0.2\)</span>.</li>
-<li>연속사건은 <strong>특정 구간에 속할 확률</strong> 이용: <strong>확률밀도함수(Probability Density Function: PDF)</strong></li>
-<li>PDF 그래프에서 <strong>특정 구간에 속한 넓이 = 특정 구간에 속할 확률</strong>, <strong>전체 넓이는 1</strong></li>
+<li>5가 뽑힐 확률은 0이지만, 4 ~ 5가 뽑힐 확률은 <span class="math inline">\(\frac{5-4}{6-1}=0.2\)</span></li>
+<li>연속사건은 <strong>특정 구간에 속할 확률</strong>을 이용: <strong>확률밀도함수(Probability Density Function, PDF)</strong></li>
 </ul>
+<div class="highlight-box-blue">
+<p>PDF 그래프에서 <strong>특정 구간의 넓이 = 그 구간에 속할 확률</strong>, <strong>전체 넓이 = 1</strong></p>
+</div>
 </section>
 <section id="pdf-예시-실수-뽑기" class="slide level2">
 <h2>PDF 예시: 실수 뽑기</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <ul>
-<li>PDF: 1 ~ 6 은 모두 0.2, 나머지는 0.</li>
-<li>2 ~ 4 가 뽑힐 확률은 <span class="math inline">\(2\times 0.2 = 0.4\)</span>.</li>
+<li>PDF: 1 ~ 6은 모두 0.2, 나머지는 0</li>
+<li>2 ~ 4가 뽑힐 확률은 <span class="math inline">\(2\times 0.2 = 0.4\)</span></li>
 </ul>
-<div class="likelihood-figure">
+</div><div class="column" style="width:60%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/likelihood-04-uniform-pdf.png" alt="1에서 6 사이 균등분포의 확률밀도함수"></p>
+<p><img data-src="figures/likelihood-04-uniform-pdf.png" style="width:100.0%" alt="1에서 6 사이 균등분포의 확률밀도함수"></p>
 <figcaption>1 ~ 6의 숫자 뽑기</figcaption>
 </figure>
 </div>
-</div>
+</div></div>
 </section>
 <section id="pdf-예시-표준정규분포" class="slide level2">
 <h2>PDF 예시: 표준정규분포</h2>
+<div class="columns">
+<div class="column" style="width:40%;">
 <ul>
-<li>평균 0, 분산 1 인 정규분포</li>
+<li>평균 0, 분산 1인 정규분포</li>
 <li>PDF는 <span class="math inline">\(\frac{1}{\sqrt{2\pi}}e^{-z^2/2}\)</span></li>
 <li><span class="math inline">\(z\)</span>가 특정 값일 확률은 전부 0</li>
-<li>-1.96 ~ 1.96 일 확률은 0.95: p-value</li>
+<li>-1.96 ~ 1.96일 확률은 0.95: p-value의 기준</li>
 </ul>
-<div class="likelihood-figure">
+</div><div class="column" style="width:60%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/likelihood-05-standard-normal-95.png" alt="표준정규분포에서 -1.96부터 1.96까지의 면적"></p>
+<p><img data-src="figures/likelihood-05-standard-normal-95.png" style="width:100.0%" alt="표준정규분포에서 -1.96부터 1.96까지의 면적"></p>
 <figcaption>표준정규분포 PDF</figcaption>
 </figure>
 </div>
-</div>
+</div></div>
 </section>
-<section id="표준정규분포-특정사건-비교는-포기" class="slide level2">
-<h2>표준정규분포: 특정사건 비교는 포기?</h2>
+<section id="표준정규분포-특정-사건-비교는-포기" class="slide level2">
+<h2>표준정규분포: 특정 사건 비교는 포기?</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
 <ul>
-<li><span class="math inline">\(z\)</span> 가 -2, 0, … 999 등 특정 숫자일 확률은 모두 0</li>
-<li>따라서 각 사건의 발생가능성 차이는 없다? But</li>
-<li>가장 솟아 있는 0 근처가 가능성 높고, 0에서 멀어질수록 가능성이 낮음을 느끼고있다.</li>
-<li><strong>확률</strong> 은 연속사건의 가능성 차이를 나타낼 수 없음</li>
+<li><span class="math inline">\(z\)</span>가 -2, 0, …, 999 등 특정 숫자일 확률은 모두 0</li>
+<li>그럼 각 사건의 발생 가능성에 차이가 없을까?</li>
+<li>가장 솟아 있는 0 근처가 가능성이 높고, 0에서 멀어질수록 가능성이 낮다고 느낌</li>
 </ul>
-<div class="likelihood-figure">
+<div class="highlight-box-purple">
+<p><strong>확률</strong>로는 연속사건의 가능성 차이를 나타낼 수 없습니다.</p>
+</div>
+</div><div class="column" style="width:55%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/likelihood-06-standard-normal-density.png" alt="표준정규분포의 확률밀도"></p>
+<p><img data-src="figures/likelihood-06-standard-normal-density.png" style="width:100.0%" alt="표준정규분포의 확률밀도"></p>
 <figcaption>표준정규분포의 PDF</figcaption>
 </figure>
 </div>
-</div>
+</div></div>
 </section>
-<section id="가능도-in-연속사건-특정-사건의-가능성" class="slide level2">
-<h2>가능도 in 연속사건: 특정 사건의 가능성</h2>
-<blockquote>
+<section id="연속사건의-가능도-특정-사건의-가능성" class="slide level2">
+<h2>연속사건의 가능도: 특정 사건의 가능성</h2>
+<div class="accent-box">
 <p>PDF값을 가능도로 정의하면 되겠다.</p>
-</blockquote>
+</div>
 <ul>
-<li>가능도의 <strong>직관적인</strong> 정의 : 확률밀도함수의 <span class="math inline">\(y\)</span>값 (PDF)
+<li>가능도의 <strong>직관적인</strong> 정의: 확률밀도함수의 <span class="math inline">\(y\)</span>값(PDF)</li>
+<li>이산사건: <strong>확률 = 가능도</strong> / 연속사건: <strong>확률</strong> <span class="math inline">\(\neq\)</span> 가능도 → <strong>PDF값 = 가능도</strong></li>
+</ul>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/likelihood-07-discrete-comparison.png" alt="이산사건에서 확률과 가능도 비교" height="420"></p>
+<figcaption>이산사건: 확률 = 가능도</figcaption>
+</figure>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="figures/likelihood-08-continuous-comparison.png" alt="연속사건에서 확률밀도와 가능도 비교" height="420"></p>
+<figcaption>연속사건: PDF값 = 가능도</figcaption>
+</figure>
+</div>
+</div></div>
+</section>
+<section id="가능도-응용-사건이-여러-번-일어난다면" class="slide level2">
+<h2>가능도 응용: 사건이 여러 번 일어난다면?</h2>
 <ul>
-<li>이산사건: <strong>확률 = 가능도</strong></li>
-<li>연속사건: <strong>확률</strong> <span class="math inline">\(\neq\)</span> 가능도 =&gt; <strong>PDF값 = 가능도</strong></li>
+<li>주사위 3번 던져 1, 3, 6이 나올 확률 = <span class="math inline">\(\frac{1}{6}\times\frac{1}{6}\times\frac{1}{6}=\frac{1}{216}\)</span></li>
+<li><strong>동전 10번 던져서 앞면 개수 세기</strong>를 3회 시행하여 앞면이 2, 5, 7번 나올 확률
+<ul>
+<li>0.044 <span class="math inline">\(\times\)</span> 0.246 <span class="math inline">\(\times\)</span> 0.117 <span class="math inline">\(=\)</span> 0.001</li>
 </ul></li>
 </ul>
-<div class="likelihood-pair">
-<p><img data-src="figures/likelihood-07-discrete-comparison.png" alt="이산사건에서 확률과 가능도 비교"></p>
-<p><img data-src="figures/likelihood-08-continuous-comparison.png" alt="연속사건에서 확률밀도와 가능도 비교"></p>
+<div class="highlight-box">
+<p><strong>이산사건은 확률 = 가능도</strong>이므로 각 예시의 가능도도 <span class="math inline">\(\frac{1}{216}\)</span>과 0.001입니다.</p>
 </div>
 </section>
-<section id="가능도-응용-사건이-여러번-일어난다면" class="slide level2">
-<h2>가능도 응용: 사건이 여러번 일어난다면?</h2>
+<section id="가능도-응용-연속사건이-여러-번" class="slide level2">
+<h2>가능도 응용: 연속사건이 여러 번?</h2>
 <ul>
-<li><p>주사위 3번 던져 1,3,6이 나올 확률 = <span class="math inline">\(\frac{1}{6}\times\frac{1}{6}\times\frac{1}{6}=\frac{1}{216}\)</span></p></li>
-<li><p><strong>동전 10번 던져서 앞면 갯수 세기</strong> 를 3회 시행하여 앞면이 2,5,7번 나올 확률</p>
-<p>=&gt; 0.044 <span class="math inline">\(\times\)</span> 0.246 <span class="math inline">\(\times\)</span> 0.117<span class="math inline">\(=\)</span> 0.001</p></li>
-<li><p><strong>이산사건 확률 = 가능도</strong> 이므로 각 예시의 가능도도 <span class="math inline">\(\frac{1}{216}\)</span>과 0.001</p></li>
+<li>표준정규분포에서 3번 뽑을 때 -1, 0, 1이 나올 확률과 가능도는?</li>
+<li><strong>확률</strong>: 각 사건이 일어날 확률이 모두 0이므로 0</li>
+<li><strong>가능도</strong>: 각 사건의 가능도가 0.24, 0.4, 0.24이므로 0.24 <span class="math inline">\(\times\)</span> 0.4 <span class="math inline">\(\times\)</span> 0.24 <span class="math inline">\(=\)</span> 0.02</li>
 </ul>
-</section>
-<section id="가능도-응용-연속사건이-여러번" class="slide level2">
-<h2>가능도 응용: 연속사건이 여러번?</h2>
-<ul>
-<li><p>표준정규분포에서 3번 뽑을때 -1, 0, 1이 나올 확률과 가능도는?</p></li>
-<li><p><strong>확률</strong> : 각 사건이 일어날 확률은 모두 0이므로 0</p></li>
-<li><p><strong>가능도</strong> : 각 사건의 가능도가 0.24, 0.4, 0.24이므로 0.24 <span class="math inline">\(\times\)</span> 0.4 <span class="math inline">\(\times\)</span> 0.24 <span class="math inline">\(=\)</span> 0.02</p></li>
-<li><p>연속사건에서 가능도와 확률은 다르다</p></li>
-</ul>
+<div class="highlight-box-blue">
+<p>연속사건에서 가능도와 확률은 다릅니다.</p>
+</div>
 </section></section>
 <section>
-<section id="최대가능도-추정량maximum-likelihood-estimator-mle" class="title-slide slide level1 center">
-<h1>최대가능도 추정량(Maximum Likelihood Estimator, MLE)</h1>
+<section id="최대가능도-추정량mle" class="title-slide slide level1 center">
+<h1>최대가능도 추정량(MLE)</h1>
 
 </section>
 <section id="이산사건-모양이-일그러진-동전" class="slide level2">
 <h2>이산사건: 모양이 일그러진 동전</h2>
+<div class="columns">
+<div class="column" style="width:48%;">
 <ul>
-<li>앞면확률 <span class="math inline">\(p \neq 0.5\)</span>, 알려면 실제 던져봐야..</li>
-<li>1000번 던져 앞면 400번 나왔다면 <span class="math inline">\(p=0.4\)</span>?</li>
-<li>이 사건이 일어날 가능성 <span class="math inline">\(L=_{1000} C_{400}p^{400}(1-p)^{600}\)</span></li>
-<li>가능성 <span class="math inline">\(L\)</span>을 최대(MLE)로 만드는 <span class="math inline">\(p=0.4\)</span></li>
-<li>일그러진 동전의 앞면나올 확률은 0.4라고 추정. 직관과 일치</li>
+<li>앞면 확률 <span class="math inline">\(p \neq 0.5\)</span>, 알려면 실제로 던져봐야 함</li>
+<li>1000번 던져 앞면이 400번 나왔다면 <span class="math inline">\(p=0.4\)</span>?</li>
+<li>이 사건이 일어날 가능성 <span class="math inline">\(L={}_{1000} C_{400}\,p^{400}(1-p)^{600}\)</span></li>
+<li>가능성 <span class="math inline">\(L\)</span>을 최대로 만드는 <span class="math inline">\(p=0.4\)</span> (MLE)</li>
 </ul>
-<div class="likelihood-figure">
+<div class="highlight-box">
+<p>일그러진 동전의 앞면 확률은 0.4로 추정. 직관과 일치합니다.</p>
+</div>
+</div><div class="column" style="width:52%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/likelihood-09-coin-mle.png" alt="동전 앞면 확률에 따른 가능도"></p>
+<p><img data-src="figures/likelihood-09-coin-mle.png" style="width:100.0%" alt="동전 앞면 확률에 따른 가능도"></p>
 <figcaption>동전 앞면이 나올 확률 <span class="math inline">\(p\)</span>에 따른 가능도 <span class="math inline">\(L\)</span></figcaption>
 </figure>
 </div>
-</div>
+</div></div>
 </section>
-<section id="연속사건-키" class="slide level2">
-<h2>연속사건: 키</h2>
+<section id="연속사건-나의-실제-키-1" class="slide level2">
+<h2>연속사건: 나의 실제 키 (1)</h2>
 <ul>
-<li><p>5번 측정결과 178, 179, 180, 181, 182(cm) 일때 실제 키는 평균값?</p></li>
-<li><p>가정: 키측정은 <strong>정규분포</strong>를 따른다(평균 <span class="math inline">\(\mu\)</span>, 분산 <span class="math inline">\(\sigma^2\)</span>)</p></li>
-<li><p>측정값 <span class="math inline">\(x\)</span>에 해당하는 가능도 = <span class="math inline">\(\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\mu)^2}{2\sigma^2}}\)</span></p></li>
-<li><p>위 5번 측정결과가 나타날 가능성 <span class="math inline">\(L\)</span> <small> <span class="math inline">\(=\frac{1}{\sqrt{2\pi}\sigma^2}e^{-\frac{(178-\mu)^2}{2\sigma^2}}\times\frac{1}{\sqrt{2\pi}\sigma^2}e^{-\frac{(179-\mu)^2}{2\sigma^2}}\times\frac{1}{\sqrt{2\pi}\sigma^2}e^{-\frac{(180-\mu)^2}{2\sigma^2}}\times\frac{1}{\sqrt{2\pi}\sigma^2}e^{-\frac{(181-\mu)^2}{2\sigma^2}}\times\frac{1}{\sqrt{2\pi}\sigma^2}e^{-\frac{(182-\mu)^2}{2\sigma^2}}\)</span></small></p></li>
-<li><p><span class="math inline">\(L\)</span>이 최대이려면 <span class="math inline">\((178-\mu)^2+(179-\mu)^2+(180-\mu)^2+(181-\mu)^2+(182-\mu)^2\)</span>이 최소여야 함. <span class="math inline">\(\mu=180\)</span>일 때 최소.</p></li>
+<li>5번 측정 결과가 178, 179, 180, 181, 182(cm)일 때 실제 키는 평균값일까?</li>
+<li>가정: 키 측정값은 <strong>정규분포</strong>를 따른다(평균 <span class="math inline">\(\mu\)</span>, 분산 <span class="math inline">\(\sigma^2\)</span>)</li>
+<li>측정값 <span class="math inline">\(x\)</span>의 가능도: <span class="math inline">\(f(x)=\frac{1}{\sqrt{2\pi}\sigma}\exp\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)\)</span></li>
+<li>위 5번 측정 결과가 나타날 가능성 <span class="math inline">\(L\)</span>은</li>
 </ul>
-<div class="likelihood-figure">
+<p><span class="math display">\[L=\prod_{x \in \{178,\ldots,182\}}\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\mu)^2}{2\sigma^2}} = \frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(178-\mu)^2}{2\sigma^2}}\times\cdots\times\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(182-\mu)^2}{2\sigma^2}}\]</span></p>
+</section>
+<section id="연속사건-나의-실제-키-2" class="slide level2">
+<h2>연속사건: 나의 실제 키 (2)</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="highlight-box-blue">
+<p><span class="math inline">\(L\)</span>이 최대이려면</p>
+<p><span class="math inline">\((178-\mu)^2+(179-\mu)^2+(180-\mu)^2\)</span> <span class="math inline">\(+(181-\mu)^2+(182-\mu)^2\)</span></p>
+<p>이 최소여야 하고, <span class="math inline">\(\mu=180\)</span>일 때 최소입니다.</p>
+</div>
+<ul>
+<li>즉 실제 키의 MLE는 측정값의 평균</li>
+</ul>
+</div><div class="column" style="width:55%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/likelihood-10-height-mle.png" alt="실제 키에 따른 가능도"></p>
+<p><img data-src="figures/likelihood-10-height-mle.png" style="width:100.0%" alt="실제 키에 따른 가능도"></p>
 <figcaption>실제 키에 따른 가능도 <span class="math inline">\(L\)</span></figcaption>
 </figure>
 </div>
-</div>
-</section>
-<section id="conclusion" class="slide level2">
-<h2>Conclusion</h2>
-<blockquote>
-<p>셀 수 있는 사건 : <strong>확률 = 가능도</strong></p>
-</blockquote>
-<blockquote>
-<p>셀 수 없는 사건 中 특정 사건이 일어날 확률 = <strong>0</strong></p>
-</blockquote>
-<blockquote>
-<p>셀 수 없는 사건 : <strong>PDF값 = 가능도</strong></p>
-</blockquote>
-<blockquote>
-<p>진실을 찾는 방법 : <strong>최대가능도 추정량(Maximum Likelihood Estimator, MLE)</strong></p>
-</blockquote>
+</div></div>
 </section></section>
 <section>
 <section id="정규분포normal-distribution" class="title-slide slide level1 center">
 <h1>정규분포(Normal Distribution)</h1>
 
 </section>
-<section id="headline-1" class="slide level2">
-<h2>HEADLINE</h2>
-<center>
-<p><strong>정규분포의 위대함</strong></p>
-<blockquote>
-<p>by <strong>이항분포</strong></p>
-</blockquote>
-<blockquote>
-<p>by <strong>오차의 법칙</strong></p>
-</blockquote>
-<blockquote>
-<p>by <strong>중심극한정리</strong></p>
-</blockquote>
-<blockquote>
-<p>시행 횟수/표본 개수 <span class="math inline">\(n\)</span>이 커질수록 <strong>표본평균</strong> <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다.</p>
-</blockquote>
-</center>
-</section>
-<section id="contents-1" class="slide level2">
-<h2>Contents</h2>
-<ol type="1">
-<li><p>Intro</p></li>
-<li><p>이항분포의 근사</p></li>
-<li><p>오차의 법칙: 오차라면 마땅히 가지고 있어야 할 조건</p></li>
-<li><p>중심극한정리: 모양이 일그러진 동전 / 주사위 던지기</p></li>
-<li><p>중심극한정리: 표준정규분포 / 카이제곱분포</p></li>
-<li><p>중심극한정리 고찰</p></li>
-<li><p>Conclusion</p></li>
-</ol>
-</section>
-<section id="목표" class="slide level2">
-<h2>목표</h2>
+<section id="왜-정규분포인가" class="slide level2">
+<h2>왜 정규분포인가?</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <ul>
-<li><p><strong>정규분포(Normal distribution)</strong>의 위대함과 당위성 이해</p></li>
-<li><p>연속변수는 대부분 정규분포를 가정</p></li>
-<li><p>실제로 키, 몸무게, 시험 점수 등 대다수의 측정값은 정규분포</p></li>
-<li><p>Why?</p></li>
-<li><p><strong>이항분포의 근사, 오차의 법칙, 중심극한정리</strong></p></li>
+<li>연속변수는 대부분 정규분포를 가정</li>
+<li>실제로 키, 몸무게, 시험 점수 등 대다수의 측정값이 정규분포</li>
+<li>왜 그럴까?</li>
 </ul>
+</div><div class="column" style="width:45%;">
+<div class="highlight-box-gray">
+<p><strong>정규분포의 근거 3가지</strong></p>
+<ol type="1">
+<li>이항분포의 근사</li>
+<li>오차의 법칙</li>
+<li>중심극한정리</li>
+</ol>
+</div>
+</div></div>
 </section>
 <section id="이항분포binomial-distribution" class="slide level2">
 <h2>이항분포(Binomial Distribution)</h2>
 <ul>
-<li><strong>이항분포</strong> <span class="math inline">\(B(n,p)\)</span> : 확률 <span class="math inline">\(p\)</span>인 사건을 <span class="math inline">\(n\)</span>번 시행 시 각 사건들 확률분포</li>
-<li><strong>평균:</strong> <span class="math inline">\(np\)</span>, 분산: <span class="math inline">\(np(1-p)\)</span></li>
-<li>이항분포가 삶의 대부분(선거, 타율, 객관식시험..)</li>
-<li>정규분포가 이항분포의 근사값으로 표현된다면?</li>
+<li><strong>이항분포</strong> <span class="math inline">\(B(n,p)\)</span>: 확률 <span class="math inline">\(p\)</span>인 사건을 <span class="math inline">\(n\)</span>번 시행할 때 사건 횟수의 확률분포</li>
+<li><strong>평균</strong>: <span class="math inline">\(np\)</span>, <strong>분산</strong>: <span class="math inline">\(np(1-p)\)</span></li>
+<li>삶의 대부분이 이항분포(선거, 타율, 객관식 시험 …)</li>
 </ul>
+<div class="highlight-box">
+<p>정규분포가 이항분포의 근사로 표현된다면?</p>
+</div>
 </section>
-<section id="이항분포-근사-동전을-무한히-던지면" class="slide level2 normal-approx-slide">
+<section id="이항분포-근사-동전을-무한히-던지면" class="slide level2">
 <h2>이항분포 근사: 동전을 무한히 던지면?</h2>
-<div class="likelihood-figure">
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-01-binomial-coin.png" alt="동전 던지기 이항분포와 정규분포 근사"></p>
-<figcaption>이항분포 VS 정규분포: 동전 던지기</figcaption>
+<p><img data-src="figures/normal-01-binomial-coin.png" style="width:100.0%" alt="동전 던지기 이항분포와 정규분포 근사"></p>
+<figcaption>이항분포 vs 정규분포: 동전 던지기</figcaption>
 </figure>
 </div>
+</div><div class="column" style="width:45%;">
+<div class="spacer-md">
+
 </div>
-<div class="likelihood-formula">
-<p><span class="math inline">\(B(1000,\frac{1}{2}) \simeq N(1000\times \frac{1}{2}, 1000\times \frac{1}{2} \times \frac{1}{2})\)</span></p>
+<ul>
+<li>동전을 1000번 던질 때 앞면 횟수는 이항분포 <span class="math inline">\(B(1000,\frac{1}{2})\)</span></li>
+<li>던지는 횟수가 늘어날수록 정규분포 모양에 가까워짐</li>
+</ul>
+<div class="highlight-box-blue">
+<p><span class="math inline">\(B\left(1000,\tfrac{1}{2}\right) \simeq\)</span></p>
+<p><span class="math inline">\(N\left(1000\times \tfrac{1}{2},\ 1000\times \tfrac{1}{2} \times \tfrac{1}{2}\right)\)</span></p>
 </div>
+</div></div>
 </section>
-<section id="이항분포의-근사-주사위를-무한히-던지면" class="slide level2 normal-approx-slide">
-<h2>이항분포의 근사: 주사위를 무한히 던지면?</h2>
-<div class="likelihood-figure">
+<section id="이항분포-근사-주사위를-무한히-던지면" class="slide level2">
+<h2>이항분포 근사: 주사위를 무한히 던지면?</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-02-binomial-dice.png" alt="주사위 던지기 이항분포와 정규분포 근사"></p>
-<figcaption>이항분포 VS 정규분포: 주사위 던지기</figcaption>
+<p><img data-src="figures/normal-02-binomial-dice.png" style="width:100.0%" alt="주사위 던지기 이항분포와 정규분포 근사"></p>
+<figcaption>이항분포 vs 정규분포: 주사위 던지기</figcaption>
 </figure>
 </div>
+</div><div class="column" style="width:45%;">
+<div class="spacer-md">
+
 </div>
-<div class="likelihood-formula">
-<p><span class="math inline">\(B(600,\frac{1}{6}) \simeq N(600\times \frac{1}{6}, 600\times \frac{1}{6} \times \frac{5}{6})\)</span></p>
+<ul>
+<li>주사위를 600번 던질 때 1이 나온 횟수는 이항분포 <span class="math inline">\(B(600,\frac{1}{6})\)</span></li>
+<li>한쪽으로 치우친 분포도 횟수가 늘어나면 정규분포 모양에 가까워짐</li>
+</ul>
+<div class="highlight-box-blue">
+<p><span class="math inline">\(B\left(600,\tfrac{1}{6}\right) \simeq\)</span></p>
+<p><span class="math inline">\(N\left(600\times \tfrac{1}{6},\ 600\times \tfrac{1}{6} \times \tfrac{5}{6}\right)\)</span></p>
 </div>
+</div></div>
 </section>
 <section id="이항분포-근사-일반화" class="slide level2">
 <h2>이항분포 근사: 일반화</h2>
-<ul>
-<li><p>동전과 주사위 예시</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>동전과 주사위 예시</strong></span></p>
 <ul>
 <li><span class="math inline">\(B(1000,\frac{1}{2}) \simeq N(1000\times \frac{1}{2}, 1000\times \frac{1}{2} \times \frac{1}{2})\)</span></li>
 <li><span class="math inline">\(B(600,\frac{1}{6}) \simeq N(600\times \frac{1}{6}, 600\times \frac{1}{6} \times \frac{5}{6})\)</span></li>
-</ul></li>
-<li><p>일반화, <span class="math inline">\(n\)</span>이 커질수록</p>
+</ul>
+<p><span class="section-title"><strong>일반화: <span class="math inline">\(n\)</span>이 커질수록</strong></span></p>
 <ul>
 <li><span class="math inline">\(B(n,\frac{1}{2}) \simeq N(n \times \frac{1}{2}, n \times \frac{1}{2} \times \frac{1}{2})\)</span></li>
 <li><span class="math inline">\(B(n,\frac{1}{6}) \simeq N(n \times \frac{1}{6}, n \times \frac{1}{6} \times \frac{5}{6})\)</span></li>
-</ul></li>
-<li><p>종합</p>
-<ul>
-<li><strong>시행횟수</strong> <span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(B(n,p) \simeq N(np, np(1-p))\)</span></li>
-<li>정규분포가 이항분포의 근사로 설명, 이상분포의 지위를 물려받는다.</li>
-</ul></li>
 </ul>
+</div><div class="column" style="width:50%;">
+<div class="accent-box">
+<p><strong>시행횟수</strong> <span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(B(n,p) \simeq N(np,\ np(1-p))\)</span></p>
+</div>
+<div class="highlight-box-gray">
+<p>정규분포가 이항분포의 근사로 설명되므로, 이항분포의 지위를 물려받습니다.</p>
+</div>
+</div></div>
 </section>
 <section id="오차의-법칙-오차라면-마땅히-이래야" class="slide level2">
 <h2>오차의 법칙: 오차라면 마땅히 이래야</h2>
-<p>수학자 Gauss는 <strong>오차에 대한 고찰</strong>만으로 정규분포를 유도.</p>
-<ul>
-<li><ol type="1">
-<li>+오차와 -오차가 나올 가능성 같다: <span class="math inline">\(f(-\epsilon)=f(\epsilon)\)</span>인 좌우대칭 함수</li>
-</ol></li>
-<li><ol start="2" type="1">
+<p>수학자 Gauss는 <strong>오차에 대한 고찰</strong>만으로 정규분포를 유도했습니다.</p>
+<ol type="1">
+<li>+오차와 -오차가 나올 가능성이 같다: <span class="math inline">\(f(-\epsilon)=f(\epsilon)\)</span>인 좌우대칭 함수</li>
 <li>작은 오차가 흔하고 큰 오차는 드물다: <span class="math inline">\(f(\epsilon)\)</span>는 위로 볼록한 모양</li>
-</ol></li>
-<li><ol start="3" type="1">
-<li><span class="math inline">\(f(\epsilon)\)</span>는 부드러운 모양(2번 미분가능)이고 확률의 합은 1: <span class="math inline">\(\int_{-\infty}^{\infty} f(\epsilon) d\epsilon=1\)</span></li>
-</ol></li>
-<li><strong>4. 오차의 참값일 가능성이 가장 높은(MLE) 값은 측정한 오차들의 평균</strong></li>
-</ul>
-<p>-&gt; 측정값이 각각 <span class="math inline">\(\epsilon_1, \epsilon_2, \cdots, \epsilon_n\)</span>일 때 가능도 <span class="math inline">\(L=f(\epsilon_1 - \epsilon)f(\epsilon_2 - \epsilon)\dots f(\epsilon_n - \epsilon)\)</span>는 <span class="math inline">\(\epsilon=\frac{\epsilon_1+\epsilon_2+\cdots+\epsilon_n}{n}\)</span>에서 최대</p>
-<p>정말 간단한 4개 조건만으로 정규분포 PDF를 수학적으로 유도.</p>
+<li><span class="math inline">\(f(\epsilon)\)</span>는 부드러운 모양(2번 미분 가능)이고 확률의 합은 1: <span class="math inline">\(\int_{-\infty}^{\infty} f(\epsilon)\, d\epsilon=1\)</span></li>
+<li><strong>오차의 참값일 가능성이 가장 높은(MLE) 값은 측정한 오차들의 평균</strong>
 <ul>
-<li>정규분포가 대부분일 것이다</li>
-</ul>
+<li>측정값이 <span class="math inline">\(\epsilon_1, \epsilon_2, \cdots, \epsilon_n\)</span>일 때, 가능도 <span class="math inline">\(L=f(\epsilon_1 - \epsilon)\,f(\epsilon_2 - \epsilon)\cdots f(\epsilon_n - \epsilon)\)</span></li>
+<li>이 <span class="math inline">\(L\)</span>은 <span class="math inline">\(\epsilon=\frac{\epsilon_1+\epsilon_2+\cdots+\epsilon_n}{n}\)</span>에서 최대</li>
+</ul></li>
+</ol>
+<div class="highlight-box">
+<p>간단한 4개 조건만으로 정규분포 PDF를 수학적으로 유도 → 정규분포가 대부분일 것이다</p>
+</div>
+</section></section>
+<section>
+<section id="중심극한정리central-limit-theorem" class="title-slide slide level1 center">
+<h1>중심극한정리(Central Limit Theorem)</h1>
+
 </section>
 <section id="중심극한정리-무조건-정규분포-ok" class="slide level2">
 <h2>중심극한정리: 무조건 정규분포 OK?</h2>
 <ul>
-<li>평균은 가장 흔히 쓰이는 지표.</li>
-<li>표본을 뽑아 <strong>표본평균(Sample mean)</strong> 구하여 전체 평균으로 간주</li>
-<li>믿음의 정도로 표준오차(Standard error, 표본평균들의 표준편차) 이용</li>
-<li>수백, 수천 명의 여론조사를 민심의 척도로 간주해도 되나?</li>
+<li>평균은 가장 흔히 쓰이는 지표</li>
+<li>표본을 뽑아 <strong>표본평균(Sample mean)</strong>을 구하고 전체 평균으로 간주</li>
+<li>믿음의 정도로 <strong>표준오차(Standard error, 표본평균들의 표준편차)</strong> 이용</li>
 </ul>
+<div class="highlight-box-purple">
+<p>수백, 수천 명의 여론조사를 민심의 척도로 간주해도 될까?</p>
+</div>
 </section>
-<section id="예-일그러진-동전-p-0.4" class="slide level2 clt-slide">
+<section id="예-일그러진-동전-p-0.4" class="slide level2">
 <h2>예: 일그러진 동전 <span class="math inline">\(p = 0.4\)</span></h2>
 <ul>
-<li>행위 1: <strong>10번 던져</strong> 앞면 나올 확률 <span class="math inline">\(\hat{p}\)</span> 계산</li>
-<li>행위 1 을 10000번 수행하여 <span class="math inline">\(\hat{p}\)</span> 의 분포 확인, <strong>행위 2은 30번, 행위 3은 100번 던지기</strong></li>
+<li>행위 1: <strong>10번 던져</strong> 앞면이 나올 확률 <span class="math inline">\(\hat{p}\)</span> 계산. 이를 10000번 반복해 <span class="math inline">\(\hat{p}\)</span>의 분포 확인</li>
+<li><strong>행위 2는 30번, 행위 3은 100번 던지기</strong></li>
 </ul>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="likelihood-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-03-clt-coin.png" alt="일그러진 동전 예시의 중심극한정리"></p>
+<p><img data-src="figures/normal-03-clt-coin.png" alt="일그러진 동전 예시의 중심극한정리" height="470"></p>
 <figcaption>일그러진 동전 예시의 중심극한정리</figcaption>
 </figure>
 </div>
-</div>
 </div><div class="column" style="width:50%;">
 <ol type="1">
-<li><span class="math inline">\(n\)</span> 커질수록 <span class="math inline">\(\hat{p}\)</span> 이 정규분포에 가까워짐</li>
+<li><span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(\hat{p}\)</span>이 정규분포에 가까워짐</li>
 <li><span class="math inline">\(\hat{p}\)</span>의 평균이 실제 <span class="math inline">\(p\)</span>값인 0.4에 가까워짐</li>
 <li><span class="math inline">\(\hat{p}\)</span>의 분산이 <span class="math inline">\(\frac{0.24}{n}=\frac{p(1-p)}{n}\)</span>에 가까워짐</li>
 </ol>
-<p>따라서 <span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\hat{p}\)</span> 는 <span class="math inline">\(N(p,\frac{p(1-p)}{n})\)</span> 을 따른다</p>
+<div class="highlight-box">
+<p><span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\hat{p}\)</span>는 <span class="math inline">\(N(p,\frac{p(1-p)}{n})\)</span>을 따른다</p>
+</div>
 </div></div>
 </section>
-<section id="주사위-던지기" class="slide level2 clt-slide">
-<h2>주사위 던지기</h2>
+<section id="예-주사위-던지기" class="slide level2">
+<h2>예: 주사위 던지기</h2>
 <ul>
-<li>주사위눈 <strong>평균(</strong><span class="math inline">\(\mu\)</span>): <span class="math inline">\(\frac{1+2+3+4+5+6}{6}=3.5\)</span>, <strong>분산(</strong><span class="math inline">\(\sigma^2\)</span>): <span class="math inline">\(\frac{(1-3.5)^2+(2-3.5)^2+\cdots+(6-3.5)^2}{6}\approx 2.92\)</span></li>
-<li>행위 1: <strong>10번 던져</strong> 평균 <span class="math inline">\(\bar{x}\)</span> 구하는 작업을 10000번 반복. 행위2, 3은 앞과 동일</li>
+<li>주사위 눈 <strong>평균</strong> <span class="math inline">\(\mu = \frac{1+2+\cdots+6}{6}=3.5\)</span>, <strong>분산</strong> <span class="math inline">\(\sigma^2 = \frac{(1-3.5)^2+\cdots+(6-3.5)^2}{6}\approx 2.92\)</span></li>
+<li>행위 1: <strong>10번 던져</strong> 평균 <span class="math inline">\(\bar{x}\)</span>를 구하는 작업을 10000번 반복. 행위 2, 3은 앞과 동일</li>
 </ul>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="likelihood-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-04-clt-dice.png" alt="주사위 예시의 중심극한정리"></p>
+<p><img data-src="figures/normal-04-clt-dice.png" alt="주사위 예시의 중심극한정리" height="470"></p>
 <figcaption>주사위 예시의 중심극한정리</figcaption>
 </figure>
-</div>
 </div>
 </div><div class="column" style="width:50%;">
 <ol type="1">
 <li><span class="math inline">\(n\)</span>이 커지면 표본평균 <span class="math inline">\(\bar{X}\)</span>의 분포 <span class="math inline">\(\simeq\)</span> 정규분포</li>
-<li><span class="math inline">\(\bar{X}\)</span>의 평균 <span class="math inline">\(\simeq\)</span> 실제 평균인 <span class="math inline">\(\mu=3.5\)</span></li>
+<li><span class="math inline">\(\bar{X}\)</span>의 평균 <span class="math inline">\(\simeq\)</span> 실제 평균 <span class="math inline">\(\mu=3.5\)</span></li>
 <li><span class="math inline">\(\bar{X}\)</span>의 분산 <span class="math inline">\(\simeq\)</span> <span class="math inline">\(\frac{2.92}{n}=\frac{\sigma^2}{n}\)</span></li>
 </ol>
-<p><span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다.</p>
+<div class="highlight-box">
+<p><span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다</p>
+</div>
 </div></div>
 </section>
-<section id="표준정규분포" class="slide level2 clt-slide">
-<h2>표준정규분포</h2>
+<section id="예-표준정규분포" class="slide level2">
+<h2>예: 표준정규분포</h2>
 <ul>
-<li>표준 정규분포(<span class="math inline">\(\mu=0\)</span>, <span class="math inline">\(\sigma^2=1\)</span>)에서 <span class="math inline">\(n\)</span>개 뽑아 평균내기</li>
+<li>표준정규분포(<span class="math inline">\(\mu=0\)</span>, <span class="math inline">\(\sigma^2=1\)</span>)에서 <span class="math inline">\(n\)</span>개 뽑아 평균내기</li>
 <li>세팅은 이전과 동일</li>
 </ul>
-<div class="clt-grid">
-<div class="clt-visual">
-<div class="likelihood-figure">
+<div class="columns">
+<div class="column" style="width:50%;">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-05-clt-standard-normal.png" alt="표준정규분포 예시의 중심극한정리"></p>
+<p><img data-src="figures/normal-05-clt-standard-normal.png" alt="표준정규분포 예시의 중심극한정리" height="470"></p>
 <figcaption>표준정규분포 예시의 중심극한정리</figcaption>
 </figure>
 </div>
-</div>
-</div>
-<div class="clt-notes">
+</div><div class="column" style="width:50%;">
 <ol type="1">
-<li><span class="math inline">\(n\)</span>이 커질수록 표본평균 <span class="math inline">\(\bar{X}\)</span> 분포 <span class="math inline">\(\simeq\)</span> 정규분포</li>
-<li><span class="math inline">\(\bar{X}\)</span>의 평균 <span class="math inline">\(\simeq\)</span> 실제평균 0</li>
-<li><span class="math inline">\(\bar{X}\)</span>의 분산 <span class="math inline">\(\simeq\)</span> <span class="math inline">\(\frac{1}{n}\)</span>에 가까워졌다.</li>
+<li><span class="math inline">\(n\)</span>이 커질수록 표본평균 <span class="math inline">\(\bar{X}\)</span>의 분포 <span class="math inline">\(\simeq\)</span> 정규분포</li>
+<li><span class="math inline">\(\bar{X}\)</span>의 평균 <span class="math inline">\(\simeq\)</span> 실제 평균 0</li>
+<li><span class="math inline">\(\bar{X}\)</span>의 분산 <span class="math inline">\(\simeq\)</span> <span class="math inline">\(\frac{1}{n}\)</span></li>
 </ol>
-<p><strong>연속확률의 경우에도</strong> <span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다.</p>
+<div class="highlight-box">
+<p><strong>연속확률에서도</strong> <span class="math inline">\(n\)</span>이 커지면 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다</p>
 </div>
-</div>
+</div></div>
 </section>
-<section id="카이제곱분포" class="slide level2 clt-slide clt-with-summary">
-<h2>카이제곱분포</h2>
+<section id="예-카이제곱분포" class="slide level2">
+<h2>예: 카이제곱분포</h2>
 <ul>
-<li>자유도 1인 카이제곱분포(<span class="math inline">\(\mu=1\)</span>, <span class="math inline">\(\sigma^2=2\)</span>): 왼쪽으로 치우친 분포에서 뽑아도?</li>
+<li>자유도 1인 카이제곱분포(<span class="math inline">\(\mu=1\)</span>, <span class="math inline">\(\sigma^2=2\)</span>): 한쪽으로 치우친 분포에서 뽑아도?</li>
 <li>세팅은 동일</li>
 </ul>
 <div class="columns">
 <div class="column" style="width:50%;">
-<div class="likelihood-figure">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img data-src="figures/normal-06-clt-chisq.png" alt="카이제곱분포 예시의 중심극한정리"></p>
+<p><img data-src="figures/normal-06-clt-chisq.png" alt="카이제곱분포 예시의 중심극한정리" height="470"></p>
 <figcaption>카이제곱분포 예시의 중심극한정리</figcaption>
 </figure>
-</div>
 </div>
 </div><div class="column" style="width:50%;">
 <ol type="1">
 <li><span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(\bar{X}\)</span>의 분포 <span class="math inline">\(\simeq\)</span> 정규분포</li>
 <li><span class="math inline">\(\bar{X}\)</span>의 평균과 분산이 각각 1, <span class="math inline">\(\frac{2}{n}\)</span>에 가까워짐</li>
 </ol>
-<p><span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다.</p>
+<div class="highlight-box">
+<p><span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다</p>
+</div>
+<div class="accent-box">
+<p><strong>중심극한정리(CLT)</strong>: 어떤 모집단이든 30개 정도의 표본이 확보되면 <span class="math inline">\(\bar{X}\)</span>는 정규분포를 따른다.</p>
+</div>
 </div></div>
-<blockquote>
-<p><strong>중심극한정리(Central Limit Theorem, CLT)</strong> : 어떤 모집단이든 30개 정도의 <span class="math inline">\(\bar{X}\)</span>가 확보되면 정규분포를 따른다.</p>
-</blockquote>
 </section>
-<section id="중심극한정리-고찰---쪽수가-깡패" class="slide level2">
-<h2>중심극한정리 고찰 - 쪽수가 깡패(?)</h2>
-<p><span class="math inline">\(n\)</span> 이 커질수록</p>
+<section id="중심극한정리-고찰-쪽수가-깡패" class="slide level2">
+<h2>중심극한정리 고찰: 쪽수가 깡패(?)</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><span class="section-title"><strong><span class="math inline">\(n\)</span>이 커질수록</strong></span></p>
 <ul>
 <li>표본평균의 평균이 모집단 평균에 가까워짐</li>
-<li>표준오차(표본평균의 분산) <span class="math inline">\(\frac{\sigma^2}{n}\)</span> 이 0에 가까워짐</li>
+<li>표준오차(표본평균의 분산) <span class="math inline">\(\frac{\sigma^2}{n}\)</span>이 0에 가까워짐</li>
 </ul>
-<blockquote>
-<p>즉, 표본평균을 실제평균으로 간주해도 됨</p>
-</blockquote>
-</section>
-<section id="중심극한정리-고찰---의심의-정도를-숫자로-표현p-value" class="slide level2">
-<h2>중심극한정리 고찰 - 의심의 정도를 숫자로 표현(p-value)</h2>
-<p>예: <span class="math inline">\(p = 0.4\)</span> 인 일그러진 동전 여러번 던지기</p>
-<ul>
-<li><p>여러번 던져서 계산한 <span class="math inline">\(\hat{p}\)</span>의 분포가 <span class="math inline">\(N(0.4,0.024)\)</span>에 가까워짐.</p></li>
-<li><p>10번 던져서 앞면 6번(<span class="math inline">\(\hat{p}=0.6\)</span>) 나왔다면? 6번 이상 나올 확률: 19.7% <span class="math inline">\(\div2\)</span> = 9.85% -&gt; 그럴 수 있지</p></li>
-<li><p>30번 던져서 앞면 18번(<span class="math inline">\(\hat{p}=0.6\)</span>) 나왔다면? 18번 이상 나올 확률: 2.5% <span class="math inline">\(\div2\)</span> = 1.25% -&gt; 이상한데</p></li>
-<li><p>100번 던져서 앞면 60번(<span class="math inline">\(\hat{p}=0.6\)</span>) 나왔다면? 60번 이상 나올 확률: 0.004% <span class="math inline">\(\div2\)</span> = 0.002% -&gt; 동전조작!</p></li>
-</ul>
-<div class="likelihood-figure-wide">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="figures/normal-07-pvalue.png" alt="표본 크기별 p-value 직관"></p>
-<figcaption>표본 크기별 p-value 직관</figcaption>
-</figure>
+</div><div class="column" style="width:45%;">
+<div class="accent-box">
+<p>즉, 표본평균을 실제 평균으로 간주해도 됩니다.</p>
 </div>
-</div>
+</div></div>
 </section>
-<section id="conclusion-1" class="slide level2">
-<h2>Conclusion</h2>
+<section id="중심극한정리-고찰-의심의-정도를-숫자로p-value" class="slide level2">
+<h2>중심극한정리 고찰: 의심의 정도를 숫자로(p-value)</h2>
+<p>예: <span class="math inline">\(p = 0.4\)</span>인 일그러진 동전을 여러 번 던지기. <span class="math inline">\(\hat{p}\)</span>의 분포가 <span class="math inline">\(N(0.4, \frac{0.24}{n})\)</span>에 가까워짐</p>
 <ul>
-<li>정규분포의 위대함을 설명하는 3개의 논리, 중심극한정리 고찰</li>
+<li>10번 던져 앞면 6번(<span class="math inline">\(\hat{p}=0.6\)</span>)? 6번 이상 나올 확률: 19.7% <span class="math inline">\(\div2\)</span> = 9.85% → 그럴 수 있지</li>
+<li>30번 던져 앞면 18번(<span class="math inline">\(\hat{p}=0.6\)</span>)? 18번 이상 나올 확률: 2.5% <span class="math inline">\(\div2\)</span> = 1.25% → 이상한데</li>
+<li>100번 던져 앞면 60번(<span class="math inline">\(\hat{p}=0.6\)</span>)? 60번 이상 나올 확률: 0.004% <span class="math inline">\(\div2\)</span> = 0.002% → 동전 조작!</li>
 </ul>
-<center>
-<p><strong>정규분포의 위대함</strong></p>
-<blockquote>
-<p>by <strong>이항분포</strong></p>
-</blockquote>
-<blockquote>
-<p>by <strong>오차의 법칙</strong></p>
-</blockquote>
-<blockquote>
-<p>by <strong>중심극한정리</strong></p>
-</blockquote>
-<blockquote>
-<p>시행 횟수/표본 개수 <span class="math inline">\(n\)</span>이 커질수록 <strong>표본평균</strong> <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다.</p>
-</blockquote>
 
-</center></section></section>
+<img data-src="figures/normal-07-pvalue.png" style="width:92.0%" alt="표본 크기별 p-value 직관" class="r-stretch quarto-figure-center"><p class="caption">표본 크기별 p-value 직관</p></section>
+<section id="정리" class="slide level2 conclusion-slide">
+<h2>정리</h2>
+<div class="spacer-xs">
+
+</div>
+<div class="conclusion-layout">
+<div class="conclusion-hero">
+<div class="conclusion-kicker">
+핵심
+</div>
+<div class="conclusion-big">
+PDF값 = 가능도
+</div>
+<div class="conclusion-formula">
+<span class="math inline">\(\bar{X} \sim N(\mu,\ \sigma^2/n)\)</span>
+</div>
+<p>셀 수 있는 사건은 <strong>확률 = 가능도</strong>, 셀 수 없는 사건은 특정 사건의 확률이 0이므로 <strong>PDF값을 가능도</strong>로 씁니다. 진실을 찾는 방법은 <strong>최대가능도 추정량(MLE)</strong>입니다.</p>
+</div>
+<div class="conclusion-sidegrid">
+<div class="conclusion-card cc-gray">
+<p><strong>이항분포의 근사</strong></p>
+<p>시행횟수 <span class="math inline">\(n\)</span>이 커질수록 <span class="math inline">\(B(n,p) \simeq N(np,\ np(1-p))\)</span></p>
+</div>
+<div class="conclusion-card cc-purple">
+<p><strong>오차의 법칙</strong></p>
+<p>오차의 조건 4가지만으로 정규분포 PDF 유도</p>
+</div>
+<div class="conclusion-card cc-green">
+<p><strong>중심극한정리</strong></p>
+<p><span class="math inline">\(n\)</span>이 커질수록 표본평균 <span class="math inline">\(\bar{X}\)</span>는 <span class="math inline">\(N(\mu,\frac{\sigma^2}{n})\)</span>을 따른다</p>
+</div>
+</div>
+</div>
+</section></section>
+<section id="감사합니다" class="title-slide slide level1 center" data-background-color="#2A3D21">
+<h1>감사합니다</h1>
+
+</section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <div class="footer footer-default">
@@ -988,6 +1048,44 @@
       Reveal.on('slidechanged', updateFooterVisibility);
     });
     </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
@@ -1010,12 +1108,12 @@
           // flash "checked"
           button.classList.add('code-copy-button-checked');
           var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copied!");
+          button.setAttribute("title", "복사완료!");
           let tooltip;
           if (window.bootstrap) {
             button.setAttribute("data-bs-toggle", "tooltip");
             button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copied!");
+            button.setAttribute("data-bs-title", "복사완료!");
             tooltip = new bootstrap.Tooltip(button, 
               { trigger: "manual", 
                 customClass: "code-copy-button-tooltip",

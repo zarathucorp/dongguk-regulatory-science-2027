@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="ko"><head>
 <script src="index_files/libs/clipboard/clipboard.min.js"></script>
 <script src="index_files/libs/quarto-html/tabby.min.js"></script>
 <script src="index_files/libs/quarto-html/popper.min.js"></script>
@@ -10,8 +10,7 @@
   <meta name="generator" content="quarto-1.9.37">
 
   <meta name="author" content="김진섭">
-  <meta name="dcterms.date" content="2027-01-05">
-  <title>data.table 스타일</title>
+  <title>R 데이터 매니지먼트: data.table</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -32,11 +31,77 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      { color: #003b4f; background-color: #f1f3f5; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #003b4f; } /* Normal */
+    code span.al { color: #ad0000; } /* Alert */
+    code span.an { color: #5e5e5e; } /* Annotation */
+    code span.at { color: #657422; } /* Attribute */
+    code span.bn { color: #ad0000; } /* BaseN */
+    code span.bu { } /* BuiltIn */
+    code span.cf { color: #003b4f; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #20794d; } /* Char */
+    code span.cn { color: #8f5902; } /* Constant */
+    code span.co { color: #5e5e5e; } /* Comment */
+    code span.cv { color: #5e5e5e; font-style: italic; } /* CommentVar */
+    code span.do { color: #5e5e5e; font-style: italic; } /* Documentation */
+    code span.dt { color: #ad0000; } /* DataType */
+    code span.dv { color: #ad0000; } /* DecVal */
+    code span.er { color: #ad0000; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #ad0000; } /* Float */
+    code span.fu { color: #4758ab; } /* Function */
+    code span.im { color: #00769e; } /* Import */
+    code span.in { color: #5e5e5e; } /* Information */
+    code span.kw { color: #003b4f; font-weight: bold; } /* Keyword */
+    code span.op { color: #5e5e5e; } /* Operator */
+    code span.ot { color: #003b4f; } /* Other */
+    code span.pp { color: #ad0000; } /* Preprocessor */
+    code span.sc { color: #5e5e5e; } /* SpecialChar */
+    code span.ss { color: #20794d; } /* SpecialString */
+    code span.st { color: #20794d; } /* String */
+    code span.va { color: #111111; } /* Variable */
+    code span.vs { color: #20794d; } /* VerbatimString */
+    code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
   <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-fa2d3e21028720e1b17fb35980df85e0.css">
   <link rel="stylesheet" href="../slides_assets/custom-style.css">
   <link rel="stylesheet" href="../slides_assets/custom-style-fullbg.css">
-  <link rel="stylesheet" href="../slides_assets/custom-xaringan-compat.css">
+  <link rel="stylesheet" href="../slides_assets/lecture.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -136,7 +201,7 @@
     <div class="slides">
 
 <section id="title-slide" data-background-image="../slides_assets/bg.png" data-background-opacity="0.3" data-background-size="cover" class="quarto-title-block center">
-  <h1 class="title">data.table 스타일</h1>
+  <h1 class="title">R 데이터 매니지먼트: data.table</h1>
   <p class="subtitle">1일차 | R 데이터 매니지먼트</p>
 
 <div class="quarto-title-authors">
@@ -147,69 +212,1030 @@
 </div>
 </div>
 
-  <p class="date">2027-01-05</p>
+  <p class="date">2027.01.05</p>
 </section>
-<section id="오늘의-목표" class="slide level2">
-<h2>오늘의 목표</h2>
-<div class="large">
-<ul>
-<li>data.table의 행, 열, 그룹 계산 문법을 익힙니다.</li>
-<li>큰 데이터에서 필요한 변수와 조건을 빠르게 추립니다.</li>
-<li>같은 분석 흐름을 base R, tidyverse와 비교합니다.</li>
-</ul>
-</div>
-<div class="highlight-box">
-<p>수업에서는 예시 데이터, 코드, 결과물을 한 흐름으로 정리합니다.</p>
-</div>
-</section>
-<section id="강의-흐름" class="slide level2">
-<h2>강의 흐름</h2>
+<section id="목차" class="slide level2">
+<h2>목차</h2>
 <div style="padding: 10px 40px;">
-<div class=".{highlight-box}">
-<p><strong>01. 배경</strong> — 왜 이 주제가 필요한지 정리</p>
+<div class="highlight-box">
+<p><strong>01. 기본 문법</strong> — <code>DT[i, j, by]</code> 구조와 <code>fread()</code>로 데이터 읽기</p>
 </div>
-<div class=".{highlight-box-blue}">
-<p><strong>02. 핵심 개념</strong> — 수업에서 꼭 잡아야 할 용어와 구조</p>
+<div class="highlight-box-blue">
+<p><strong>02. 행과 열 다루기</strong> — 조건으로 행 고르기, 정렬, 열 선택</p>
 </div>
-<div class=".{highlight-box-teal}">
-<p><strong>03. 실습</strong> — 예시 데이터, 코드, 결과 확인</p>
+<div class="highlight-box-teal">
+<p><strong>03. 요약과 그룹 연산</strong> — 열 요약, <code>by</code>/<code>keyby</code>, <code>.N</code></p>
 </div>
-<div class=".{highlight-box-purple}">
-<p><strong>04. 정리</strong> — 수업 후 남겨야 할 파일과 다음 단계</p>
+<div class="highlight-box-purple">
+<p><strong>04. 합치기와 새 변수</strong> — <code>merge()</code>, <code>:=</code>, <code>.SD</code>/<code>.SDcols</code></p>
+</div>
+<div class="highlight-box-gray">
+<p><strong>05. 모양 바꾸기</strong> — <code>melt()</code>(wide → long), <code>dcast()</code>(long → wide)</p>
 </div>
 </div>
 </section>
-<section id="핵심-개념" class="slide level2 intro-slide">
-<h2>핵심 개념</h2>
+<section id="오늘의-목표" class="slide level2 intro-slide">
+<h2>오늘의 목표</h2>
 <div class="spacer-xs">
 
 </div>
 <div class="accent-box">
-<p>이 차시의 핵심 질문을 먼저 정하고, 분석 과정에서 반복해서 확인할 기준을 세웁니다.</p>
+<p><code>DT[i, j, by]</code> 한 줄로 행 선택, 열 계산, 그룹 연산을 모두 처리하는 data.table 문법을 익힙니다.</p>
 </div>
 <div class="columns">
 <div class="column" style="width:58%;">
-<p><span class="section-title"><strong>내용 메모</strong></span></p>
+<p><span class="section-title"><strong>학습 목표</strong></span></p>
 <ul>
-<li>수업에서 다룰 개념을 짧은 문장으로 정리합니다.</li>
-<li>예시 데이터와 코드가 필요한 부분은 실습 슬라이드에서 분리합니다.</li>
-<li>결과 표와 그림은 재실행 가능한 파일로 남깁니다.</li>
+<li><code>fread()</code>/<code>fwrite()</code>로 큰 데이터를 빠르게 읽고 씁니다.</li>
+<li><code>i</code>(행), <code>j</code>(열), <code>by</code>(그룹) 자리에 들어갈 표현을 구분합니다.</li>
+<li><code>merge()</code>와 <code>:=</code>로 데이터를 합치고 새 변수를 만듭니다.</li>
+<li><code>melt()</code>/<code>dcast()</code>로 wide ↔︎ long 형태를 바꿉니다.</li>
 </ul>
 </div><div class="column" style="width:42%;">
 <div class="highlight-box-gray">
-<p><strong>수업 정보</strong></p>
-<p>2027.01.05 | 김진섭</p>
+<p><strong>준비물</strong></p>
+<ul>
+<li>예시 데이터: <code>data/example_g1e.csv</code> (건강검진 1,644행 × 32열)</li>
+<li>패키지: <code>data.table</code>, <code>magrittr</code></li>
+<li>코드: <code>code/2027-01-05-data-table-style.R</code></li>
+<li>참고: <a href="https://blog.zarathu.com/posts/2022-02-11-datatable/">blog.zarathu.com/posts/2022-02-11-datatable</a></li>
+</ul>
 </div>
 </div></div>
 </section>
-<section id="실습-자리" class="slide level2">
-<h2>실습 자리</h2>
-<div class="large">
+<section>
+<section id="기본-문법" class="title-slide slide level1 center">
+<h1>기본 문법</h1>
+
+</section>
+<section id="dti-j-by" class="slide level2">
+<h2><code>DT[i, j, by]</code></h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><img data-src="basic.png" style="width:100.0%"></p>
+</div><div class="column" style="width:45%;">
+<div class="spacer-md">
+
+</div>
+<div class="highlight-box">
+<p><strong>i</strong> — 행 선택 (조건, 정렬)</p>
+</div>
+<div class="highlight-box-blue">
+<p><strong>j</strong> — 열 선택 또는 함수 적용</p>
+</div>
+<div class="highlight-box-teal">
+<p><strong>by</strong> — 그룹을 나눠서 계산</p>
+</div>
+<div class="accent-box">
+<p>SQL로 치면 <code>WHERE</code>(i), <code>SELECT</code>(j), <code>GROUP BY</code>(by)를 한 괄호에 씁니다.</p>
+</div>
+</div></div>
+</section>
+<section id="fread-fwrite" class="slide level2">
+<h2><code>fread()</code> / <code>fwrite()</code></h2>
+<div class="accent-box">
+<p><code>fread()</code>는 base R <code>read.csv()</code>보다 수십 배 빠르고, 결과가 바로 data.table로 나옵니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>data.frame</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href=""></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"data/example_g1e.csv"</span>)</span>
+<span id="cb1-2"><a href=""></a><span class="fu">class</span>(df)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "data.frame"</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>data.table</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a>dt <span class="ot">&lt;-</span> <span class="fu">fread</span>(<span class="st">"data/example_g1e.csv"</span>)</span>
+<span id="cb3-2"><a href=""></a><span class="fu">class</span>(dt)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "data.table" "data.frame"</code></pre>
+</div>
+</div>
+</div></div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">fwrite</span>(dt, <span class="st">"exam0915.csv"</span>)   <span class="co"># 쓰기도 빠릅니다</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="data.table-출력" class="slide level2">
+<h2>data.table 출력</h2>
+<p>data.table은 앞뒤 몇 행만, 화면에 맞는 열만 보여줍니다.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a>dt</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+   1:         2009  562083     200909            0             0            1           0            0
+   2:         2009  334536     200911            0             0            0           0            0
+   3:         2009  911867     200903            0             0            0           0            0
+  ---                                                                                                 
+1642:         2015  798472     201507           NA            NA           NA          NA           NA
+1643:         2015  720080     201505           NA            NA           NA          NA            1
+1644:         2015  127519     201511            0             0            1           0            0
+24 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+<div class="highlight-box-gray">
+<p>화면에 다 안 들어가는 열은 마지막 줄에 <code>variables not shown</code>으로 표시됩니다.</p>
+</div>
+</section>
+<section id="필요한-열만-읽기" class="slide level2">
+<h2>필요한 열만 읽기</h2>
+<div class="accent-box">
+<p>큰 데이터는 처음부터 필요한 열만 읽으면 메모리와 시간을 아낄 수 있습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a><span class="fu">fread</span>(<span class="st">"data/example_g1e.csv"</span>, <span class="at">select =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>))</span>
+<span id="cb8-2"><a href=""></a><span class="fu">fread</span>(<span class="st">"data/example_g1e.csv"</span>, <span class="at">select =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>)    <span class="co"># 번호로 선택</span></span>
+<span id="cb8-3"><a href=""></a><span class="fu">fread</span>(<span class="st">"data/example_g1e.csv"</span>, <span class="at">drop =</span> <span class="dv">6</span><span class="sc">:</span><span class="dv">10</span>)     <span class="co"># 6–10번째 열 제외</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a><span class="fu">fread</span>(<span class="st">"data/example_g1e.csv"</span>, <span class="at">select =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>))</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM
+   1:         2009  562083     200909
+   2:         2009  334536     200911
+   3:         2009  911867     200903
+  ---                                
+1642:         2015  798472     201507
+1643:         2015  720080     201505
+1644:         2015  127519     201511</code></pre>
+</div>
+</div>
+</section></section>
+<section>
+<section id="행과-열-다루기" class="title-slide slide level1 center">
+<h1>행과 열 다루기</h1>
+
+</section>
+<section id="행-선택-번호와-조건" class="slide level2">
+<h2>행 선택: 번호와 조건</h2>
+<p><span class="section-title"><strong>1–5번째 행</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a>dt[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]      <span class="co"># dt[1:5, ] 와 같음</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+1:         2009  562083     200909            0             0            1           0            0
+2:         2009  334536     200911            0             0            0           0            0
+3:         2009  911867     200903            0             0            0           0            0
+4:         2009  183321     200908           NA            NA           NA          NA           NA
+5:         2009  942671     200909           NA            NA           NA          NA           NA
+24 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+<p><span class="section-title"><strong>조건으로 고르기</strong>: EXMD_BZ_YYYY가 2009–2012년이고 BMI ≥ 25인 행</span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a>dt[(EXMD_BZ_YYYY <span class="sc">%in%</span> <span class="dv">2009</span><span class="sc">:</span><span class="dv">2012</span>) <span class="sc">&amp;</span> (BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+  1:         2009  562083     200909            0             0            1           0            0
+  2:         2009  318669     200904           NA            NA           NA          NA           NA
+  3:         2009  668438     200904           NA            NA           NA          NA           NA
+ ---                                                                                                 
+319:         2012  266734     201204           NA            NA           NA          NA           NA
+320:         2012  942204     201209            0             0            0           0            0
+321:         2012  637160     201209            0             0            0           0            0
+24 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+</section>
+<section id="행-정렬-order" class="slide level2">
+<h2>행 정렬: <code>order()</code></h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>HME_YYYYMM 오름차순</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a>dt[<span class="fu">order</span>(HME_YYYYMM)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>HME_YYYYMM 오름차순, HGHT 내림차순</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a>dt[<span class="fu">order</span>(HME_YYYYMM, <span class="sc">-</span>HGHT)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div></div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a>dt[<span class="fu">order</span>(HME_YYYYMM, <span class="sc">-</span>HGHT)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+   1:         2009  418137     200901            0             0            0           0            0
+   2:         2009  480569     200901            0             1            1           0            0
+   3:         2009   79250     200901            0             0            0           0            0
+  ---                                                                                                 
+1642:         2015  875758     201512           NA            NA           NA          NA           NA
+1643:         2015  992522     201512            0             0            0           0            0
+1644:         2015  975124     201512            0             0            1           0            1
+24 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+<div class="highlight-box-gray">
+<p>변수 앞에 <code>-</code>를 붙이면 내림차순입니다.</p>
+</div>
+</section>
+<section id="체이닝-이어-붙이기" class="slide level2">
+<h2>체이닝: <code>[]</code> 이어 붙이기</h2>
+<div class="accent-box">
+<p>조건으로 거른 뒤 HGHT 오름차순 정렬: <code>[]</code>를 이어 붙이거나 <code>%&gt;% .[]</code>로 같은 결과를 얻습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href=""></a>dt[(EXMD_BZ_YYYY <span class="sc">%in%</span> <span class="dv">2009</span><span class="sc">:</span><span class="dv">2012</span>) <span class="sc">&amp;</span> (BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)][<span class="fu">order</span>(HGHT)]</span>
+<span id="cb19-2"><a href=""></a>dt[(EXMD_BZ_YYYY <span class="sc">%in%</span> <span class="dv">2009</span><span class="sc">:</span><span class="dv">2012</span>) <span class="sc">&amp;</span> (BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)] <span class="sc">%&gt;%</span> .[<span class="fu">order</span>(HGHT)]   <span class="co"># same</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href=""></a>dt[(EXMD_BZ_YYYY <span class="sc">%in%</span> <span class="dv">2009</span><span class="sc">:</span><span class="dv">2012</span>) <span class="sc">&amp;</span> (BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)][<span class="fu">order</span>(HGHT)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+  1:         2009  562083     200909            0             0            1           0            0
+  2:         2009  560878     200903           NA            NA           NA          NA           NA
+  3:         2011  562083     201111            0             0            1           0            0
+ ---                                                                                                 
+319:         2010  115809     201006            0             0            0           0            0
+320:         2011  115809     201109            0             0            0           0            0
+321:         2012  115809     201209            0             0            0           0            0
+24 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+</section>
+<section id="열-선택-번호와-이름" class="slide level2">
+<h2>열 선택: 번호와 이름</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>1–5번째 열</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href=""></a>dt[, <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ
+   1:         2009  562083     200909            0             0
+   2:         2009  334536     200911            0             0
+   3:         2009  911867     200903            0             0
+  ---                                                           
+1642:         2015  798472     201507           NA            NA
+1643:         2015  720080     201505           NA            NA
+1644:         2015  127519     201511            0             0</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>HGHT, WGHT 열</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href=""></a>dt[, <span class="fu">c</span>(<span class="st">"HGHT"</span>, <span class="st">"WGHT"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href=""></a>dt[, .(HGHT, WGHT)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      HGHT WGHT
+   1:  144   61
+   2:  162   51
+   3:  163   65
+  ---          
+1642:  163   63
+1643:  165   70
+1644:  168   84</code></pre>
+</div>
+</div>
+<div class="highlight-box-gray">
+<p><code>.()</code>는 <code>list()</code>의 줄임말입니다.</p>
+</div>
+</div></div>
+</section>
+<section id="이름-바꿔-선택-벡터로-꺼내기" class="slide level2">
+<h2>이름 바꿔 선택, 벡터로 꺼내기</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>이름 바꿔서 추출</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href=""></a>dt[, .(<span class="at">Height =</span> HGHT, <span class="at">Weight =</span> WGHT)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Height Weight
+   1:    144     61
+   2:    162     51
+   3:    163     65
+  ---              
+1642:    163     63
+1643:    165     70
+1644:    168     84</code></pre>
+</div>
+</div>
+<p><span class="section-title"><strong>data.table로 추출</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href=""></a>dt[, .(HGHT)]</span>
+<span id="cb29-2"><a href=""></a>dt[, <span class="st">"HGHT"</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>vector로 추출</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href=""></a>dt[, HGHT] <span class="sc">%&gt;%</span> <span class="fu">head</span>(<span class="dv">20</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> [1] 144 162 163 152 159 157 160 159 156 146 164 154 155 155 165 180 149 160 162 154</code></pre>
+</div>
+</div>
+<div class="highlight-box">
+<p><code>.()</code>나 따옴표로 감싸면 data.table, 이름만 쓰면 vector가 나옵니다.</p>
+</div>
+</div></div>
+</section>
+<section id="변수에-담긴-열-이름으로-선택" class="slide level2">
+<h2>변수에 담긴 열 이름으로 선택</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href=""></a>colvars <span class="ot">&lt;-</span> <span class="fu">grep</span>(<span class="st">"Q_"</span>, <span class="fu">names</span>(dt), <span class="at">value =</span> T)</span>
+<span id="cb32-2"><a href=""></a>colvars</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Q_PHX_DX_STK"   "Q_PHX_DX_HTDZ"  "Q_PHX_DX_HTN"   "Q_PHX_DX_DM"    "Q_PHX_DX_DLD"   "Q_PHX_DX_PTB"  
+[7] "Q_HBV_AG"       "Q_SMK_YN"       "Q_DRK_FRQ_V09N"</code></pre>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href=""></a>dt[, ..colvars]</span>
+<span id="cb34-2"><a href=""></a>dt[, colvars, with <span class="ot">=</span> F]</span>
+<span id="cb34-3"><a href=""></a>dt[, .SD, .SDcols <span class="ot">=</span> colvars]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-blue">
+<p><code>..</code> 접두어는 “바깥 환경의 변수”라는 뜻입니다. <code>.SD</code>(Subset of Data)와 <code>.SDcols</code>로도 같은 결과를 얻습니다.</p>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb35"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href=""></a>dt[, ..colvars]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM
+   1:            0             0            1           0
+   2:            0             0            0           0
+   3:            0             0            0           0
+  ---                                                    
+1642:           NA            NA           NA          NA
+1643:           NA            NA           NA          NA
+1644:            0             0            1           0
+5 variables not shown: [Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N]</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="조건-열-선택-열-제외" class="slide level2">
+<h2>조건 + 열 선택, 열 제외</h2>
+<p><span class="section-title"><strong>2009–2012년 &amp; BMI ≥ 25인 행의 colvars 열</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href=""></a>dt[(EXMD_BZ_YYYY <span class="sc">%in%</span> <span class="dv">2009</span><span class="sc">:</span><span class="dv">2012</span>) <span class="sc">&amp;</span> (BMI <span class="sc">&gt;=</span> <span class="dv">25</span>), ..colvars]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM
+  1:            0             0            1           0
+  2:           NA            NA           NA          NA
+  3:           NA            NA           NA          NA
+ ---                                                    
+319:           NA            NA           NA          NA
+320:            0             0            0           0
+321:            0             0            0           0
+5 variables not shown: [Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N]</code></pre>
+</div>
+</div>
+<p><span class="section-title"><strong>colvars 열 제외</strong></span></p>
+<div class="columns">
+<div class="column" style="width:40%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href=""></a>dt[, <span class="sc">!</span>..colvars]</span>
+<span id="cb39-2"><a href=""></a>dt[, <span class="sc">-</span>..colvars]</span>
+<span id="cb39-3"><a href=""></a>dt[, .SD, .SDcols <span class="ot">=</span> <span class="sc">-</span>colvars]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:60%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href=""></a>dt[, <span class="sc">!</span>..colvars]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT WSTC  BMI VA_LT
+   1:         2009  562083     200909  144   61   90 29.4   0.7
+   2:         2009  334536     200911  162   51   63 19.4   0.8
+   3:         2009  911867     200903  163   65   82 24.5   0.7
+  ---                                                          
+1642:         2015  798472     201507  163   63   80 23.7   1.5
+1643:         2015  720080     201505  165   70   92 25.7   0.6
+1644:         2015  127519     201511  168   84  103 29.8   0.9
+15 variables not shown: [VA_RT, BP_SYS, BP_DIA, URN_PROT, HGB, FBS, TOT_CHOL, TG, HDL, LDL, ...]</code></pre>
+</div>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="요약과-그룹-연산" class="title-slide slide level1 center">
+<h1>요약과 그룹 연산</h1>
+
+</section>
+<section id="열-요약" class="slide level2">
+<h2>열 요약</h2>
+<div class="accent-box">
+<p><code>j</code> 자리에 함수를 쓰면 요약값이 나옵니다. 여러 열에 같은 함수를 쓸 때는 <code>lapply(.SD, ...)</code>가 편합니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href=""></a>dt[, .(<span class="fu">mean</span>(HGHT), <span class="fu">mean</span>(WGHT), <span class="fu">mean</span>(BMI))]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>         V1       V2       V3
+1: 164.5487 65.09672 23.92257</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href=""></a>dt[, .(<span class="at">HGHT =</span> <span class="fu">mean</span>(HGHT), <span class="at">WGHT =</span> <span class="fu">mean</span>(WGHT), <span class="at">BMI =</span> <span class="fu">mean</span>(BMI))]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       HGHT     WGHT      BMI
+1: 164.5487 65.09672 23.92257</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href=""></a>dt[, <span class="fu">lapply</span>(.SD, mean), .SDcols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"HGHT"</span>, <span class="st">"WGHT"</span>, <span class="st">"BMI"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>       HGHT     WGHT      BMI
+1: 164.5487 65.09672 23.92257</code></pre>
+</div>
+</div>
+</section>
+<section id="그룹별-요약-by" class="slide level2">
+<h2>그룹별 요약: <code>by</code></h2>
+<p>EXMD_BZ_YYYY별 HGHT, WGHT, BMI 평균</p>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href=""></a>dt[, .(<span class="at">HGHT =</span> <span class="fu">mean</span>(HGHT), <span class="at">WGHT =</span> <span class="fu">mean</span>(WGHT),</span>
+<span id="cb48-2"><a href=""></a>       <span class="at">BMI =</span> <span class="fu">mean</span>(BMI)), by <span class="ot">=</span> EXMD_BZ_YYYY]</span>
+<span id="cb48-3"><a href=""></a>dt[, .(<span class="at">HGHT =</span> <span class="fu">mean</span>(HGHT), <span class="at">WGHT =</span> <span class="fu">mean</span>(WGHT),</span>
+<span id="cb48-4"><a href=""></a>       <span class="at">BMI =</span> <span class="fu">mean</span>(BMI)), by <span class="ot">=</span> <span class="st">"EXMD_BZ_YYYY"</span>]</span>
+<span id="cb48-5"><a href=""></a>dt[, <span class="fu">lapply</span>(.SD, mean),</span>
+<span id="cb48-6"><a href=""></a>   .SDcols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"HGHT"</span>, <span class="st">"WGHT"</span>, <span class="st">"BMI"</span>),</span>
+<span id="cb48-7"><a href=""></a>   by <span class="ot">=</span> EXMD_BZ_YYYY]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
+<p>세 줄 모두 같은 결과입니다. <code>by</code>에는 이름 그대로 써도, 문자열로 써도 됩니다.</p>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>   EXMD_BZ_YYYY     HGHT     WGHT      BMI
+1:         2009 164.0841 64.32710 23.76402
+2:         2010 164.9280 65.13983 23.82712
+3:         2011 164.1480 64.89686 23.96009
+4:         2012 164.9188 65.82051 24.08932
+5:         2013 164.9095 64.90535 23.75391
+6:         2014 164.3189 64.47244 23.78031
+7:         2015 164.4792 66.07500 24.28167</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="개수-세기-.n과-keyby" class="slide level2">
+<h2>개수 세기: <code>.N</code>과 <code>keyby</code></h2>
+<p>HGHT ≥ 175인 사람을 연도·흡연 여부별로 세기 (<code>.N</code> = 행 개수)</p>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>by: 나온 순서대로</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N,</span>
+<span id="cb50-2"><a href=""></a>   by <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"Q_SMK_YN"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N, by <span class="ot">=</span> .(EXMD_BZ_YYYY, Q_SMK_YN)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    EXMD_BZ_YYYY Q_SMK_YN  N
+ 1:         2009        1  7
+ 2:         2009       NA  1
+ 3:         2009        3 14
+---                         
+20:         2015        1 12
+21:         2015        3 18
+22:         2015        2  6</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>keyby: 그룹 기준으로 정렬</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N,</span>
+<span id="cb53-2"><a href=""></a>   keyby <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"Q_SMK_YN"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, Q_SMK_YN&gt;
+    EXMD_BZ_YYYY Q_SMK_YN  N
+ 1:         2009       NA  1
+ 2:         2009        1  7
+ 3:         2009        2  5
+---                         
+20:         2015        1 12
+21:         2015        2  6
+22:         2015        3 18</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="조건으로-그룹-나누기" class="slide level2">
+<h2>조건으로 그룹 나누기</h2>
+<div class="accent-box">
+<p><code>by</code>/<code>keyby</code>에 조건식을 넣으면 TRUE/FALSE 그룹으로 나뉩니다. 이름을 붙이거나 <code>ifelse()</code>로 라벨을 달 수 있습니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N, keyby <span class="ot">=</span> .(EXMD_BZ_YYYY <span class="sc">&gt;=</span> <span class="dv">2015</span>, Q_PHX_DX_STK <span class="sc">==</span> <span class="dv">1</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, Q_PHX_DX_STK&gt;
+   EXMD_BZ_YYYY Q_PHX_DX_STK   N
+1:        FALSE           NA  50
+2:        FALSE        FALSE 156
+3:         TRUE           NA   6
+4:         TRUE        FALSE  30</code></pre>
+</div>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href=""></a><span class="co"># get(): 문자열로 변수 지정 (위와 같은 결과)</span></span>
+<span id="cb57-2"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N,</span>
+<span id="cb57-3"><a href=""></a>   keyby <span class="ot">=</span> .(<span class="fu">get</span>(<span class="st">"EXMD_BZ_YYYY"</span>) <span class="sc">&gt;=</span> <span class="dv">2015</span>,</span>
+<span id="cb57-4"><a href=""></a>             <span class="fu">get</span>(<span class="st">"Q_PHX_DX_STK"</span>) <span class="sc">==</span> <span class="dv">1</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb58"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href=""></a>dt[HGHT <span class="sc">&gt;=</span> <span class="dv">175</span>, .N,</span>
+<span id="cb58-2"><a href=""></a>   keyby <span class="ot">=</span> .(<span class="at">Y2015 =</span> <span class="fu">ifelse</span>(EXMD_BZ_YYYY <span class="sc">&gt;=</span> <span class="dv">2015</span>,</span>
+<span id="cb58-3"><a href=""></a>                            <span class="st">"&gt;=2015"</span>, <span class="st">"&lt;2015"</span>))]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;Y2015&gt;
+    Y2015   N
+1:  &lt;2015 206
+2: &gt;=2015  36</code></pre>
+</div>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="합치기와-새-변수" class="title-slide slide level1 center">
+<h1>합치기와 새 변수</h1>
+
+</section>
+<section id="merge-예시-데이터" class="slide level2">
+<h2>Merge: 예시 데이터</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>dt1: 1–10행, ID + 설문(Q_) 열</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href=""></a>dt1 <span class="ot">&lt;-</span> dt[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>, .SD,</span>
+<span id="cb60-2"><a href=""></a>  .SDcols <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>,</span>
+<span id="cb60-3"><a href=""></a>              <span class="st">"HME_YYYYMM"</span>, colvars)]</span>
+<span id="cb60-4"><a href=""></a>dt1</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+ 1:         2009  562083     200909            0
+ 2:         2009  334536     200911            0
+ 3:         2009  911867     200903            0
+ 4:         2009  183321     200908           NA
+ 5:         2009  942671     200909           NA
+ 6:         2009  979358     200912           NA
+ 7:         2009  554112     200911           NA
+ 8:         2009  487160     200908           NA
+ 9:         2009  793017     200906           NA
+10:         2009  219397     200912            0
+8 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>dt2: 6–15행, 설문 제외 열</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb62-1"><a href=""></a>dt2 <span class="ot">&lt;-</span> dt[<span class="dv">6</span><span class="sc">:</span><span class="dv">15</span>, <span class="sc">-</span>..colvars]</span>
+<span id="cb62-2"><a href=""></a>dt2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT WSTC  BMI
+ 1:         2009  979358     200912  157   55   73 22.3
+ 2:         2009  554112     200911  160   56   67 21.9
+ 3:         2009  487160     200908  159   54   66 21.4
+ 4:         2009  793017     200906  156   53   67 21.8
+ 5:         2009  219397     200912  146   48   78 22.5
+ 6:         2009  831349     200912  164   66   85 24.5
+ 7:         2009  480569     200901  154   58   84 24.5
+ 8:         2009  559370     200912  155   51   75 21.2
+ 9:         2009  318669     200904  155   66   78 27.5
+10:         2009  395781     200907  165   60   71 22.0
+16 variables not shown: [VA_LT, VA_RT, BP_SYS, BP_DIA, URN_PROT, HGB, FBS, TOT_CHOL, TG, HDL, ...]</code></pre>
+</div>
+</div>
+</div></div>
+<div class="highlight-box-gray">
+<p>6–10행만 두 데이터에 공통으로 들어 있습니다. 키는 <code>EXMD_BZ_YYYY</code>, <code>RN_INDI</code>, <code>HME_YYYYMM</code> 세 열입니다.</p>
+</div>
+</section>
+<section id="join-종류" class="slide level2">
+<h2>Join 종류</h2>
+
+<img data-src="join.png" class="quarto-figure quarto-figure-center r-stretch" style="width:78.0%"></section>
+<section id="full-join-inner-join" class="slide level2">
+<h2>Full join / Inner join</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>Full join: 양쪽 모두</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href=""></a><span class="fu">merge</span>(dt1, dt2,</span>
+<span id="cb64-2"><a href=""></a>      <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb64-3"><a href=""></a>      <span class="at">all =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+    EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+ 1:         2009  183321     200908           NA
+ 2:         2009  219397     200912            0
+ 3:         2009  318669     200904           NA
+---                                             
+13:         2009  911867     200903            0
+14:         2009  942671     200909           NA
+15:         2009  979358     200912           NA
+28 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, ...]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>Inner join: 공통인 행만</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href=""></a><span class="fu">merge</span>(dt1, dt2,</span>
+<span id="cb66-2"><a href=""></a>      <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb66-3"><a href=""></a>      <span class="at">all =</span> F)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+   EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+1:         2009  219397     200912            0
+2:         2009  487160     200908           NA
+3:         2009  554112     200911           NA
+4:         2009  793017     200906           NA
+5:         2009  979358     200912           NA
+28 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, ...]</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="left-join" class="slide level2">
+<h2>Left join</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>merge(all.x = T)</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href=""></a><span class="fu">merge</span>(dt1, dt2,</span>
+<span id="cb68-2"><a href=""></a>      <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb68-3"><a href=""></a>      <span class="at">all.x =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+    EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+ 1:         2009  183321     200908           NA
+ 2:         2009  219397     200912            0
+ 3:         2009  334536     200911            0
+ 4:         2009  487160     200908           NA
+ 5:         2009  554112     200911           NA
+ 6:         2009  562083     200909            0
+ 7:         2009  793017     200906           NA
+ 8:         2009  911867     200903            0
+ 9:         2009  942671     200909           NA
+10:         2009  979358     200912           NA
+28 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, ...]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong><code>Y[X, on = ]</code> 방식</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href=""></a>dt2[dt1,</span>
+<span id="cb70-2"><a href=""></a>    on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT WSTC  BMI
+ 1:         2009  562083     200909   NA   NA   NA   NA
+ 2:         2009  334536     200911   NA   NA   NA   NA
+ 3:         2009  911867     200903   NA   NA   NA   NA
+ 4:         2009  183321     200908   NA   NA   NA   NA
+ 5:         2009  942671     200909   NA   NA   NA   NA
+ 6:         2009  979358     200912  157   55   73 22.3
+ 7:         2009  554112     200911  160   56   67 21.9
+ 8:         2009  487160     200908  159   54   66 21.4
+ 9:         2009  793017     200906  156   53   67 21.8
+10:         2009  219397     200912  146   48   78 22.5
+25 variables not shown: [VA_LT, VA_RT, BP_SYS, BP_DIA, URN_PROT, HGB, FBS, TOT_CHOL, TG, HDL, ...]</code></pre>
+</div>
+</div>
+</div></div>
+<div class="highlight-box-gray">
+<p><code>dt2[dt1, on = ...]</code>는 dt1의 모든 행을 기준으로 dt2를 붙입니다. 열 순서만 다르고 내용은 같습니다.</p>
+</div>
+</section>
+<section id="right-join" class="slide level2">
+<h2>Right join</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>merge(all.y = T)</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb72"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb72-1"><a href=""></a><span class="fu">merge</span>(dt1, dt2,</span>
+<span id="cb72-2"><a href=""></a>      <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb72-3"><a href=""></a>      <span class="at">all.y =</span> T)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+    EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+ 1:         2009  219397     200912            0
+ 2:         2009  318669     200904           NA
+ 3:         2009  395781     200907           NA
+ 4:         2009  480569     200901           NA
+ 5:         2009  487160     200908           NA
+ 6:         2009  554112     200911           NA
+ 7:         2009  559370     200912           NA
+ 8:         2009  793017     200906           NA
+ 9:         2009  831349     200912           NA
+10:         2009  979358     200912           NA
+28 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, ...]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong><code>X[Y, on = ]</code> 방식</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb74"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb74-1"><a href=""></a>dt1[dt2,</span>
+<span id="cb74-2"><a href=""></a>    on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+ 1:         2009  979358     200912           NA
+ 2:         2009  554112     200911           NA
+ 3:         2009  487160     200908           NA
+ 4:         2009  793017     200906           NA
+ 5:         2009  219397     200912            0
+ 6:         2009  831349     200912           NA
+ 7:         2009  480569     200901           NA
+ 8:         2009  559370     200912           NA
+ 9:         2009  318669     200904           NA
+10:         2009  395781     200907           NA
+28 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, ...]</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="anti-join-로-제외" class="slide level2">
+<h2>Anti join: <code>!</code>로 제외</h2>
+<div class="accent-box">
+<p><code>X[!Y, on = ...]</code>는 Y에 없는 X의 행만 남깁니다. 코호트에서 제외 대상을 뺄 때 자주 씁니다.</p>
+</div>
+<div class="columns">
+<div class="column" style="width:50%;">
+<p><span class="section-title"><strong>Left anti join</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb76"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb76-1"><a href=""></a>dt1[<span class="sc">!</span>dt2,</span>
+<span id="cb76-2"><a href=""></a>    on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK
+1:         2009  562083     200909            0
+2:         2009  334536     200911            0
+3:         2009  911867     200903            0
+4:         2009  183321     200908           NA
+5:         2009  942671     200909           NA
+8 variables not shown: [Q_PHX_DX_HTDZ, Q_PHX_DX_HTN, Q_PHX_DX_DM, Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:50%;">
+<p><span class="section-title"><strong>Right anti join</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb78"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb78-1"><a href=""></a>dt2[<span class="sc">!</span>dt1,</span>
+<span id="cb78-2"><a href=""></a>    on <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   EXMD_BZ_YYYY RN_INDI HME_YYYYMM HGHT WGHT WSTC  BMI
+1:         2009  831349     200912  164   66   85 24.5
+2:         2009  480569     200901  154   58   84 24.5
+3:         2009  559370     200912  155   51   75 21.2
+4:         2009  318669     200904  155   66   78 27.5
+5:         2009  395781     200907  165   60   71 22.0
+16 variables not shown: [VA_LT, VA_RT, BP_SYS, BP_DIA, URN_PROT, HGB, FBS, TOT_CHOL, TG, HDL, ...]</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="새-변수-만들기" class="slide level2">
+<h2>새 변수 만들기: <code>:=</code></h2>
+<div class="accent-box">
+<p><code>:=</code>는 복사 없이 원본 data.table에 바로 열을 추가·수정·삭제합니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb80"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb80-1"><a href=""></a>dt[, BMI2 <span class="sc">:</span><span class="er">=</span> <span class="fu">round</span>(WGHT<span class="sc">/</span>(HGHT<span class="sc">/</span><span class="dv">100</span>)<span class="sc">^</span><span class="dv">2</span>, <span class="dv">1</span>)]</span>
+<span id="cb80-2"><a href=""></a>dt[, <span class="st">`</span><span class="at">:=</span><span class="st">`</span>(<span class="at">BP_SYS140 =</span> <span class="fu">factor</span>(<span class="fu">as.integer</span>(BP_SYS <span class="sc">&gt;=</span> <span class="dv">140</span>)),</span>
+<span id="cb80-3"><a href=""></a>          <span class="at">BMI25 =</span> <span class="fu">factor</span>(<span class="fu">as.integer</span>(BMI <span class="sc">&gt;=</span> <span class="dv">25</span>)))]</span>
+<span id="cb80-4"><a href=""></a>dt[, .(HGHT, WGHT, BMI, BMI2, BP_SYS, BP_SYS140, BMI25)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      HGHT WGHT  BMI BMI2 BP_SYS BP_SYS140 BMI25
+   1:  144   61 29.4 29.4    120         0     1
+   2:  162   51 19.4 19.4    120         0     0
+   3:  163   65 24.5 24.5    130         0     0
+  ---                                           
+1642:  163   63 23.7 23.7    118         0     0
+1643:  165   70 25.7 25.7    120         0     1
+1644:  168   84 29.8 29.8    140         1     1</code></pre>
+</div>
+</div>
+<p><span class="section-title"><strong>삭제: <code>NULL</code> 할당</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb82"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb82-1"><a href=""></a>dt[, BMI2 <span class="sc">:</span><span class="er">=</span> <span class="cn">NULL</span>]</span>
+<span id="cb82-2"><a href=""></a><span class="st">"BMI2"</span> <span class="sc">%in%</span> <span class="fu">names</span>(dt)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] FALSE</code></pre>
+</div>
+</div>
+</section>
+<section id="특수-기호-.sd" class="slide level2">
+<h2>특수 기호: <code>.SD</code></h2>
+<p><span class="section-title"><strong><code>.SD</code>: Subset of Data — 그룹마다 잘린 데이터 자체</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb84"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb84-1"><a href=""></a>dt[, .SD]   <span class="co"># 모든 열</span></span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb85"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb85-1"><a href=""></a>dt[, <span class="fu">lapply</span>(.SD, class)]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   EXMD_BZ_YYYY RN_INDI HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+1:      integer integer    integer      integer       integer      integer     integer      integer
+26 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+<p><span class="section-title"><strong>사람(RN_INDI)마다 가장 이른 연도의 첫 행</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb87"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb87-1"><a href=""></a>dt[<span class="fu">order</span>(EXMD_BZ_YYYY), .SD[<span class="dv">1</span>], keyby <span class="ot">=</span> <span class="st">"RN_INDI"</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;RN_INDI&gt;
+     RN_INDI EXMD_BZ_YYYY HME_YYYYMM Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM Q_PHX_DX_DLD
+  1:    2270         2010     201012            0             0            0           0            0
+  2:    3690         2010     201005            0             0            0           0            0
+  3:    4263         2009     200910           NA            NA           NA          NA           NA
+ ---                                                                                                 
+545: 1005250         2012     201204            0             0            0           0            0
+546: 1009573         2009     200904            0             0            0           0            1
+547: 1010623         2010     201005            0             0            0           0            0
+26 variables not shown: [Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N, HGHT, WGHT, WSTC, BMI, VA_LT, VA_RT, ...]</code></pre>
+</div>
+</div>
+</section>
+<section id="특수-기호-.sdcols-.n" class="slide level2">
+<h2>특수 기호: <code>.SDcols</code>, <code>.N</code></h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<p><span class="section-title"><strong><code>.SDcols</code>: <code>.SD</code>에 쓸 열 지정</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb89"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb89-1"><a href=""></a>dt[<span class="fu">order</span>(EXMD_BZ_YYYY), .SD[<span class="dv">1</span>],</span>
+<span id="cb89-2"><a href=""></a>   .SDcols <span class="ot">=</span> colvars, keyby <span class="ot">=</span> <span class="st">"RN_INDI"</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;RN_INDI&gt;
+     RN_INDI Q_PHX_DX_STK Q_PHX_DX_HTDZ Q_PHX_DX_HTN Q_PHX_DX_DM
+  1:    2270            0             0            0           0
+  2:    3690            0             0            0           0
+  3:    4263           NA            NA           NA          NA
+ ---                                                            
+545: 1005250            0             0            0           0
+546: 1009573            0             0            0           0
+547: 1010623            0             0            0           0
+5 variables not shown: [Q_PHX_DX_DLD, Q_PHX_DX_PTB, Q_HBV_AG, Q_SMK_YN, Q_DRK_FRQ_V09N]</code></pre>
+</div>
+</div>
+</div><div class="column" style="width:45%;">
+<p><span class="section-title"><strong><code>.N</code>: 행 개수</strong></span></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb91"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb91-1"><a href=""></a>dt[, .N, keyby <span class="ot">=</span> <span class="st">"RN_INDI"</span>]</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;RN_INDI&gt;
+     RN_INDI N
+  1:    2270 2
+  2:    3690 1
+  3:    4263 7
+ ---          
+545: 1005250 4
+546: 1009573 6
+547: 1010623 4</code></pre>
+</div>
+</div>
+<div class="highlight-box">
+<p>사람마다 검진을 몇 번 받았는지 바로 셀 수 있습니다.</p>
+</div>
+</div></div>
+</section></section>
+<section>
+<section id="모양-바꾸기" class="title-slide slide level1 center">
+<h1>모양 바꾸기</h1>
+
+</section>
+<section id="wide-long" class="slide level2">
+<h2>wide ↔︎ long</h2>
+
+<img data-src="melt.png" class="quarto-figure quarto-figure-center r-stretch" style="width:62.0%"><div class="columns">
+<div class="column" style="width:50%;">
+<div class="highlight-box">
+<p><strong>melt()</strong> — wide → long (열을 행으로)</p>
+</div>
+</div><div class="column" style="width:50%;">
+<div class="highlight-box-blue">
+<p><strong>dcast()</strong> — long → wide (행을 열로)</p>
+</div>
+</div></div>
+</section>
+<section id="melt-wide-long" class="slide level2">
+<h2><code>melt()</code>: wide → long</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb93"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb93-1"><a href=""></a>dt.long1 <span class="ot">&lt;-</span> <span class="fu">melt</span>(dt,</span>
+<span id="cb93-2"><a href=""></a>  <span class="at">id.vars =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb93-3"><a href=""></a>  <span class="at">measure.vars =</span> <span class="fu">c</span>(<span class="st">"TOT_CHOL"</span>, <span class="st">"TG"</span>, <span class="st">"HDL"</span>, <span class="st">"LDL"</span>),</span>
+<span id="cb93-4"><a href=""></a>  <span class="at">variable.name =</span> <span class="st">"Lipid"</span>,</span>
+<span id="cb93-5"><a href=""></a>  <span class="at">value.name =</span> <span class="st">"Value"</span>)</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="highlight-box-gray">
 <ul>
-<li>예시 데이터 경로를 확인합니다.</li>
-<li>코드를 실행하고 중간 결과를 점검합니다.</li>
-<li><code>results/</code>와 <code>figures/</code>에 저장되는 산출물을 확인합니다.</li>
+<li><code>id.vars</code>: 그대로 둘 열</li>
+<li><code>measure.vars</code>: 세로로 쌓을 열</li>
+<li><code>variable.name</code>: 원래 열 이름이 들어갈 열</li>
+<li><code>value.name</code>: 값이 들어갈 열</li>
 </ul>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb94"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb94-1"><a href=""></a>dt.long1</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM    Lipid Value
+   1:         2009  562083     200909 TOT_CHOL   264
+   2:         2009  334536     200911 TOT_CHOL   169
+   3:         2009  911867     200903 TOT_CHOL   216
+  ---                                               
+6574:         2015  798472     201507      LDL   151
+6575:         2015  720080     201505      LDL    NA
+6576:         2015  127519     201511      LDL    94</code></pre>
+</div>
+</div>
+</div></div>
+</section>
+<section id="melt-여러-열-묶음을-동시에" class="slide level2">
+<h2><code>melt()</code>: 여러 열 묶음을 동시에</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb96"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb96-1"><a href=""></a>col1 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"BP_SYS"</span>, <span class="st">"BP_DIA"</span>)</span>
+<span id="cb96-2"><a href=""></a>col2 <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"VA_LT"</span>, <span class="st">"VA_RT"</span>)</span>
+<span id="cb96-3"><a href=""></a>dt.long2 <span class="ot">&lt;-</span> <span class="fu">melt</span>(dt,</span>
+<span id="cb96-4"><a href=""></a>                 <span class="at">id.vars =</span> <span class="fu">c</span>(<span class="st">"EXMD_BZ_YYYY"</span>, <span class="st">"RN_INDI"</span>, <span class="st">"HME_YYYYMM"</span>),</span>
+<span id="cb96-5"><a href=""></a>                 <span class="at">measure =</span> <span class="fu">list</span>(col1, col2),</span>
+<span id="cb96-6"><a href=""></a>                 <span class="at">value.name =</span> <span class="fu">c</span>(<span class="st">"BP"</span>, <span class="st">"VA"</span>))</span>
+<span id="cb96-7"><a href=""></a>dt.long2[, variable <span class="sc">:</span><span class="er">=</span> <span class="fu">factor</span>(variable, <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"SBP/VA_LT"</span>, <span class="st">"DBP/VA_RT"</span>))]</span>
+<span id="cb96-8"><a href=""></a>dt.long2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>      EXMD_BZ_YYYY RN_INDI HME_YYYYMM  variable  BP  VA
+   1:         2009  562083     200909 SBP/VA_LT 120 0.7
+   2:         2009  334536     200911 SBP/VA_LT 120 0.8
+   3:         2009  911867     200903 SBP/VA_LT 130 0.7
+  ---                                                  
+3286:         2015  798472     201507 DBP/VA_RT  77 1.5
+3287:         2015  720080     201505 DBP/VA_RT  80 0.8
+3288:         2015  127519     201511 DBP/VA_RT  85 0.8</code></pre>
+</div>
+</div>
+<div class="highlight-box-gray">
+<p><code>measure</code>에 리스트를 주면 같은 위치의 열끼리 짝지어 (BP_SYS, VA_LT), (BP_DIA, VA_RT) 두 쌍으로 쌓입니다.</p>
+</div>
+</section>
+<section id="dcast-long-wide" class="slide level2">
+<h2><code>dcast()</code>: long → wide</h2>
+<div class="accent-box">
+<p><code>행 ~ 열</code> 공식으로 지정합니다. 왼쪽이 남길 ID, 오른쪽이 새 열 이름이 될 변수입니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb98"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb98-1"><a href=""></a>dt.wide1 <span class="ot">&lt;-</span> <span class="fu">dcast</span>(dt.long1, EXMD_BZ_YYYY <span class="sc">+</span> RN_INDI <span class="sc">+</span> HME_YYYYMM <span class="sc">~</span> Lipid, <span class="at">value.var =</span> <span class="st">"Value"</span>)</span>
+<span id="cb98-2"><a href=""></a>dt.wide1</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+      EXMD_BZ_YYYY RN_INDI HME_YYYYMM TOT_CHOL  TG HDL LDL
+   1:         2009    4263     200910      264  54  81 172
+   2:         2009    4664     200910      192  74  57 120
+   3:         2009    9866     200912      112 116  48  40
+  ---                                                     
+1642:         2015  995240     201511      222 319  74  84
+1643:         2015 1005250     201504      159 105  60  78
+1644:         2015 1010623     201502      244 440  48  NA</code></pre>
+</div>
+</div>
+</section>
+<section id="dcast-요약하면서-넓히기" class="slide level2">
+<h2><code>dcast()</code>: 요약하면서 넓히기</h2>
+<div class="accent-box">
+<p>같은 사람(RN_INDI)이 여러 번 검진을 받았으므로, <code>fun.aggregate</code>로 사람별 평균을 내면서 wide로 바꿉니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb100"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb100-1"><a href=""></a>dt.wide2 <span class="ot">&lt;-</span> <span class="fu">dcast</span>(dt.long1, RN_INDI <span class="sc">~</span> Lipid, <span class="at">value.var =</span> <span class="st">"Value"</span>, <span class="at">fun.aggregate =</span> mean, <span class="at">na.rm =</span> T)</span>
+<span id="cb100-2"><a href=""></a>dt.wide2</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;RN_INDI&gt;
+     RN_INDI TOT_CHOL        TG      HDL      LDL
+  1:    2270 205.5000 105.50000 58.00000 126.5000
+  2:    3690 145.0000 101.00000 47.00000  78.0000
+  3:    4263 243.4286  47.14286 75.71429 158.0000
+ ---                                             
+545: 1005250 158.0000  65.00000 64.50000  77.0000
+546: 1009573 229.6667 153.16667 52.83333 145.8333
+547: 1010623 222.5000 351.00000 48.75000 104.5000</code></pre>
+</div>
+</div>
+</section>
+<section id="dcast-여러-value-열을-한-번에" class="slide level2">
+<h2><code>dcast()</code>: 여러 value 열을 한 번에</h2>
+<div class="accent-box">
+<p><code>value.var</code>에 여러 열을 주면 한 번에 넓힙니다. <code>...</code>은 “나머지 모든 열”이라는 뜻입니다.</p>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb102"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb102-1"><a href=""></a>dt.wide3 <span class="ot">&lt;-</span> <span class="fu">dcast</span>(dt.long2, ... <span class="sc">~</span> variable, <span class="at">value.var =</span> <span class="fu">c</span>(<span class="st">"BP"</span>, <span class="st">"VA"</span>))</span>
+<span id="cb102-2"><a href=""></a>dt.wide3</span></code></pre></div><button title="클립보드 복사" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Key: &lt;EXMD_BZ_YYYY, RN_INDI, HME_YYYYMM&gt;
+      EXMD_BZ_YYYY RN_INDI HME_YYYYMM BP_SBP/VA_LT BP_DBP/VA_RT VA_SBP/VA_LT VA_DBP/VA_RT
+   1:         2009    4263     200910          110           70          1.5          2.0
+   2:         2009    4664     200910          110           80          0.9          0.9
+   3:         2009    9866     200912          121           63          1.0          0.5
+  ---                                                                                    
+1642:         2015  995240     201511          130           80          1.5          1.5
+1643:         2015 1005250     201504          110           75          1.2          1.5
+1644:         2015 1010623     201502          123           85          0.8          0.8</code></pre>
+</div>
 </div>
 </section>
 <section id="정리" class="slide level2 conclusion-slide">
@@ -220,31 +1246,34 @@
 <div class="conclusion-layout">
 <div class="conclusion-hero">
 <div class="conclusion-kicker">
-정리
+data.table
 </div>
 <div class="conclusion-big">
-핵심 흐름
+DT[i, j, by]
 </div>
 <div class="conclusion-formula">
-문제 정의 → 코드 실행 → 결과 확인 → 산출물 정리
+행 고르기(i) → 열 계산(j) → 그룹(by)
 </div>
-<p>수업 후에는 같은 코드를 다시 실행해 같은 결과가 나오는지 확인합니다.</p>
+<p>괄호 하나에 세 자리만 기억하면 필터, 요약, 그룹 연산을 한 줄로 끝낼 수 있습니다.</p>
 </div>
 <div class="conclusion-sidegrid">
 <div class="conclusion-card cc-gray">
-<p><strong>개념</strong></p>
-<p>오늘 다룬 용어와 판단 기준</p>
+<p><strong>읽기·쓰기</strong></p>
+<p><code>fread()</code> / <code>fwrite()</code>, <code>select</code>로 필요한 열만</p>
 </div>
 <div class="conclusion-card cc-purple">
-<p><strong>코드</strong></p>
-<p>재실행 가능한 R 스크립트</p>
+<p><strong>합치기·변수</strong></p>
+<p><code>merge()</code>, <code>X[Y, on =]</code>, anti join <code>X[!Y]</code>, <code>:=</code></p>
 </div>
 <div class="conclusion-card cc-green">
-<p><strong>결과</strong></p>
-<p>표, 그림, 문서 산출물</p>
+<p><strong>모양 바꾸기</strong></p>
+<p><code>melt()</code>로 long, <code>dcast()</code>로 wide, <code>.SD</code> / <code>.N</code></p>
 </div>
 </div>
 </div>
+</section></section>
+<section id="감사합니다" class="title-slide slide level1 center" data-background-color="#2A3D21">
+<h1>감사합니다</h1>
 
 </section>
     </div>
@@ -559,6 +1588,44 @@
       Reveal.on('slidechanged', updateFooterVisibility);
     });
     </script>
+    
+    <script>
+      // htmlwidgets need to know to resize themselves when slides are shown/hidden.
+      // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
+      // slide changes (different for each slide format).
+      (function () {
+        // dispatch for htmlwidgets
+        function fireSlideEnter() {
+          const event = window.document.createEvent("Event");
+          event.initEvent("slideenter", true, true);
+          window.document.dispatchEvent(event);
+        }
+
+        function fireSlideChanged(previousSlide, currentSlide) {
+          fireSlideEnter();
+
+          // dispatch for shiny
+          if (window.jQuery) {
+            if (previousSlide) {
+              window.jQuery(previousSlide).trigger("hidden");
+            }
+            if (currentSlide) {
+              window.jQuery(currentSlide).trigger("shown");
+            }
+          }
+        }
+
+        // hookup for slidy
+        if (window.w3c_slidy) {
+          window.w3c_slidy.add_observer(function (slide_num) {
+            // slide_num starts at position 1
+            fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
+          });
+        }
+
+      })();
+    </script>
+
     <script id="quarto-html-after-body" type="application/javascript">
       window.document.addEventListener("DOMContentLoaded", function (event) {
         const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
@@ -581,12 +1648,12 @@
           // flash "checked"
           button.classList.add('code-copy-button-checked');
           var currentTitle = button.getAttribute("title");
-          button.setAttribute("title", "Copied!");
+          button.setAttribute("title", "복사완료!");
           let tooltip;
           if (window.bootstrap) {
             button.setAttribute("data-bs-toggle", "tooltip");
             button.setAttribute("data-bs-placement", "left");
-            button.setAttribute("data-bs-title", "Copied!");
+            button.setAttribute("data-bs-title", "복사완료!");
             tooltip = new bootstrap.Tooltip(button, 
               { trigger: "manual", 
                 customClass: "code-copy-button-tooltip",
